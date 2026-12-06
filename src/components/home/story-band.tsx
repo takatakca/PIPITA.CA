@@ -16,7 +16,7 @@ const dotClass: Record<StoryStatus, string> = {
 };
 
 /**
- * "From Montréal-Nord to the next chapter" — homepage brand story with an
+ * "Pi Pita, from Montréal" — homepage brand story with an
  * honest, non-operational expansion timeline. No fabricated dates.
  */
 export function StoryBand() {
@@ -37,14 +37,14 @@ export function StoryBand() {
             {t("The Pi Pita story", "L'histoire de Pi Pita")}
           </p>
           <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-            {t("Montréal-Nord to", "De Montréal-Nord")}
+            {t("Lebanese street food", "Bouffe de rue libanaise")}
             <br />
-            <span className="text-flame">{t("the next chapter", "au prochain chapitre")}</span>
+            <span className="text-flame">{t("made in Montréal", "faite à Montréal")}</span>
           </h2>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
             {t(
-              "Pi Pita started as one kitchen in Montréal-Nord. That original store is closed today, but the recipes moved with us — first to NDG, then Sainte-Catherine E, and now toward a handful of new neighbourhoods.",
-              "Pi Pita est né d'une seule cuisine à Montréal-Nord. Ce premier commerce est fermé aujourd'hui, mais les recettes nous ont suivis — d'abord à NDG, puis Sainte-Catherine E, et maintenant vers de nouveaux quartiers.",
+              "Pi Pita cooks shawarma, shish taouk and Lebanese pitas to order in Notre-Dame-de-Grâce and Saint-Léonard, for pickup or delivery.",
+              "Pi Pita cuisine shawarma, shish taouk et pitas libanais sur commande à Notre-Dame-de-Grâce et à Saint-Léonard, pour cueillette ou livraison.",
             )}
           </p>
           <Link

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/locations/")({
       {
         name: "description",
         content:
-          "Every Pi Pita location: open restaurants in Notre-Dame-de-Grâce and Sainte-Catherine E, stores coming soon, and our original Montréal-Nord kitchen.",
+          "Every Pi Pita location: open kitchens in Notre-Dame-de-Grâce (6280 Av. Somerled) and Saint-Léonard (5839 Jean-Talon E).",
       },
       { property: "og:title", content: "Pi Pita Locations" },
       {

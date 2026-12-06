@@ -39,8 +39,8 @@ export const Route = createFileRoute("/careers")({
 const roles = [
   {
     icon: ChefHat,
-    en: { t: "Kitchen", d: "Line cooks and prep, rotisserie, pizza and fry stations." },
-    fr: { t: "Cuisine", d: "Cuisiniers et préparation, rôtisserie, pizza et friture." },
+    en: { t: "Kitchen", d: "Line cooks and prep, shawarma, grill and fry stations." },
+    fr: { t: "Cuisine", d: "Cuisiniers et préparation, shawarma, gril et friture." },
   },
   {
     icon: Users,

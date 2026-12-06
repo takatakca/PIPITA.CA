@@ -28,7 +28,7 @@ import { externalPresence } from "@/config/external-presence";
 const TITLE_EN = "Our Story | Pi Pita";
 const TITLE_FR = "Notre histoire | Pi Pita";
 const DESC_EN =
-  "Pi Pita started as one kitchen in Montréal-Nord and now serves Montréal from NDG and Sainte-Catherine E, with more neighbourhoods on the way.";
+  "Pi Pita serves Lebanese street food in Montréal from NDG (6280 Av. Somerled) and Saint-Léonard (5839 Jean-Talon E).";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -123,8 +123,8 @@ function AboutPage() {
               <Reveal delay={180}>
                 <p className="mt-4 max-w-md text-sm text-muted-foreground sm:text-base">
                   {t(
-                    "One kitchen started it. Pi Pita kept growing — pizza, chicken, poutine and subs made for the neighbourhood, now cooked in more than one part of the city.",
-                    "Une seule cuisine a tout lancé. Pi Pita a continué de grandir — pizza, poulet, poutine et sous-marins faits pour le quartier, maintenant cuisinés dans plus d'un coin de la ville.",
+                    "Shawarma, shish taouk and pitas made for the neighbourhood, cooked in NDG and Saint-Léonard.",
+                    "Shawarma, shish taouk et pitas faits pour le quartier, cuisinés à NDG et à Saint-Léonard.",
                   )}
                 </p>
               </Reveal>

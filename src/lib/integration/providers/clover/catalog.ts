@@ -235,6 +235,10 @@ export function displayGroupName(name: string): string {
   // ALL-CAPS names read as a sentence ("BOISSON EXTRA" -> "Boisson extra").
   if (s === s.toUpperCase()) s = s.charAt(0) + s.slice(1).toLowerCase();
   s = s.replace(/\binclus\b/gi, "incluse").replace(/\s*\/\s*/g, " / ");
+  // Brand rule: "breuvage", never "boisson".
+  s = s
+    .replace(/\bboissons\b/gi, (m) => (m[0] === "B" ? "Breuvages" : "breuvages"))
+    .replace(/\bboisson\b/gi, (m) => (m[0] === "B" ? "Breuvage" : "breuvage"));
   // A few Clover names are plain English; the customer reads the French label.
   if (/^pizza choice$/i.test(s)) s = "Choix de pizza";
   if (/^medium poutine choice$/i.test(s)) s = "Choix de poutine moyenne";
@@ -244,10 +248,10 @@ export function displayGroupName(name: string): string {
 /** English for the group names customers see most; anything else keeps its French name. */
 const GROUP_EN: Array<[RegExp, string]> = [
   [/^accompagnements sugg/i, "Suggested sides"],
-  [/^boissons sugg/i, "Suggested drinks"],
+  [/^(boissons|breuvages) sugg/i, "Suggested drinks"],
   [/^desserts sugg/i, "Suggested desserts"],
-  [/^boisson extra/i, "Extra drink"],
-  [/^boisson incluse/i, "Included drink"],
+  [/^(boisson|breuvage) extra/i, "Extra drink"],
+  [/^(boisson|breuvage) incluse/i, "Included drink"],
   [/^breuvage incluse/i, "Included drink"],
   [/^duo\b.*breuvage/i, "Add a drink"],
   [/^trio\b/i, "Make it a combo — fries + drink"],

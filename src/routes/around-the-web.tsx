@@ -28,7 +28,7 @@ export const Route = createFileRoute("/around-the-web")({
       {
         name: "description",
         content:
-          "Every place Pi Pita shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
+          "Every place Pi Pita shows up online: Google, review platforms, directories, social accounts, delivery marketplaces.",
       },
       { property: "og:title", content: "Talking About Pi Pita — Around the Web" },
       {

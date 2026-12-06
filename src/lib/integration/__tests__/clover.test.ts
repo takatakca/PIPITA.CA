@@ -311,7 +311,7 @@ describe("Clover inventory rules", () => {
     expect(displayGroupName("(Mex) Extra Sauces")).toBe("Extra Sauces");
     expect(displayGroupName("Choix (PITA/WRAP)")).toBe("Choix pita / wrap");
     // Internal codes never reach the customer, wherever they sit in the name.
-    expect(displayGroupName("(Ac-6) Boisson")).toBe("Boisson");
+    expect(displayGroupName("(Ac-6) Boisson")).toBe("Breuvage");
     expect(displayGroupName("(TRIO-1) SAUCES BURGER #1")).toBe("Sauces burger");
     expect(displayGroupName("Choix (PITA 1)")).toBe("Choix");
     expect(displayGroupName("Pizza Choice #2")).toBe("Choix de pizza");

@@ -98,7 +98,7 @@ const curatedPosts: SocialPost[] = [
     provenance: "pipita",
     image: foodBurger,
     captionEn: "The trio lineup — burger, fries, drink, done right.",
-    captionFr: "La gamme de trios — burger, frites, boisson, comme il faut.",
+    captionFr: "La gamme de trios — burger, frites, breuvage, comme il faut.",
     href: null,
     locationId: NDG_LOCATION_ID,
     publishedAt: "2026-06-08",
