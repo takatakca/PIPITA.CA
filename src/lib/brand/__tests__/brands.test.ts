@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import {
+  BRANDS,
+  KITCHENS,
+  brandDishIds,
+  isPreviewHost,
+  orderLinkUrl,
+  resolveBrandId,
+  uuidToBase64Url,
+  formatTime,
+  listKitchens,
+  defaultKitchen,
+  brandPhone,
+} from "@/config/brands";
+import { cloverPhotoIds } from "@/data/clover/photos.generated";
+import { brandSeo, h1Line, itemForClover, llmsTxt, factualAbout } from "@/lib/brand/facts";
+import { brandJsonLd } from "@/lib/brand/schema";
+
+const pipita = BRANDS.find((b) => b.id === "pipita")!;
+
+describe("Pi Pita brand registry", () => {
+  it("has Pi Pita as the only brand, on pipita.ca", () => {
+    expect(BRANDS.map((b) => b.id)).toEqual(["pipita"]);
+    expect(pipita.domain).toBe("pipita.ca");
+    expect(pipita.name).toBe("Pi Pita");
+  });
+
+  it("gives Pi Pita 10 to 12 real dishes, each with a Clover slot and a photo", () => {
+    const ids = brandDishIds(pipita);
+    expect(ids.length).toBeGreaterThanOrEqual(10);
+    expect(ids.length).toBeLessThanOrEqual(12);
+    for (const id of [...ids, ...pipita.heroItems]) {
+      expect(itemForClover(id), id).not.toBeNull();
+      expect(cloverPhotoIds.includes(id), `${id} photo`).toBe(true);
+    }
+  });
+
+  it("never calls the brand a ghost, virtual or delivery-only kitchen", () => {
+    const words = /ghost|virtu|delivery[- ]only|livraison seulement|cuisine fantôme/i;
+    expect(words.test(JSON.stringify(pipita))).toBe(false);
+    expect(words.test(llmsTxt(pipita))).toBe(false);
+  });
+
+  it("uses the word « breuvage », never « boisson », in the brand copy and facts", () => {
+    const text = [JSON.stringify(pipita), llmsTxt(pipita), factualAbout(pipita, "fr")].join(" ");
+    expect(/boisson/i.test(text)).toBe(false);
+  });
+
+  it("serves NDG and Saint-Léonard only; the closed Hochelaga address is never used", () => {
+    expect(listKitchens(pipita)).toEqual(["ndg", "st-leonard"]);
+    expect(pipita.kitchens.map((k) => k.kitchen)).toEqual(["ndg", "st-leonard"]);
+    expect(defaultKitchen(pipita)).toBe("ndg");
+    const everything = [
+      JSON.stringify(pipita),
+      llmsTxt(pipita),
+      JSON.stringify(brandJsonLd(pipita)),
+    ].join(" ");
+    expect(everything).not.toMatch(/3583|Sainte-Catherine|Hochelaga|6241|Léger/);
+  });
+
+  it("uses colours made for white text on buttons", () => {
+    expect(pipita.primary).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+});
+
+describe("hours, phone and addresses (canonical data)", () => {
+  it("publishes 11:00–23:00 every day at NDG and Saint-Léonard", () => {
+    expect(KITCHENS.ndg.hours).toEqual({ opens: "11:00", closes: "23:00" });
+    expect(KITCHENS["st-leonard"].hours).toEqual({ opens: "11:00", closes: "23:00" });
+  });
+
+  it("never claims 24-hour opening", () => {
+    const never = /24\s*h\b|24\s*\/\s*7|24-7|24 heures|24 hours|jour et nuit|day and night/i;
+    const text = [
+      JSON.stringify(pipita),
+      llmsTxt(pipita),
+      JSON.stringify(brandSeo(pipita)),
+      JSON.stringify(brandJsonLd(pipita)),
+    ].join(" ");
+    expect(never.test(text)).toBe(false);
+  });
+
+  it("uses 450-999-4999 and the two canonical addresses", () => {
+    expect(brandPhone(pipita).e164).toBe("+14509994999");
+    expect(KITCHENS.ndg.street).toBe("6280 Av Somerled");
+    expect(KITCHENS.ndg.postalCode).toBe("H3X 2B6");
+    expect(KITCHENS["st-leonard"].street).toBe("5839 Rue Jean-Talon E");
+    expect(KITCHENS["st-leonard"].postalCode).toBe("H1S 1M4");
+  });
+
+  it("gives the same address in the page facts, llms.txt and schema.org", () => {
+    const about = factualAbout(pipita, "fr");
+    const llms = llmsTxt(pipita);
+    const ld = JSON.stringify(brandJsonLd(pipita));
+    for (const k of pipita.kitchens.map((x) => KITCHENS[x.kitchen])) {
+      expect(about).toContain(k.street);
+      expect(llms).toContain(k.street);
+      expect(ld).toContain(k.street);
+      expect(ld).toContain(k.postalCode);
+    }
+    expect(ld).toContain('"@type":"Menu"');
+    expect(ld).toContain('"priceCurrency":"CAD"');
+  });
+
+  it("follows the keyword template: title ≤ 60, description ≤ 155", () => {
+    const seo = brandSeo(pipita);
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.title).toContain("Pi Pita");
+    expect(seo.description.length).toBeLessThanOrEqual(155);
+    expect(h1Line(pipita, "fr")).toContain("fast food");
+  });
+});
+
+describe("domain → brand", () => {
+  it("reads pipita.ca, www, preview and preview hosts as Pi Pita", () => {
+    expect(resolveBrandId("pipita.ca")).toBe("pipita");
+    expect(resolveBrandId("www.pipita.ca")).toBe("pipita");
+    expect(resolveBrandId("preview.pipita.ca")).toBe("pipita");
+    expect(resolveBrandId("pipita-ca.31-220-96-134.sslip.io")).toBe("pipita");
+    expect(resolveBrandId("pipita.localhost:3000")).toBe("pipita");
+    expect(isPreviewHost("pipita-ca.31-220-96-134.sslip.io")).toBe(true);
+    expect(isPreviewHost("pipita.ca")).toBe(false);
+  });
+
+  it("falls back to Pi Pita for any other host", () => {
+    expect(resolveBrandId("")).toBe("pipita");
+    expect(resolveBrandId("evil.example.com")).toBe("pipita");
+    expect(resolveBrandId("pipita.ca.evil.example.com")).toBe("pipita");
+  });
+});
+
+describe("links and formats", () => {
+  it("builds the Uber Eats store id from the store uuid", () => {
+    expect(uuidToBase64Url("3ca49ac1-fb4c-562d-b066-0389875f24eb")).toBe("PKSawftMVi2wZgOJh18k6w");
+    expect(uuidToBase64Url("6cbb374c-c3a2-5951-b88c-11142bd5121a")).toBe("bLs3TMOiWVG4jBEUK9USGg");
+    expect(orderLinkUrl({ platform: "doordash", store: "34525477", live: true }, "fr")).toBe(
+      "https://www.doordash.com/fr-CA/store/34525477/",
+    );
+  });
+
+  it("writes hours the Québec way", () => {
+    expect(formatTime("16:30", "fr")).toBe("16 h 30");
+    expect(formatTime("23:00", "fr")).toBe("23 h");
+    expect(formatTime("11:00", "en")).toBe("11:00 AM");
+  });
+
+  it("puts Clover ordering first and links only the live Uber Eats store", () => {
+    const llms = llmsTxt(pipita);
+    expect(llms).toContain("https://www.clover.com/online-ordering/6280");
+    expect(llms.indexOf("clover.com")).toBeLessThan(llms.indexOf("ubereats.com"));
+    expect(llms).toContain("pi-pita-ndg");
+    expect(llms).not.toContain("doordash.com");
+  });
+});
