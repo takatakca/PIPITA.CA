@@ -11,3 +11,21 @@ Commande en ligne, /rewards, /offers, cartes-cadeaux, franchise, FAQ, suivi de c
 ## Écarts / idées (aucune implémentée — contenu à valider par Matt)
 1. Offre traiteur / commandes de groupe (équivalent « Party Paks ») : page + formulaire de contact; format et prix = décision Matt, aucun prix inventé.
 2. Allergènes / ingrédients (page d'info) : nécessite données réelles de cuisine.
+
+
+## Vérification directe — 2026-12-08
+
+Sources officielles consultées : https://www.eatboustan.com/fr et https://www.eatboustan.com/faq (pages officielles consultées en ligne le 2026-12-08).
+
+- Boustan met maintenant en avant le menu en ligne, un constructeur « build your own » (bol, pita au four, Saj), l'application et la fidélité : points par dollar, échange contre récompenses, bonus d'inscription, favoris, commande planifiée et offres flash.
+- Le site met en avant le traiteur/créateur de commandes de groupe. Les Party Pak observés sur une page de commande incluent des plateaux conçus pour groupes; ne pas reprendre leurs prix ou portions sans comparaison locale et validation des coûts.
+- Boustan communique sur les choix végétariens/végans, halal et sans gluten sur sa page menu; sa FAQ répond toutefois qu'il n'offre pas actuellement d'options sans gluten. Cette incohérence illustre pourquoi Pi Pita doit faire valider toute affirmation allergène/régime avec les données réelles de cuisine.
+- Différenciation Pi Pita déjà en place selon le handoff : commande web, rewards, offers, cartes-cadeaux, suivi, personnalisation Clover et intégration commande. L'avantage concurrentiel à consolider est l'expérience transactionnelle et la clarté des données, non une copie du contenu Boustan.
+
+## Recommandations classées (non implémentées — validation Matt / données requises)
+
+1. Traiteur / commandes de groupe : page dédiée + formulaire de demande sans prix ni promesse de quantité inventés; envoyer la demande à l'équipe seulement après accord du propriétaire sur le flux.
+2. Fidélité : rendre visibles les points, les conditions et les récompenses déjà réels; ne pas promettre de points/dollars ou bonus si le programme Pi Pita n'est pas configuré et testé.
+3. Constructeur de repas : améliorer la découverte des options et suppléments à partir du catalogue Clover réel (prix et disponibilité dynamiques), sans dupliquer un menu parallèle.
+4. Allergènes et régimes : fiche transparente uniquement après validation écrite de la cuisine; inclure avertissement de contamination croisée si fourni par l'équipe.
+5. Conversion : mettre les commandes, ramassage/livraison et les offres actives au premier plan; mesurer les conversions avant de copier une promotion concurrente.
