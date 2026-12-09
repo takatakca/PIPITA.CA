@@ -15,16 +15,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/offers")({
   head: () => ({
     meta: [
-      { title: "Offers & Deals | Pi Pita NDG Montréal" },
+      { title: "Offers & Deals | Pi Pita Montréal" },
       {
         name: "description",
         content:
-          "Every current Pi Pita NDG discount in one place — reduced fried chicken combos, pizza promos and more, for pickup or delivery from 6280 Av. Somerled.",
+          "Browse current Pi Pita discounts at the selected location — reduced combos, pizza promos and more, with pickup and delivery options.",
       },
-      { property: "og:title", content: "Offers & Deals | Pi Pita NDG" },
+      { property: "og:title", content: "Offers & Deals | Pi Pita Montréal" },
       {
         property: "og:description",
-        content: "All current Pi Pita Notre-Dame-de-Grâce discounts, straight from the menu.",
+        content: "Current Pi Pita discounts at the selected restaurant location.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/offers") },
@@ -51,8 +51,8 @@ function OffersPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Every price below is a real reduction published on our Notre-Dame-de-Grâce menu.",
-            "Chaque prix ci-dessous est une réduction réelle publiée sur notre menu de Notre-Dame-de-Grâce.",
+            "Every price below is a real reduction currently available at the selected Pi Pita location.",
+            "Chaque prix ci-dessous correspond à une réduction actuellement offerte à l’emplacement Pi Pita sélectionné.",
           )}
         </p>
 
