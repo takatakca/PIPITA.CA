@@ -29,3 +29,15 @@ Sources officielles consultées : https://www.eatboustan.com/fr et https://www.e
 3. Constructeur de repas : améliorer la découverte des options et suppléments à partir du catalogue Clover réel (prix et disponibilité dynamiques), sans dupliquer un menu parallèle.
 4. Allergènes et régimes : fiche transparente uniquement après validation écrite de la cuisine; inclure avertissement de contamination croisée si fourni par l'équipe.
 5. Conversion : mettre les commandes, ramassage/livraison et les offres actives au premier plan; mesurer les conversions avant de copier une promotion concurrente.
+
+
+## Actualisation officielle — 2026-12-09
+
+Page FR officielle consultée : https://www.eatboustan.com/fr.
+
+- Boustan met en avant le mode « humeur » qui oriente le visiteur selon son occasion (repas de gym, fin de soirée, etc.), le menu et la commande en ligne.
+- Le contenu met en avant des bols personnalisables, l'application de fidélité, des points, récompenses, favoris, commandes planifiées et offres flash.
+- Le parcours traiteur/créateur de commande de groupe est toujours mis en évidence.
+- Pi Pita possède déjà un menu web, le ramassage Clover, les liens de livraison, les pages Récompenses/Offres et les cartes-cadeaux (selon la base actuelle). L'opportunité sûre est d'améliorer la découverte des catégories/occasions et la visibilité des récompenses déjà configurées.
+- Un service traiteur Pi Pita n'est pas confirmé par les notes canoniques. Ne pas annoncer de Party Pak, quantité, prix ou formulaire qui transmet des données sans validation explicite de Matt.
+- Aucun changement de code concurrentiel appliqué dans cette passe : les améliorations fonctionnelles exigent les données canoniques et, pour le traiteur, l'approbation du flux de demandes.
