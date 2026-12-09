@@ -41,3 +41,14 @@ Page FR officielle consultée : https://www.eatboustan.com/fr.
 - Pi Pita possède déjà un menu web, le ramassage Clover, les liens de livraison, les pages Récompenses/Offres et les cartes-cadeaux (selon la base actuelle). L'opportunité sûre est d'améliorer la découverte des catégories/occasions et la visibilité des récompenses déjà configurées.
 - Un service traiteur Pi Pita n'est pas confirmé par les notes canoniques. Ne pas annoncer de Party Pak, quantité, prix ou formulaire qui transmet des données sans validation explicite de Matt.
 - Aucun changement de code concurrentiel appliqué dans cette passe : les améliorations fonctionnelles exigent les données canoniques et, pour le traiteur, l'approbation du flux de demandes.
+
+
+## Écart fidélité constaté dans le code Pi Pita — 2026-12-09
+
+La page Pi Pita `/rewards` n'est pas un programme actif : elle annonce clairement que les points ne sont pas accumulés/comptabilisés et que l'inscription n'est pas disponible. Boustan met, lui, en avant une application active, des points, des récompenses et des offres flash. Il s'agit donc d'un écart concurrentiel réel, et non d'un simple manque de visibilité.
+
+À ne pas implémenter sans décision de Matt : taux d'accumulation, seuils d'échange, bonus d'inscription, exclusions, fonctionnement des retours/remboursements, identité TAKATAK, synchronisation Clover et politique de données. La page actuelle est honnête; la conserver plutôt que d'afficher des avantages inexistants.
+
+## Écart traiteur
+
+Boustan offre un créateur de demandes traiteur/commandes de groupe. Aucune offre traiteur Pi Pita n'est confirmée dans les notes de référence. Ne pas annoncer de Party Pak, portions, prix ou formulaire d'envoi externe sans validation de l'offre et du destinataire.
