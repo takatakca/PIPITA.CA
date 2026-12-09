@@ -34,7 +34,7 @@ export interface HoursConfig {
 
 const e164 = "+14509994999";
 
-/** 11:00–23:00, every day (Matt's directive 2026-12-05; only Pi Pita NDG is 16:00–3:00). */
+/** 11:00–23:00, every day per Matt's Pi Pita directive (2026-12-05); the 16:00–03:00 exception is for PPP NDG, not Pi Pita. */
 const dailyHours = { opens: "11:00", closes: "23:00" };
 const weekly: Record<DayKey, { opens: string; closes: string }[]> = {
   monday: [dailyHours],
