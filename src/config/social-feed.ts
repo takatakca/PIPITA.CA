@@ -8,14 +8,10 @@
  * component. There is no network call here.
  */
 
-import foodPizza from "@/assets/food-pizza.jpg";
-import foodChicken from "@/assets/food-chicken.jpg";
-import foodPoutine from "@/assets/food-poutine.jpg";
 import foodPita from "@/assets/food-pita.jpg";
 import foodBurger from "@/assets/food-burger.jpg";
 import foodDessert from "@/assets/food-dessert.jpg";
 import comboBurger from "@/assets/combo-burger.jpg";
-import menuRotisserie from "@/assets/menu-rotisserie.jpg";
 import { NDG_LOCATION_ID } from "@/config/locations";
 
 /** Where a post's content actually came from. */
@@ -48,39 +44,6 @@ export interface SocialPost {
  * the cards intentionally render as non-clickable.
  */
 const curatedPosts: SocialPost[] = [
-  {
-    id: "post-pizza-friday",
-    source: "curated",
-    provenance: "pipita",
-    image: foodPizza,
-    captionEn: "Fresh out of the oven — pizza night starts here.",
-    captionFr: "Fraîche sortie du four — la soirée pizza commence ici.",
-    href: null,
-    locationId: NDG_LOCATION_ID,
-    publishedAt: "2026-07-18",
-  },
-  {
-    id: "post-fried-chicken",
-    source: "curated",
-    provenance: "pipita",
-    image: foodChicken,
-    captionEn: "Pressure-fried, always crispy, always by the piece.",
-    captionFr: "Frit sous pression, toujours croustillant, toujours au morceau.",
-    href: null,
-    locationId: NDG_LOCATION_ID,
-    publishedAt: "2026-07-10",
-  },
-  {
-    id: "post-poutine",
-    source: "curated",
-    provenance: "pipita",
-    image: foodPoutine,
-    captionEn: "Poutine weather, every day of the year.",
-    captionFr: "Un temps à poutine, à longueur d'année.",
-    href: null,
-    locationId: null,
-    publishedAt: "2026-06-30",
-  },
   {
     id: "post-pita",
     source: "curated",
@@ -124,17 +87,6 @@ const curatedPosts: SocialPost[] = [
     href: null,
     locationId: NDG_LOCATION_ID,
     publishedAt: "2026-05-14",
-  },
-  {
-    id: "post-rotisserie",
-    source: "curated",
-    provenance: "pipita",
-    image: menuRotisserie,
-    captionEn: "Slow-turned rotisserie, ready when you are.",
-    captionFr: "Poulet rôti à la broche, prêt quand vous l'êtes.",
-    href: null,
-    locationId: null,
-    publishedAt: "2026-05-02",
   },
 ];
 
