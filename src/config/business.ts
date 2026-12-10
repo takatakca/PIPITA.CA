@@ -135,6 +135,7 @@ export function businessJsonLd() {
     "@type": "Restaurant",
     name: pitaBusiness.displayName,
     url: pitaBusiness.website,
+    logo: new URL("/brand/pipita-logo.webp", pitaBusiness.website).href,
     telephone: pitaBusiness.phone.e164,
     priceRange: pitaBusiness.googleProfile.priceRange ?? undefined,
     servesCuisine: ["Lebanese", "Shawarma", "Shish taouk", "Pita"],

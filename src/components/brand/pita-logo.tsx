@@ -5,7 +5,7 @@ import { brandMarkSvg } from "@/components/brand/brand-mark";
  * The brand mark of the site being visited. Pi Pita keeps its artwork (ONE constant below); the franchise
  * brands picked by the domain (src/config/brands.ts) show their text-logo mark (brand-mark.ts).
  */
-const LOGO_SRC = "/brand/pipita-logo.png";
+const LOGO_SRC = "/brand/pipita-logo.webp";
 
 export type PitaLogoVariant = "header" | "footer" | "appIcon" | "promo" | "account";
 
@@ -41,7 +41,9 @@ export function PitaLogo({
       {isPita ? (
         <img
           src={LOGO_SRC}
-          alt="Pi Pita"
+          alt={withWordmark ? "" : "Pi Pita"}
+          width={256}
+          height={256}
           loading={variant === "header" ? "eager" : "lazy"}
           decoding="async"
           className={`${BOX[variant]} object-contain ${className}`}

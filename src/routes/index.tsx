@@ -27,7 +27,7 @@ import { FranchiseCareers } from "@/components/home/franchise-careers";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePita } from "@/context/pita-store";
 import { businessJsonLd, pitaBusiness } from "@/config/business";
-import { canonicalUrl } from "@/config/site";
+import { canonicalUrl, pitaHomeSeo } from "@/config/site";
 import { useBrand } from "@/context/brand";
 import { currentBrand, currentOrigin } from "@/lib/brand/current";
 import { brandJsonLd } from "@/lib/brand/schema";
@@ -66,17 +66,15 @@ export const Route = createFileRoute("/")({
 function pitaHomeHead() {
   return {
     meta: [
-      { title: "Pi Pita | Shawarma, Shish Taouk & Pitas in NDG" },
+      { title: pitaHomeSeo.title },
       {
         name: "description",
-        content:
-          "Order pickup or delivery from Pi Pita in Notre-Dame-de-Grâce, 6280 Av. Somerled. Shawarma, shish taouk, pitas and combo deals.",
+        content: pitaHomeSeo.description,
       },
-      { property: "og:title", content: "Pi Pita NDG | Shawarma · Shish Taouk · Pitas" },
+      { property: "og:title", content: pitaHomeSeo.title },
       {
         property: "og:description",
-        content:
-          "Voice and text food search, pickup or delivery, combos and Pi Pita Rewards — 6280 Av. Somerled, Notre-Dame-de-Grâce.",
+        content: pitaHomeSeo.description,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -19,6 +19,7 @@ import { BrandProvider } from "../context/brand";
 import { currentBrand, currentBrandId, currentIsPreview } from "../lib/brand/current";
 import { brandMarkDataUrl } from "../components/brand/brand-mark";
 import { brandSeo } from "../lib/brand/facts";
+import { pitaHomeSeo } from "../config/site";
 import type { Brand, BrandId } from "../config/brands";
 
 function NotFoundComponent() {
@@ -147,24 +148,22 @@ function pitaHead() {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pi Pita NDG | Shawarma, Shish Taouk & Pitas" },
+      { title: pitaHomeSeo.title },
       {
         name: "description",
-        content:
-          "Order Pi Pita (Notre-Dame-de-Grâce) for pickup or delivery. Shawarma, shish taouk, pitas and combos, Pi Pita Rewards and gift cards.",
+        content: pitaHomeSeo.description,
       },
       { name: "author", content: "Pi Pita" },
-      { property: "og:title", content: "Pi Pita NDG | Shawarma, Shish Taouk & Pitas" },
+      { property: "og:title", content: pitaHomeSeo.title },
       {
         property: "og:description",
-        content:
-          "Order pickup or delivery from 6280 Av. Somerled, Notre-Dame-de-Grâce, and earn Pi Pita Rewards.",
+        content: pitaHomeSeo.description,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0a0a0a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Pi Pita NDG" },
+      { name: "apple-mobile-web-app-title", content: "Pi Pita" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
     ],
     links: [
