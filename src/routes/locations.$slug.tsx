@@ -9,6 +9,7 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePita } from "@/context/pita-store";
 import { canOrder, locationBySlug, locationSocial, restaurantLocations } from "@/config/locations";
 import { orderingChannels } from "@/config/external-presence";
+import { formatLocationHours, openingHoursSpecification } from "@/config/location-hours";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/locations/$slug")({
@@ -48,6 +49,7 @@ export const Route = createFileRoute("/locations/$slug")({
                     postalCode: loc.postalCode ?? undefined,
                     addressCountry: "CA",
                   },
+                  openingHoursSpecification: openingHoursSpecification(loc.openingHours),
                   hasMap: loc.google.listingUrl ?? loc.google.directionsUrl ?? undefined,
                 }),
               },
@@ -60,7 +62,8 @@ export const Route = createFileRoute("/locations/$slug")({
 
 function LocationDetailPage() {
   const loc = Route.useLoaderData();
-  const { t, openOrderSheet } = usePita();
+  const { t, lang, setSelectedLocationId, openOrderSheet } = usePita();
+  const hours = formatLocationHours(loc.openingHours, lang);
   const social = locationSocial(loc);
   const orderable = canOrder(loc);
   const isClosed = loc.lifecycleStatus === "closed" || loc.lifecycleStatus === "temporarily_closed";
@@ -163,18 +166,15 @@ function LocationDetailPage() {
               )}
             </address>
 
-            <p className="mt-4 text-sm text-muted-foreground">
-              {loc.statusNote ??
-                t(
-                  "Hours not confirmed for this location yet.",
-                  "Heures non confirmées pour cet emplacement.",
-                )}
-            </p>
+            {hours && <p className="mt-4 text-sm text-muted-foreground">{hours}</p>}
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {orderable ? (
                 <button
-                  onClick={openOrderSheet}
+                  onClick={() => {
+                    setSelectedLocationId(loc.id);
+                    openOrderSheet();
+                  }}
                   className="bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
                 >
                   {t("Order", "Commander")}
@@ -200,7 +200,7 @@ function LocationDetailPage() {
               )}
             </div>
 
-            {!isClosed && marketplaces.length === 0 && (
+            {orderable && marketplaces.length === 0 && (
               <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
                 {t("Pi Pita Direct only", "Pi Pita Direct seulement")}
               </p>

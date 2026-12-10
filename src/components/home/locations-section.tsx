@@ -9,7 +9,7 @@ import {
   Tv,
   Wifi,
 } from "lucide-react";
-import storefront from "@/assets/storefront-night.jpg";
+import { formatLocationHours } from "@/config/location-hours";
 import { usePita, useSelectedRestaurantLocation } from "@/context/pita-store";
 import { pitaBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
@@ -34,6 +34,7 @@ export function LocationsSection() {
   const { serviceOptions } = pitaBusiness;
   const orderable = canOrder(store);
   const google = store.google;
+  const hours = formatLocationHours(store.openingHours, lang);
   const googleProfile = {
     rating: store.google.rating,
     reviewCount: store.google.reviewCount,
@@ -48,10 +49,13 @@ export function LocationsSection() {
         <Reveal className="relative">
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
             <img
-              src={storefront}
+              src="/images/pipita/pita-trio.webp"
+              width={960}
+              height={640}
               alt={t(
-                "Pi Pita on Avenue Somerled in Notre-Dame-de-Grâce at night",
-                "Pi Pita sur l'avenue Somerled à Notre-Dame-de-Grâce, le soir",
+                "Four pitas with sides and drinks",
+                "Quatre pitas avec accompagnements et breuvages",
+                "Cuatro pitas con guarniciones y bebidas",
               )}
               loading="lazy"
               className="ken-burns h-full w-full object-cover"
@@ -65,8 +69,12 @@ export function LocationsSection() {
           {google.embedUrl && (
             <div className="relative hidden border-t border-border lg:block">
               <iframe
-                title={t("Map to Pi Pita NDG", "Carte vers Pi Pita NDG")}
-                src={google.embedUrl!}
+                title={t(
+                  `Map to ${store.displayName}`,
+                  `Carte vers ${store.displayName}`,
+                  `Mapa de ${store.displayName}`,
+                )}
+                src={google.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-[16rem] w-full grayscale-[0.35] contrast-[1.1]"
@@ -139,12 +147,12 @@ export function LocationsSection() {
             )}
           </address>
 
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="h-4 w-4 shrink-0 text-primary" />
-            {store.statusNote
-              ? t(`Google listing: ${store.statusNote}`, "Fiche Google : fermé · ouvre à 16 h")
-              : t("Hours available in the ordering experience", "Heures affichées à la commande")}
-          </p>
+          {hours && (
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4 shrink-0 text-primary" />
+              {hours}
+            </p>
+          )}
           {googleProfile.priceRange && (
             <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
               {t("Typically", "Environ")} {googleProfile.priceRange}{" "}
@@ -178,9 +186,15 @@ export function LocationsSection() {
               </button>
             ) : (
               <p className="flex items-center justify-center border border-dashed border-border px-5 py-3.5 text-center text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
-                {store.lifecycleStatus === "coming_soon"
-                  ? t("Opening soon", "Ouverture bientôt")
-                  : t("This location is closed", "Cet emplacement est fermé")}
+                {store.lifecycleStatus === "open"
+                  ? t(
+                      "Online ordering unavailable",
+                      "Commande en ligne indisponible",
+                      "Pedido en línea no disponible",
+                    )
+                  : store.lifecycleStatus === "coming_soon"
+                    ? t("Opening soon", "Ouverture bientôt")
+                    : t("This location is closed", "Cet emplacement est fermé")}
               </p>
             )}
             <a
@@ -210,8 +224,12 @@ export function LocationsSection() {
                 {t("Show map", "Voir la carte")}
               </summary>
               <iframe
-                title={t("Map to Pi Pita NDG", "Carte vers Pi Pita NDG")}
-                src={google.embedUrl!}
+                title={t(
+                  `Map to ${store.displayName}`,
+                  `Carte vers ${store.displayName}`,
+                  `Mapa de ${store.displayName}`,
+                )}
+                src={google.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-56 w-full border-t border-border grayscale-[0.35]"

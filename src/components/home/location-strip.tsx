@@ -3,9 +3,9 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { usePita } from "@/context/pita-store";
 import { Reveal } from "@/components/motion/reveal";
 import {
+  canOrder,
   comingSoonLocations,
   openLocations,
-  pastLocations,
   restaurantLocations,
   type RestaurantLocation,
 } from "@/config/locations";
@@ -23,7 +23,7 @@ const statusLabel: Record<RestaurantLocation["lifecycleStatus"], { en: string; f
  * the location config — never hardcoded.
  */
 export function LocationStrip() {
-  const { t, lang } = usePita();
+  const { t } = usePita();
 
   return (
     <section id="locations-strip" className="border-y border-border bg-secondary/40">
@@ -34,9 +34,11 @@ export function LocationStrip() {
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.85] sm:text-6xl">
             {openLocations.length} {t("locations open", "emplacements ouverts")}
-            <span className="block text-flame">
-              {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
-            </span>
+            {comingSoonLocations.length > 0 && (
+              <span className="block text-flame">
+                {comingSoonLocations.length} {t("more on the way", "de plus en préparation")}
+              </span>
+            )}
           </h2>
         </Reveal>
 
@@ -108,7 +110,9 @@ function LocationCard({ loc }: { loc: RestaurantLocation }) {
               params={{ slug: loc.slug }}
               className="flex-1 bg-primary px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-primary-foreground focus-pita"
             >
-              {t("Order", "Commander")}
+              {canOrder(loc)
+                ? t("Order", "Commander", "Pedir")
+                : t("View details", "Voir les détails", "Ver detalles")}
             </Link>
             {loc.google.directionsUrl && (
               <a
