@@ -149,3 +149,10 @@ Clone complet de la base `takatakca/pppmtl` (commit de référence `db018e1`), p
 - Retiré de `social-feed.ts` 4 cartes « Pi Pita » à images/légendes PPP (pizza, poulet frit, poutine, rôtisserie) aux dates inventées. Reste à remplacer par de vraies publications Pi Pita (photos réelles, sans prix).
 - Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. Blocages inchangés (Coolify/PostgreSQL/Clover LIVE, prix v3, logo officiel, photos réelles, SL, traiteur/fidélité). Site live non certifié.
 — Taktak
+
+## Passe Taktak — 2026-12-10 06:00 HNE
+- CI GitHub: run 48492196435 = SUCCESS sur 7ca1951 (HEAD de la PR #1, brouillon, non fusionnée).
+- pipita.ca LIVE (HTTP 200, vérifié par requête directe): affiche encore H4B 2V5 (×2) et 514-458-4587 (×2); 450-999-4999 ×1 seulement. Ancien déploiement — non remplacé; accès Coolify absent.
+- Boustan relu en direct (voir docs/COMPETITOR_BOUSTAN.md): analyse complète.
+- Blocages inchangés: Coolify/PostgreSQL/Clover LIVE, prix v3, logo officiel, photos réelles, Saint-Léonard, traiteur/fidélité.
+— Taktak
