@@ -19,7 +19,7 @@ export const Route = createFileRoute("/offers")({
       {
         name: "description",
         content:
-          "Browse current Pi Pita discounts at the selected location — reduced combos, pizza promos and more, with pickup and delivery options.",
+          "Browse current Pi Pita discounts at the selected location — reduced combos and more, with pickup and delivery options.",
       },
       { property: "og:title", content: "Offers & Deals | Pi Pita Montréal" },
       {

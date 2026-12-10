@@ -46,9 +46,9 @@ export const knowledgeFacts: KnowledgeFact[] = [
   {
     id: "menu-source",
     topic: "menu",
-    en: `The Pi Pita menu covers pizza, rotisserie chicken, pitas, burgers, poutine, sides, combos and desserts. Prices shown on this site are the ${pitaBusiness.shortLocationName} menu prices.`,
-    fr: `Le menu Pi Pita comprend pizza, poulet rôti, pitas, burgers, poutine, accompagnements, combos et desserts. Les prix affichés ici sont ceux du menu ${pitaBusiness.shortLocationName}.`,
-    es: `El menú de Pi Pita incluye pizza, pollo rostizado, pitas, hamburguesas, poutine, acompañamientos, combos y postres. Los precios mostrados son los del menú de ${pitaBusiness.shortLocationName}.`,
+    en: `The Pi Pita menu covers shawarma, shish taouk, pitas and wraps, plates, sides, combos and desserts. Prices shown on this site are the ${pitaBusiness.shortLocationName} menu prices.`,
+    fr: `Le menu Pi Pita comprend shawarma, shish taouk, pitas et wraps, assiettes, accompagnements, combos et desserts. Les prix affichés ici sont ceux du menu ${pitaBusiness.shortLocationName}.`,
+    es: `El menú de Pi Pita incluye shawarma, shish taouk, pitas y wraps, platos, acompañamientos, combos y postres. Los precios mostrados son los del menú de ${pitaBusiness.shortLocationName}.`,
     href: "/menu",
     keywords: ["menu", "food", "carte", "comida", "precios", "prices", "prix"],
     confidence: "confirmed",

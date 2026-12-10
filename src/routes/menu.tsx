@@ -20,11 +20,11 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/menu")({
   head: () => ({
     meta: [
-      { title: "Full Menu — Pi Pita NDG | Chicken, Pizza, Poutine" },
+      { title: "Full Menu — Pi Pita NDG | Shawarma, Shish Taouk, Pitas" },
       {
         name: "description",
         content:
-          "Browse every Pi Pita NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.",
+          "Browse every Pi Pita NDG category in one clean grid: pitas and wraps, plates, trios, sides, desserts and drinks.",
       },
       { property: "og:title", content: "Full Menu — Pi Pita NDG" },
       {

@@ -48,11 +48,11 @@ const pillars = [
   {
     en: {
       t: "The food",
-      d: "Rotisserie chicken, pizza and poutine with a consistent, proven recipe system.",
+      d: "Shawarma, shish taouk and pitas with a consistent, proven recipe system.",
     },
     fr: {
       t: "La nourriture",
-      d: "Poulet rôti, pizza et poutine avec un système de recettes éprouvé.",
+      d: "Shawarma, shish taouk et pitas avec un système de recettes éprouvé.",
     },
   },
   {

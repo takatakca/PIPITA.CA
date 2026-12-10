@@ -309,6 +309,7 @@ export function llmsTxt(brand: Brand): string {
 /** llms.txt on Pi Pita's domain: Pi Pita first, then every brand of the group with its own site. */
 export function hubLlmsTxt(): string {
   const pita = BRANDS.find((b) => b.id === "pipita")!;
+  if (BRANDS.every((b) => b.id === "pipita")) return llmsTxt(pita);
   const lines = [
     llmsTxt(pita).trimEnd(),
     "",

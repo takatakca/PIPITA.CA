@@ -11,9 +11,9 @@ import { pitaBusiness } from "@/config/business";
 import { usePointerDepth } from "@/components/motion/reveal";
 
 const cravings = [
-  { en: "Poutine", fr: "Poutine" },
-  { en: "Chicken", fr: "Poulet" },
-  { en: "Pizza", fr: "Pizza" },
+  { en: "Shawarma", fr: "Shawarma" },
+  { en: "Shish taouk", fr: "Shish taouk" },
+  { en: "Pita", fr: "Pita" },
   { en: "Shawarma", fr: "Shawarma" },
   { en: "Burger", fr: "Burger" },
   { en: "Combos", fr: "Combos" },
@@ -74,8 +74,8 @@ export function Hero() {
               style={{ animationDelay: "280ms" }}
             >
               {t(
-                `Chicken · pizza · poutine, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
-                `Poulet · pizza · poutine, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
+                `Shawarma · shish taouk · pitas, from our NDG kitchen — ${itemCount} items, pickup or delivery.`,
+                `Shawarma · shish taouk · pitas, de notre cuisine NDG — ${itemCount} articles, cueillette ou livraison.`,
               )}
             </p>
 
@@ -153,8 +153,8 @@ export function Hero() {
                 <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                   {t(
-                    "Search or say “poutine”, “taouk”…",
-                    "Cherchez ou dites « poutine », « taouk »…",
+                    "Search or say “shawarma”, “taouk”…",
+                    "Cherchez ou dites « shawarma », « taouk »…",
                   )}
                 </span>
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground">

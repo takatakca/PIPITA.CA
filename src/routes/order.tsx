@@ -33,7 +33,7 @@ export const Route = createFileRoute("/order")({
       {
         name: "description",
         content:
-          "Build your Pi Pita order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.",
+          "Build your Pi Pita order from the Notre-Dame-de-Grâce menu: shawarma, shish taouk, pitas, trios and more. Pickup or delivery from 6280 Av. Somerled.",
       },
       { property: "og:title", content: "Order Online | Pi Pita NDG" },
       {
@@ -149,10 +149,7 @@ function OrderPage() {
                 }}
                 enterKeyHint="search"
                 aria-label={t("Search the menu", "Rechercher au menu")}
-                placeholder={t(
-                  "Search chicken, poutine, subs…",
-                  "Chercher poulet, poutine, sous-marins…",
-                )}
+                placeholder={t("Search shawarma, taouk, pita…", "Chercher shawarma, taouk, pita…")}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
               />
               {query && (

@@ -146,8 +146,8 @@ function CareersPage() {
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Pi Pita crews cook rotisserie, pizza and poutine to order, every shift, at every location. As we open new kitchens, the same team culture goes with them.",
-                  "Les équipes Pi Pita cuisinent rôtisserie, pizza et poutine sur commande, à chaque quart, à chaque emplacement. En ouvrant de nouvelles cuisines, cette culture d'équipe les accompagne.",
+                  "Pi Pita crews cook shawarma, shish taouk and pitas to order, every shift, at every location. As we open new kitchens, the same team culture goes with them.",
+                  "Les équipes Pi Pita cuisinent shawarma, shish taouk et pitas sur commande, à chaque quart, à chaque emplacement. En ouvrant de nouvelles cuisines, cette culture d'équipe les accompagne.",
                 )}
               </p>
             </Reveal>

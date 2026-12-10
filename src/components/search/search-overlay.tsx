@@ -8,9 +8,9 @@ import { highlightParts, localizedDescription, localizedName, searchMenu } from 
 import { track } from "@/lib/analytics";
 
 const CRAVINGS: Array<{ en: string; fr: string }> = [
-  { en: "poutine", fr: "poutine" },
-  { en: "chicken", fr: "poulet" },
-  { en: "pizza", fr: "pizza" },
+  { en: "shawarma", fr: "shawarma" },
+  { en: "taouk", fr: "taouk" },
+  { en: "pita", fr: "pita" },
   { en: "burger", fr: "burger" },
   { en: "shawarma", fr: "shawarma" },
   { en: "combo under $16", fr: "combo à moins de 16 $" },
@@ -262,8 +262,8 @@ export function SearchOverlay() {
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
-                  "Try a food word like poutine, taouk or pizza.",
-                  "Essayez un mot comme poutine, taouk ou pizza.",
+                  "Try a food word like shawarma, taouk or pita.",
+                  "Essayez un mot comme shawarma, taouk ou pita.",
                 )}
               </p>
             </div>

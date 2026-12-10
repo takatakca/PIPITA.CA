@@ -10,10 +10,9 @@ import { Reveal, usePointerDepth } from "@/components/motion/reveal";
 import { usePita } from "@/context/pita-store";
 import storefront from "@/assets/storefront-night.jpg";
 import crew from "@/assets/team-crew.jpg";
-import foodPizza from "@/assets/food-pizza.jpg";
-import foodChicken from "@/assets/food-chicken.jpg";
-import foodPoutine from "@/assets/food-poutine.jpg";
 import foodPita from "@/assets/food-pita.jpg";
+import comboPita from "@/assets/combo-pita.jpg";
+import comboBurger from "@/assets/combo-burger.jpg";
 import foodDessert from "@/assets/food-dessert.jpg";
 import { canonicalUrl, SITE_URL } from "@/config/site";
 import {
@@ -97,7 +96,6 @@ function AboutPage() {
   const openCount = openLocations.length;
   const soonCount = comingSoonLocations.length;
   const pastCount = pastLocations.length;
-  const origin = pastLocations.find((l) => l.slug === "montreal-nord") ?? pastLocations[0];
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
@@ -136,15 +134,17 @@ function AboutPage() {
                     { n: openCount, l: t("Open now", "Ouverts") },
                     { n: soonCount, l: t("Coming soon", "Bientôt") },
                     { n: pastCount, l: t("In our history", "Dans notre histoire") },
-                  ].map((s) => (
-                    <div key={s.l} className="min-w-[5.5rem]">
-                      <dt className="sr-only">{s.l}</dt>
-                      <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
-                      <p className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
-                        {s.l}
-                      </p>
-                    </div>
-                  ))}
+                  ]
+                    .filter((s) => s.n > 0)
+                    .map((s) => (
+                      <div key={s.l} className="min-w-[5.5rem]">
+                        <dt className="sr-only">{s.l}</dt>
+                        <dd className="font-display text-3xl leading-none sm:text-4xl">{s.n}</dd>
+                        <p className="mt-1 text-[0.6rem] uppercase tracking-[0.25em] text-muted-foreground">
+                          {s.l}
+                        </p>
+                      </div>
+                    ))}
                 </dl>
               </Reveal>
             </div>
@@ -169,50 +169,6 @@ function AboutPage() {
             </Reveal>
           </div>
         </section>
-
-        {/* 02 — WHERE Pi Pita STARTED */}
-        {origin && (
-          <section className="mx-auto grid max-w-[80rem] gap-6 px-3 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12 lg:py-16">
-            <Reveal className="relative">
-              <div className="clip-rise relative overflow-hidden">
-                <img
-                  src={crew}
-                  alt=""
-                  loading="lazy"
-                  className="ken-burns h-56 w-full object-cover sm:h-96"
-                />
-                <span className="absolute left-0 top-0 bg-background px-2 py-1 font-display text-[0.55rem] uppercase tracking-[0.3em] text-muted-foreground">
-                  {t("Former location — closed", "Ancien emplacement — fermé")}
-                </span>
-              </div>
-            </Reveal>
-            <Reveal delay={90}>
-              <Eyebrow>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {t("Where Pi Pita started", "Là où Pi Pita a commencé")}
-                </span>
-              </Eyebrow>
-              <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-                {origin.neighborhood}
-              </h2>
-              <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
-                {t(
-                  "Pi Pita started in Montréal-Nord as a neighbourhood food operation built around what people actually order — pizza, chicken, poutine, subs and late-night comfort food. That original address is closed today, but it's still where the name and the menu come from.",
-                  "Pi Pita a commencé à Montréal-Nord comme un commerce de quartier bâti autour de ce que les gens commandent vraiment — pizza, poulet, poutine, sous-marins et bouffe réconfort de fin de soirée. Cette adresse d'origine est fermée aujourd'hui, mais c'est de là que viennent le nom et le menu.",
-                )}
-              </p>
-              <Link
-                to="/locations/$slug"
-                params={{ slug: origin.slug }}
-                className="cta-motion mt-5 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-pita"
-              >
-                {t("View the Montréal-Nord story", "Voir l'histoire de Montréal-Nord")}
-                <ArrowUpRight className="cta-arrow h-4 w-4" />
-              </Link>
-            </Reveal>
-          </section>
-        )}
 
         {/* 03 — Pi Pita TODAY */}
         <section className="border-y border-border bg-card/40">
@@ -243,15 +199,15 @@ function AboutPage() {
               </h2>
               <p className="mt-3 max-w-md text-sm text-muted-foreground sm:text-base">
                 {t(
-                  "Pizza, chicken, poutine, subs, pita and wraps, Mexican plates and desserts — the kind of menu Montréal reaches for when the craving hits, in one order.",
-                  "Pizza, poulet, poutine, sous-marins, pitas et wraps, plats mexicains et desserts — le genre de menu que Montréal choisit quand l'envie frappe, en une seule commande.",
+                  "Shawarma, shish taouk, pitas and wraps, plates, sides and desserts — Lebanese street food for Montréal, in one order.",
+                  "Shawarma, shish taouk, pitas et wraps, assiettes, accompagnements et desserts — de la bouffe de rue libanaise pour Montréal, en une seule commande.",
                 )}
               </p>
               <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
                 {[
-                  t("Pizza", "Pizza"),
-                  t("Chicken", "Poulet"),
-                  t("Poutine", "Poutine"),
+                  t("Shawarma", "Shawarma"),
+                  t("Shish taouk", "Shish taouk"),
+                  t("Plates", "Assiettes"),
                   t("Subs", "Sous-marins"),
                   t("Pita / Wrap", "Pita / Wrap"),
                   t("Mexican", "Mexicain"),
@@ -287,7 +243,7 @@ function AboutPage() {
               <div className="no-scrollbar -mx-3 flex max-w-[100vw] gap-3 overflow-x-auto px-3 lg:mx-0 lg:block lg:w-full lg:px-0">
                 <figure className="food-pop relative w-[70vw] shrink-0 overflow-hidden border border-border sm:w-80 lg:w-[78%]">
                   <img
-                    src={foodPizza}
+                    src={foodPita}
                     alt=""
                     loading="lazy"
                     className="h-52 w-full object-cover sm:h-64 lg:h-80"
@@ -295,7 +251,7 @@ function AboutPage() {
                 </figure>
                 <figure className="food-pop relative w-[45vw] shrink-0 overflow-hidden border border-border bg-background sm:w-52 lg:absolute lg:-bottom-8 lg:right-0 lg:w-[42%]">
                   <img
-                    src={foodChicken}
+                    src={comboPita}
                     alt=""
                     loading="lazy"
                     className="h-40 w-full object-cover lg:h-48"
@@ -303,7 +259,7 @@ function AboutPage() {
                 </figure>
                 <figure className="food-pop relative w-[38vw] shrink-0 overflow-hidden border border-border bg-background sm:w-44 lg:absolute lg:-left-6 lg:bottom-4 lg:w-[30%]">
                   <img
-                    src={foodPoutine}
+                    src={comboBurger}
                     alt=""
                     loading="lazy"
                     className="h-32 w-full object-cover lg:h-40"
@@ -486,7 +442,7 @@ function AboutPage() {
 
 function OpenLocationRow({ loc, index }: { loc: RestaurantLocation; index: number }) {
   const { t } = usePita();
-  const image = index % 2 === 0 ? foodPizza : foodChicken;
+  const image = index % 2 === 0 ? foodPita : comboPita;
   return (
     <Reveal
       delay={index * 90}

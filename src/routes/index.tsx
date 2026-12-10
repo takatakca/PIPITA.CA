@@ -66,13 +66,13 @@ export const Route = createFileRoute("/")({
 function pitaHomeHead() {
   return {
     meta: [
-      { title: "Pi Pita | Pizza, Chicken & Poutine in NDG" },
+      { title: "Pi Pita | Shawarma, Shish Taouk & Pitas in NDG" },
       {
         name: "description",
         content:
-          "Order pickup or delivery from Pi Pita in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
+          "Order pickup or delivery from Pi Pita in Notre-Dame-de-Grâce, 6280 Av. Somerled. Shawarma, shish taouk, pitas and combo deals.",
       },
-      { property: "og:title", content: "Pi Pita NDG | Poulet · Pizza · Poutine" },
+      { property: "og:title", content: "Pi Pita NDG | Shawarma · Shish Taouk · Pitas" },
       {
         property: "og:description",
         content:

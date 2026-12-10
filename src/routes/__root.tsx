@@ -147,14 +147,14 @@ function pitaHead() {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pi Pita NDG | Poulet, Pizza & Poutine" },
+      { title: "Pi Pita NDG | Shawarma, Shish Taouk & Pitas" },
       {
         name: "description",
         content:
-          "Order Pi Pita (Notre-Dame-de-Grâce) for pickup or delivery. Rotisserie chicken, pizza, poutine, shawarma combos, Pi Pita Rewards and gift cards.",
+          "Order Pi Pita (Notre-Dame-de-Grâce) for pickup or delivery. Shawarma, shish taouk, pitas and combos, Pi Pita Rewards and gift cards.",
       },
       { name: "author", content: "Pi Pita" },
-      { property: "og:title", content: "Pi Pita NDG | Poulet, Pizza & Poutine" },
+      { property: "og:title", content: "Pi Pita NDG | Shawarma, Shish Taouk & Pitas" },
       {
         property: "og:description",
         content:

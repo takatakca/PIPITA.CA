@@ -90,10 +90,8 @@ export const presenceDirectory: PresenceRecord[] = [
     url: externalPresence.social.tiktok,
     locationScope: "brand",
     status: "active",
-    blurbEn:
-      "Short clips from the Pi Pita kitchen — historically posted under the Montréal-Nord handle.",
-    blurbFr:
-      "Courtes vidéos de la cuisine Pi Pita — publiées historiquement sous le compte Montréal-Nord.",
+    blurbEn: "Short clips from the Pi Pita kitchen.",
+    blurbFr: "Courtes vidéos de la cuisine Pi Pita.",
     iconKey: "tiktok",
   },
   {
@@ -103,8 +101,8 @@ export const presenceDirectory: PresenceRecord[] = [
     url: externalPresence.social.x,
     locationScope: "brand",
     status: "active",
-    blurbEn: "Quick updates on X — historically the Montréal-Nord handle.",
-    blurbFr: "Mises à jour rapides sur X — historiquement le compte Montréal-Nord.",
+    blurbEn: "Quick updates on X.",
+    blurbFr: "Mises à jour rapides sur X.",
     iconKey: "x",
   },
   // --------------------------------------------------------------- reviews
