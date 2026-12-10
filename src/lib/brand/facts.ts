@@ -275,7 +275,9 @@ export function llmsTxt(brand: Brand): string {
   lines.push("", "## Commander");
   if (brand.kitchens.some((k) => k.kitchen === "ndg")) {
     const primary = primaryOrderUrl(origin);
-    lines.push(`- Commande en ligne directe (Clover, cueillette à NDG) : ${primary.url}`);
+    lines.push(`- Menu en ligne NDG — ${primary.url}`);
+    if (primary.external)
+      lines.push("  Vérifiez le lieu de retrait indiqué par le marchand avant de commander.");
   }
   for (const { kitchen: id } of brand.kitchens) {
     for (const link of liveLinks(brand, id)) {

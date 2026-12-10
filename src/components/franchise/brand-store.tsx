@@ -160,7 +160,14 @@ function OrderButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Clover online ordering first: pickup at the NDG kitchen only. */}
+      {hasNdg && primary.external && (
+        <p className="basis-full text-sm">
+          {t(
+            "For NDG pickup, check the address shown by Clover before ordering. Saint-Léonard offers counter service only.",
+            "À NDG, vérifiez l’adresse de retrait sur Clover avant de commander. À Saint-Léonard, commandez au comptoir.",
+          )}
+        </p>
+      )}
       {hasNdg && (
         <a
           href={primary.external ? primary.url : "/order"}
@@ -169,7 +176,9 @@ function OrderButtons({
           style={{ boxShadow: "var(--shadow-glow)" }}
         >
           <ShoppingBag className="h-4 w-4" />
-          {t("Order online", "Commander en ligne")}
+          {primary.external
+            ? t("View NDG menu on Clover", "Menu NDG sur Clover")
+            : t("Order online", "Commander en ligne")}
         </a>
       )}
       {apps.map(({ link, name, url }) => (

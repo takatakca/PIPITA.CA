@@ -1868,9 +1868,11 @@ export const generatedItems: GeneratedItem[] = [
     nameEn: "Poutine Steak",
     nameFr: "Poutine Steak",
     descriptionEn:
-      "Built with poutine Bacon. Choose mini to large. Extras are confirmed and priced by the kitchen.",
+      "Fries topped with cheese curds, gravy and pieces of steak. Choose a size from mini to large.",
     descriptionFr:
-      "Monté avec poutine Bacon. Choisissez du mini au grand format. Les extras sont confirmés et facturés par la cuisine.",
+      "Frites, fromage en grains, sauce et morceaux de steak. Choisissez votre format, de mini à grande.",
+    nameEs: "Poutine con bistec",
+    descriptionEs: "Papas fritas con queso en grano, salsa y trozos de bistec. Elige el tamaño, de mini a grande.",
     aliasesEn: ["poutine", "fries", "cheese curds"],
     aliasesFr: ["poutine", "frites", "fromage"],
     price: 10.8,

@@ -17,7 +17,6 @@ import {
   brandSeo,
   googleMapsUrl,
   itemForClover,
-  primaryOrderUrl,
 } from "@/lib/brand/facts";
 import type { MenuItem } from "@/data/menu";
 
@@ -60,7 +59,6 @@ export function brandJsonLd(brand: Brand) {
     .map(itemForClover)
     .filter((i): i is MenuItem => i !== null && Boolean(i.image))
     .map((i) => abs(origin, i.image));
-  const order = primaryOrderUrl(origin);
 
   const restaurants = brand.kitchens.map(({ kitchen: id, googleCid }) => {
     const k = KITCHENS[id];
@@ -103,12 +101,8 @@ export function brandJsonLd(brand: Brand) {
       acceptsReservations: false,
       ...(googleCid ? { hasMap: googleMapsUrl(googleCid) } : {}),
       sameAs: [...(googleCid ? [googleMapsUrl(googleCid)] : []), ...links],
-      // Clover online ordering is pickup at NDG only.
-      potentialAction: [...(id === "ndg" ? [order.url] : []), ...links].map((target) => ({
-        "@type": "OrderAction",
-        target: { "@type": "EntryPoint", urlTemplate: target },
-        deliveryMethod: ["http://purl.org/goodrelations/v1#DeliveryModePickUp"],
-      })),
+      // Keep directory links in sameAs. The merchant lists a different pickup
+      // street number, and a delivery listing alone cannot establish pickup.
     };
   });
 

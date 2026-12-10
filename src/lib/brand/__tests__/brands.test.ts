@@ -129,6 +129,30 @@ describe("domain → brand", () => {
   });
 });
 
+describe("Pi Pita pricing and pickup", () => {
+  it("shows the steak item, its Clover base price and each required size exactly once", () => {
+    const steak = itemForClover("AA5T55NBBQSCM");
+    expect(steak).toMatchObject({ id: "poutine-steak", price: 9, cloverItemId: "AA5T55NBBQSCM" });
+    expect(steak?.descriptionEn).toMatch(/steak/i);
+    expect(steak?.descriptionFr).toMatch(/steak/i);
+    expect(steak?.descriptionEs).toMatch(/bistec/i);
+    expect([steak?.descriptionEn, steak?.descriptionFr].join(" ")).not.toMatch(/bacon/i);
+    const sizes = steak?.modifierGroups?.find((g) => g.id === "GZFT2TM31FR66");
+    expect(sizes).toMatchObject({ required: true, min: 1, max: 1 });
+    expect(sizes?.choices.map((c) => [c.id, c.priceDelta])).toEqual([
+      ["mini", 0],
+      ["petite", 2.83],
+      ["moyenne", 5.67],
+      ["grande", 8.5],
+    ]);
+  });
+
+  it("does not turn a delivery listing or an unverified pickup address into an order action", () => {
+    expect(JSON.stringify(brandJsonLd(pipita))).not.toContain("OrderAction");
+    expect(llmsTxt(pipita)).toContain("Vérifiez le lieu de retrait");
+  });
+});
+
 describe("links and formats", () => {
   it("builds the Uber Eats store id from the store uuid", () => {
     expect(uuidToBase64Url("3ca49ac1-fb4c-562d-b066-0389875f24eb")).toBe("PKSawftMVi2wZgOJh18k6w");

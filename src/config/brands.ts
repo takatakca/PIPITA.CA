@@ -135,7 +135,7 @@ export const CLOVER_ONLINE_ORDERING_URL: string | null =
 
 /**
  * Kitchen facts: canonical copy in the project fact sheet (restaurants/fact-sheet.md).
- * Pi Pita: NDG and Saint-Léonard 11:00–23:00 every day (Matt, 2026-12-05; the 16:00–03:00 exception is Pi Pita NDG only).
+ * Pi Pita: NDG and Saint-Léonard 11:00–23:00 every day (NDG confirmed by the owner on 2026-12-09).
  * Hochelaga (3583 Sainte-Catherine E) is closed and never used.
  */
 export const KITCHENS: Record<KitchenId, Kitchen> = {
@@ -216,7 +216,6 @@ export const BRANDS: Brand[] = [
       "shish taouk ndg",
       "shish taouk montréal",
       "cuisine libanaise ndg",
-      "shawarma ndg",
       "shawarma near me",
       "lebanese food montreal",
       "pita shawarma",
