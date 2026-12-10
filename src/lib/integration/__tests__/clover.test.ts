@@ -197,6 +197,17 @@ describe("saved cart recovery is visible and does not alter valid Clover choices
 });
 
 describe("site slot -> Clover item map", () => {
+  it("preserves Clover IDs when branding the 15-piece chicken meal", () => {
+    const meal = cloverSnapshot.items.find((item) => item.id === "J7ANNVEQHJDKE");
+    const fries = cloverSnapshot.modifierGroups.find((group) => group.id === "17DMVRSMKRNWG");
+    expect(meal?.modifierGroupIds).toContain("17DMVRSMKRNWG");
+    expect(fries).toMatchObject({
+      min: 1,
+      max: 1,
+      modifiers: [{ id: "7STSDPPPCGD9W", slug: "2-frites", price: 0, available: true }],
+    });
+  });
+
   it("maps every site item to exactly one existing Clover item (none flagged)", () => {
     const sites = cloverItemMap.map((s) => s.site);
     const clovers = cloverItemMap.map((s) => s.clover);
