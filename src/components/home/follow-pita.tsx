@@ -39,8 +39,8 @@ export function FollowPita() {
             </h2>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
               {t(
-                "Drops, late-night specials and everything coming out of the NDG kitchen.",
-                "Nouveautés, spéciaux de fin de soirée et tout ce qui sort de la cuisine NDG.",
+                "Drops, specials and everything coming out of the NDG kitchen.",
+                "Nouveautés, spéciaux et tout ce qui sort de la cuisine NDG.",
               )}
             </p>
           </div>

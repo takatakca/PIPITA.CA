@@ -134,7 +134,7 @@ function mainPlace(brand: Brand): "NDG" | "Saint-Léonard" {
   return brand.kitchens.some((k) => k.kitchen === "ndg") ? "NDG" : "Saint-Léonard";
 }
 
-/** "NDG et Saint-Léonard, Montréal": the line under the H1 (KEYWORDS_MASTER §9: "OOEUF, fast food à NDG"). */
+/** "NDG et Saint-Léonard, Montréal": the line under the H1 (Pi Pita, shawarma et pitas à NDG). */
 export function h1Line(brand: Brand, lang: "fr" | "en"): string {
   const where = kitchenNames(brand, lang);
   return lang === "fr"
@@ -144,7 +144,7 @@ export function h1Line(brand: Brand, lang: "fr" | "en"): string {
 
 /**
  * Title (≤ 60 characters) and meta description (≤ 155) from KEYWORDS_MASTER §9:
- * "OOEUF : fast food à NDG, ouvert tard | Commander", "Fast food ouvert tard à NDG, jusqu'à 3 h : Big Matt, …".
+ * "Pi Pita : shawarma et pitas à NDG | Commander".
  * Saint-Léonard alone closes at 23 h: never "ouvert tard" there.
  */
 export function brandSeo(brand: Brand): { title: string; description: string } {

@@ -216,7 +216,7 @@ export const BRANDS: Brand[] = [
       "shish taouk ndg",
       "shish taouk montréal",
       "cuisine libanaise ndg",
-      "shawarma ouvert tard",
+      "shawarma ndg",
       "shawarma near me",
       "lebanese food montreal",
       "pita shawarma",
@@ -284,8 +284,8 @@ export function getBrand(id: BrandId): Brand {
 
 /**
  * Host → brand. Accepts the brand host itself, `www.` and `preview.` in front of it, Coolify / sslip preview hosts
- * (`ooeuf-ca.31-220-96-134.sslip.io`: first label = the host with dashes) and local hosts (`ooeuf.localhost`,
- * `ooeuf-ca.localhost`). Anything else is Pi Pita.
+ * (`pipita-ca.<ip>.sslip.io`: first label = the host with dashes) and local hosts (`pipita.localhost`,
+ * `pipita-ca.localhost`). Anything else is Pi Pita.
  */
 export function resolveBrandId(rawHost: string | null | undefined): BrandId {
   const host = (rawHost ?? "").trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");

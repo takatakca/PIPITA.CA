@@ -169,3 +169,10 @@ Clone complet de la base `takatakca/pppmtl` (commit de référence `db018e1`), p
 - Notes Drive : impossible de les relire ou d'écrire, connecteur désactivé par l'administrateur. Aucune note Drive n'a été inventée ou considérée à jour.
 - Actions non faites : aucun merge PR #1, aucun déploiement, aucun achat/paiement, aucune signature, aucune opération Clover, aucun email externe. Pas d'action sur Délices d'Aden.
 - Blocages/action requise de Matt/admin : réactiver Google Drive; fournir accès Coolify authentifié au projet/service pipita.ca; fournir un accès explicitement autorisé à la DB PostgreSQL LIVE (lecture des migrations, health, backup/restauration et logs); fournir accès Clover marchand ou sandbox avec webhooks configurés et un moyen de test sans paiement réel. Puis demander séparément l'approbation explicite de Matt avant toute fusion/déploiement ou envoi externe. Après autorisation, prouver SHA déployé, santé et migration/backup DB, scénario Clover sandbox sans capture, puis recontrôler en ligne les trois données NDG. Courriel de fin seulement lorsque les preuves de complétion sont réunies et l'envoi autorisé.
+
+## Audit Taktak — 2026-12-10 (lecture seule du site + code)
+- PR #1: brouillon, non fusionnée; CI SUCCESS sur ba1b27d (run précédent 00d47c2 aussi). pipita.ca LIVE (HTTP 200): toujours H4B 2V5 ×2, 514-458-4587 ×2 → ancien déploiement, non touché.
+- Audit src: aucun « halal », « traiteur/catering » ni « Party Pak »; /rewards dit honnêtement que les points ne sont pas actifs (aucune promesse de fidélité non autorisée). Aucun lorem/TODO/lien « # ». Textes « bientôt/coming soon » = états honnêtes (comptes, rappels, vérification téléphone, commande SL) — à lever seulement après décision/accès de Matt.
+- Corrigé: commentaires/exemples d'une autre marque (ooeuf) dans site.ts, brands.ts, facts.ts; mot-clé « shawarma ouvert tard » (faux: fermeture 23 h) → « shawarma ndg »; « late-night specials » retiré de follow-pita.
+- Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. Aucun déploiement, aucun secret, aucune fusion.
+— Taktak
