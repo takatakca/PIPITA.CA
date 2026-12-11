@@ -12,6 +12,8 @@ import {
   defaultKitchen,
   brandPhone,
 } from "@/config/brands";
+import { canOrder, locationBySlug } from "@/config/locations";
+import { formatLocationHours } from "@/config/location-hours";
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
 import { brandSeo, h1Line, itemForClover, llmsTxt, factualAbout } from "@/lib/brand/facts";
 import { brandJsonLd } from "@/lib/brand/schema";
@@ -67,6 +69,26 @@ describe("hours, phone and addresses (canonical data)", () => {
   it("publishes 11:00–23:00 every day at NDG and Saint-Léonard", () => {
     expect(KITCHENS.ndg.hours).toEqual({ opens: "11:00", closes: "23:00" });
     expect(KITCHENS["st-leonard"].hours).toEqual({ opens: "11:00", closes: "23:00" });
+  });
+
+  it("keeps pickup guidance specific to NDG and counter service specific to Saint-Léonard", () => {
+    const ndg = locationBySlug("ndg")!;
+    const sl = locationBySlug("saint-leonard")!;
+    expect(canOrder(ndg)).toBe(true);
+    expect(canOrder(sl)).toBe(false);
+    expect(ndg.address).toContain("6280");
+    expect(ndg.seo.descriptionEn).toMatch(/6280.*On2GO.*6284.*Call/i);
+    expect(ndg.seo.descriptionFr).toMatch(/6280.*On2GO.*6284.*Appelez/i);
+    expect(ndg.seo.descriptionEs).toMatch(/6280.*On2GO.*6284.*Llame/i);
+    expect(sl.seo.descriptionEn).toMatch(/counter service only/i);
+    expect(sl.seo.descriptionFr).toMatch(/comptoir seulement/i);
+    expect(sl.seo.descriptionEs).toMatch(/solo.*mostrador/i);
+    expect(JSON.stringify(sl.seo)).not.toMatch(/delivery|livraison|entrega|domicilio|6284/i);
+    for (const loc of [ndg, sl]) {
+      for (const lang of ["en", "fr", "es"] as const) {
+        expect(formatLocationHours(loc.openingHours, lang)).toContain("11:00–23:00");
+      }
+    }
   });
 
   it("never claims 24-hour opening", () => {

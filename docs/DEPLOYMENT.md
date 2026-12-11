@@ -15,14 +15,24 @@ The UUID and commit previously attributed to Pi Pita in this file were copied fr
 3. Verify the candidate, including assets, robots.txt and sitemap.xml, at the origin. If the mirror snapshots at build time, rebuild through its existing release procedure. Check the resulting deployment status and compare the served index and assets on both public hostnames with the release files. Recheck the locations, ordering links, mobile layout and a representative unaffected route for the shared mirror.
 4. If the deployment or a public check fails, restore the prior Pi Pita files and the known-good mirror using the recorded source and release. Record the result in the project handoff.
 
+For the reviewed static package, run `python3 scripts/verify-static.py --root /path/to/pipita site.zip` against the staged document root, then `python3 scripts/verify-static.py --public site.zip` after publishing. Append the reviewed media ZIP only when the full set has been restored and its product assignments cleared.
+
 ## Node application in PR 1
 
 The application branch of `takatakca/PIPITA.CA` contains the TanStack Start / Nitro source. The public static domain does not demonstrate that this application is deployed. For a future Node release, identify a Pi Pita target and test it in staging before changing the public route. Build with `bun install --frozen-lockfile` and `NITRO_PRESET=node-server bun run build`. Start with `node .output/server/index.mjs` and verify `/healthz` and the release revision.
 
+Set `SOURCE_COMMIT` to the full verified Git SHA when building outside a Git checkout. The build can also read `GITHUB_SHA` or the local HEAD. Verify the **Node** artifact with `node scripts/verify-release.mjs --local "$SOURCE_COMMIT"` from the repository root after the build. This starts the built server on loopback without production credentials or runtime SHA overrides. It checks the embedded revision. Use the exact CI checkout SHA for pull request builds, which can be a merge commit.
+
+After a Node release, run `node scripts/verify-release.mjs --public "$SOURCE_COMMIT"` with the expected full production revision. Both `https://pipita.ca/healthz` and `https://www.pipita.ca/healthz` must independently return HTTP 200 and JSON identifying the same Pi Pita revision. Redirects, HTML, missing revisions and stale versions fail. An optional `PIPITA_HEALTHCHECK_URL` adds a third check. Use the static file verifier above for a static mirror. Neither check exercises merchant routing.
+
 Before enabling the customer repository (`backendEnabled`) and before any **live** Clover payment, the back-end wiring below must be in place. Variable names are documented in [`.env.example`](../.env.example); all values stay server-side only.
 
 - **Identity — Supabase Auth, canonical TAKATAK project.** Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the canonical « TAKATAK User Official Dashboard V1 » Supabase project (contract: [IDENTITY_INTEGRATION.md](IDENTITY_INTEGRATION.md)). PIPITA never creates its own master customer table: customer identity belongs to TAKATAK (`takatakca/takatak-v1`), and Pi Pita holds restaurant-tenant orders only. The Supabase **service_role** key is never used in Pi Pita and must never be exposed to the browser.
-- **Durable order storage — PostgreSQL.** Set `DATABASE_URL` to the PostgreSQL 15+ target and apply the migrations `db/migrations/0001` + `0002`, in order, before the runtime can persist orders across restarts and process the signed-event replay/outbox.
+- **Durable order storage — PostgreSQL.** Set `DATABASE_URL` to the PostgreSQL 15+ target and check the target's migration history. Apply missing migrations once, in sequence, with a migration role. Verify all four before starting the runtime, including the order queue leases and integration tokens.
+  1. [Orders](../db/migrations/0001_pita_orders.sql)
+  2. [Atomic payments](../db/migrations/0002_pita_atomic_payments.sql)
+  3. [Fulfillment leases](../db/migrations/0003_pita_fulfillment_leases.sql)
+  4. [Integration tokens](../db/migrations/0004_pita_integration_tokens.sql)
 - **Clover.** Set `CLOVER_MERCHANT_ID`, `CLOVER_ECOMM_PRIVATE_KEY`, `CLOVER_WEBHOOK_SECRET`, the production `CLOVER_ENV`, `PUBLIC_SITE_URL=https://pipita.ca`, and the permitted `CLOVER_TAX_RATES` / `CLOVER_PRINT_WEB_ORDERS` settings. `CLOVER_API_TOKEN` stays optional (current price/availability fetch and payment reconciliation; otherwise the Food Hub OAuth app covers order titling/printing).
 - **Order access + temporary admin bootstrap.** Set `PIPITA_ORDER_ACCESS_SECRET`, `PIPITA_ADMIN_ACCESS_TOKEN` and `PIPITA_ADMIN_SESSION_SECRET`. The admin token is a temporary bootstrap credential only and is retired once authorized TAKATAK administrator roles are live.
 

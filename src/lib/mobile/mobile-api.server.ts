@@ -72,6 +72,8 @@ export interface MobileItem {
 }
 
 function toMobileItem(item: MenuItem, origin: string): MobileItem {
+  // The mobile contract requires an absolute URL even while a dish photo is withheld.
+  const image = item.image || "/brand/pipita-logo.webp";
   return {
     id: item.id,
     categoryId: item.categoryId,
@@ -79,8 +81,8 @@ function toMobileItem(item: MenuItem, origin: string): MobileItem {
     description: { en: item.descriptionEn, fr: item.descriptionFr },
     price: item.price,
     compareAtPrice: item.compareAtPrice ?? null,
-    image: abs(origin, item.image),
-    thumb: abs(origin, thumbOf(item.image)),
+    image: abs(origin, image),
+    thumb: abs(origin, thumbOf(image)),
     badges: item.badges,
     orderable: item.isAvailable && item.price !== null && item.cloverItemId !== null,
     modifierGroups: item.modifierGroups ?? [],

@@ -38,6 +38,13 @@ jobs:
             echo "::error::The successful CI result was for an outdated commit; refusing deployment."
             exit 1
           fi
+      - name: Get the release verifier from the exact tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/verify-release.mjs
+          sparse-checkout-cone-mode: false
       - name: Check deployment credentials
         env:
           DEPLOY_WEBHOOK: ${{ secrets.PIPITA_COOLIFY_DEPLOY_WEBHOOK }}
@@ -86,12 +93,11 @@ jobs:
           print("Queued is NOT a successful production release; inspect Coolify Deployment Logs.")
           PY
 
-      - name: Verify actual Coolify deployment, revision and public health
+      - name: Verify the completed Coolify deployment and revision
         env:
           DEPLOY_WEBHOOK: ${{ secrets.PIPITA_COOLIFY_DEPLOY_WEBHOOK }}
           API_TOKEN: ${{ secrets.PIPITA_COOLIFY_API_TOKEN }}
           VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
-          HEALTH_URL: ${{ vars.PIPITA_HEALTHCHECK_URL || 'https://pipita.ca/healthz' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -151,15 +157,10 @@ jobs:
                   time.sleep(8)
               else:
                   raise SystemExit("Deployment did not finish within verification window.")
-
-          health_url = os.environ["HEALTH_URL"]
-          if urlsplit(health_url).scheme != "https":
-              raise SystemExit("The public health-check URL must use HTTPS.")
-          with opener.open(Request(health_url, headers={"Accept": "application/json"}), timeout=15) as res:
-              if urlsplit(res.geturl()).scheme != "https":
-                  raise SystemExit("Health check changed to an insecure URL.")
-              health = json.load(res)
-          if health.get("status") != "ok" or health.get("service") != "pipita":
-              raise SystemExit("Public health response does not identify a healthy PIPITA application.")
-          print("Coolify deployment and PIPITA HTTPS health verified.")
           PY
+
+      - name: Verify the same Pi Pita revision on both public domains
+        env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+          PIPITA_HEALTHCHECK_URL: ${{ vars.PIPITA_HEALTHCHECK_URL }}
+        run: node scripts/verify-release.mjs --public "$VERIFIED_SHA"

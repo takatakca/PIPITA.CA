@@ -1,0 +1,88 @@
+// Verify a built Pi Pita server in isolation or the release on each public domain.
+// Public probes carry no operator credentials. The local child gets no DB or merchant env.
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const [mode, expected, extra] = process.argv.slice(2);
+if (
+  !["--local", "--public"].includes(mode) ||
+  !/^[a-f0-9]{40}$/i.test(expected ?? "") ||
+  extra !== undefined
+) {
+  throw new Error("Usage: node scripts/verify-release.mjs (--local|--public) <full SHA>");
+}
+
+async function verify(url, label) {
+  const response = await fetch(url, {
+    redirect: "manual",
+    headers: { Accept: "application/json", "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (
+    response.status !== 200 ||
+    !/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")
+  ) {
+    throw new Error(`${label}: expected JSON over HTTP 200, received HTTP ${response.status}`);
+  }
+  const health = await response.json();
+  if (health?.status !== "ok" || health?.service !== "pipita") {
+    throw new Error(`${label}: invalid Pi Pita health response`);
+  }
+  if (typeof health.commit !== "string" || health.commit.toLowerCase() !== expected.toLowerCase()) {
+    throw new Error(`${label}: missing or different commit`);
+  }
+  console.log(`${label}: Pi Pita ${expected} verified`);
+}
+
+if (mode === "--public") {
+  const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
+  const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
+  if (additional) {
+    const url = new URL(additional);
+    if (url.protocol !== "https:" || url.username || url.password) {
+      throw new Error("Additional health check must use HTTPS without credentials");
+    }
+    urls.add(url.href);
+  }
+  const checks = await Promise.allSettled(
+    [...urls].map((url) => verify(url, new URL(url).hostname)),
+  );
+  for (const result of checks) {
+    if (result.status === "rejected") {
+      console.error(result.reason.message);
+      process.exitCode = 1;
+    }
+  }
+} else {
+  const host = "127.0.0.1";
+  const socket = createServer();
+  socket.listen(0, host);
+  await once(socket, "listening");
+  const port = String(socket.address().port);
+  await new Promise((resolve) => socket.close(resolve));
+  const child = spawn(process.execPath, [".output/server/index.mjs"], {
+    env: { HOST: host, PORT: port, NODE_ENV: "production" },
+    stdio: "inherit",
+  });
+  const exit = once(child, "exit");
+  try {
+    for (let i = 0; ; i++) {
+      if (child.exitCode !== null || child.signalCode)
+        throw new Error("Nitro exited during startup");
+      try {
+        await verify(`http://${host}:${port}/healthz`, "local build");
+        break;
+      } catch (error) {
+        if (i >= 99 || error.cause?.code !== "ECONNREFUSED") throw error;
+        await sleep(150);
+      }
+    }
+  } finally {
+    child.kill("SIGTERM");
+    const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
+    await exit;
+    clearTimeout(stop);
+  }
+}

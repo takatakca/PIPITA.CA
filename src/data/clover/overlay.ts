@@ -14,7 +14,19 @@ export const cloverSnapshot = snapshotJson as CloverInventory;
 
 const itemsById = new Map(cloverSnapshot.items.map((i) => [i.id, i]));
 const slotBySite = new Map(cloverItemMap.map((s) => [s.site, s]));
-const photos = new Set(cloverPhotoIds);
+// Missing evidence must never silently fall back to an unrelated catalog photo.
+// Keep these source files intact for review, including after a Clover photo sync.
+const heldPhotos = new Set([
+  // Combos 9–12 show fries absent from both the description and included options.
+  "F2GA9J2HCS7K6",
+  "AAY56YXMZ1S3E",
+  "B3R76CK0PVCJP",
+  "6Y93X2BBAFSY8",
+  // Both taco images show the same filling and three tacos for a one-taco base price.
+  "JDE3K8K9ETDB2",
+  "CC2JG7EYN9QTG",
+]);
+const photos = new Set(cloverPhotoIds.filter((id) => !heldPhotos.has(id)));
 
 /** The Clover item id a site item is sold as, or undefined when the slot is not mapped. */
 export function cloverSlotFor(siteItemId: string): string | undefined {
@@ -56,7 +68,7 @@ export function withClover<T extends GeneratedItem>(item: T): T & CloverMenuFiel
     compareAtPrice: null,
     descriptionFr: clover.description ?? item.descriptionFr.replace(PRICED_BY_KITCHEN, ""),
     descriptionEn: item.descriptionEn.replace(PRICED_BY_KITCHEN, ""),
-    image: cloverPhotoUrl(clover.id) ?? item.image,
+    image: heldPhotos.has(clover.id) ? "" : (cloverPhotoUrl(clover.id) ?? item.image),
     modifierGroups: siteModifierGroups(clover.id),
     cloverItemId: clover.id,
     isAvailable: clover.available,

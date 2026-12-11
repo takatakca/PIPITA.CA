@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { generatedItems } from "@/data/catalog.generated";
 import { menuItems } from "@/data/menu";
-import { cloverSlotFor, cloverSnapshot } from "@/data/clover/overlay";
+import { cloverPhotoUrl, cloverSlotFor, cloverSnapshot } from "@/data/clover/overlay";
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
 import {
   displayGroupName,
@@ -222,14 +222,40 @@ describe("site slot -> Clover item map", () => {
     expect(cloverItemMap).toHaveLength(generatedItems.length);
   });
 
-  it("gives every site item its real Clover price, options and (when there is one) photo", () => {
+  const held = [
+    "F2GA9J2HCS7K6",
+    "AAY56YXMZ1S3E",
+    "B3R76CK0PVCJP",
+    "6Y93X2BBAFSY8",
+    "JDE3K8K9ETDB2",
+    "CC2JG7EYN9QTG",
+  ];
+
+  it("withholds the six disputed photos from both photo sizes and the universal menu", () => {
+    const menu = cloverInventoryToUniversalMenu(
+      cloverSnapshot,
+      "loc-ndg-somerled",
+      () => undefined,
+    );
+    for (const id of held) {
+      expect(cloverPhotoUrl(id, 400)).toBeNull();
+      expect(cloverPhotoUrl(id, 1200)).toBeNull();
+      expect(menu.products.find((p) => p.externalId === id)?.image.url).toBeNull();
+      expect(menuItems.find((i) => i.cloverItemId === id)?.image).toBe("");
+    }
+    expect(cloverPhotoUrl("EK5PAZQZ545RG", 400)).toBe("/menu/clover/EK5PAZQZ545RG-400.webp");
+  });
+
+  it("gives every site item its real Clover price, options and reviewed photo", () => {
     for (const item of menuItems) {
       const clover = cloverSnapshot.items.find((c) => c.id === cloverSlotFor(item.id))!;
       expect(item.cloverItemId).toBe(clover.id);
       expect(item.price).toBe(clover.price / 100);
       expect(item.compareAtPrice).toBeNull();
       expect(item.modifierGroups?.length).toBe(siteGroupsFor(cloverSnapshot, clover.id).length);
-      if (cloverPhotoIds.includes(clover.id)) {
+      if (held.includes(clover.id)) {
+        expect(item.image).toBe("");
+      } else if (cloverPhotoIds.includes(clover.id)) {
         expect(item.image).toBe(`/menu/clover/${clover.id}-1200.webp`);
       }
     }

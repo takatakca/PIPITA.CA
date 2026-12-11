@@ -8,6 +8,7 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePita } from "@/context/pita-store";
 import { canOrder, comingSoonLocations, openLocations, pastLocations } from "@/config/locations";
+import { formatLocationHours } from "@/config/location-hours";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/locations/")({
@@ -17,12 +18,13 @@ export const Route = createFileRoute("/locations/")({
       {
         name: "description",
         content:
-          "Every Pi Pita location: open kitchens in Notre-Dame-de-Grâce (6280 Av. Somerled) and Saint-Léonard (5839 Jean-Talon E).",
+          "See Pi Pita addresses, hours and phone numbers in Montréal. Call to confirm pickup in NDG. Saint-Léonard offers counter service only.",
       },
       { property: "og:title", content: "Pi Pita Locations" },
       {
         property: "og:description",
-        content: "Find an open Pi Pita, see what's coming soon, and read our location history.",
+        content:
+          "Check Pi Pita hours and directions in NDG and Saint-Léonard. Saint-Léonard offers counter service only.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/locations") },
@@ -41,27 +43,20 @@ function LocationsPage() {
       <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <h1 className="font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Our locations", "Nos emplacements")}
+          {t("Our locations", "Nos emplacements", "Nuestras sucursales")}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          {t(
-            `${openLocations.length} open, ${comingSoonLocations.length} coming soon, ${pastLocations.length} part of our story.`,
-            `${openLocations.length} ouverts, ${comingSoonLocations.length} bientôt ouverts, ${pastLocations.length} dans notre histoire.`,
-          )}
-        </p>
-
         <Section
-          title={t("Open now", "Ouverts")}
+          title={t("Addresses and hours", "Adresses et horaires", "Direcciones y horarios")}
           locations={openLocations}
           badgeClass="border-primary text-primary"
         />
         <Section
-          title={t("Coming soon", "Bientôt ouvert")}
+          title={t("Coming soon", "Bientôt ouvert", "Próxima apertura")}
           locations={comingSoonLocations}
           badgeClass="border-accent text-accent"
         />
         <Section
-          title={t("Past locations", "Anciens emplacements")}
+          title={t("Past locations", "Anciens emplacements", "Antiguas sucursales")}
           locations={pastLocations}
           badgeClass="border-border text-muted-foreground"
         />
@@ -84,7 +79,7 @@ function Section({
   locations: typeof openLocations;
   badgeClass: string;
 }) {
-  const { t } = usePita();
+  const { t, lang } = usePita();
   if (locations.length === 0) return null;
 
   return (
@@ -93,32 +88,36 @@ function Section({
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {locations.map((l) => (
           <li key={l.id} className="border border-border bg-card p-4">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="font-display text-xl uppercase leading-tight">{l.neighborhood}</p>
-              <span
-                className={`shrink-0 border px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest ${badgeClass}`}
-              >
+              <span className={`border px-2 py-1 text-xs font-semibold ${badgeClass}`}>
                 {l.lifecycleStatus === "open"
-                  ? t("Open", "Ouvert")
+                  ? formatLocationHours(l.openingHours, lang) ||
+                    t("Hours unavailable", "Horaire non disponible", "Horario no disponible")
                   : l.lifecycleStatus === "coming_soon"
-                    ? t("Coming soon", "Bientôt")
-                    : t("Closed", "Fermé")}
+                    ? t("Coming soon", "Bientôt", "Próximamente")
+                    : t("Closed", "Fermé", "Cerrado")}
               </span>
             </div>
             <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>
-                {l.address}, {l.city} ({l.province})
+                {l.address}, {l.city} ({l.province}) {l.postalCode ?? ""}
               </span>
             </p>
+            {l.lifecycleStatus === "open" && (
+              <p className="mt-3 text-sm leading-relaxed">
+                {t(l.seo.descriptionEn, l.seo.descriptionFr, l.seo.descriptionEs)}
+              </p>
+            )}
             <Link
               to="/locations/$slug"
               params={{ slug: l.slug }}
               className="mt-3 inline-block border border-border px-4 py-2 text-xs font-bold uppercase tracking-widest focus-pita hover:border-primary"
             >
               {canOrder(l)
-                ? t("Order / details", "Commander / détails")
-                : t("View details", "Voir les détails")}
+                ? t("Ordering options", "Options de commande", "Opciones de pedido")
+                : t("View details", "Voir les détails", "Ver detalles")}
             </Link>
           </li>
         ))}

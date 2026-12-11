@@ -23,6 +23,8 @@ from zipfile import ZipFile
 HOSTS = ("pipita.ca", "www.pipita.ca")
 PACKAGES = {
     "65f542e0bbd0e5cce2a4ca1c6978789af7a7ccfbb7fb3d0c08686e80d3fe6346": 9,
+    # 155 original images, excluding Combo_9 to Combo_12 and both taco photos.
+    "c6c27648896cf2bf295a57fa7bb59b306530327a6566877c99ccf632d184f110": 155,
     "de57c5866268636325111b3e6bd0128bf48f96859102798cfaaf8dd1c408fa42": 161,
 }
 MIME = {

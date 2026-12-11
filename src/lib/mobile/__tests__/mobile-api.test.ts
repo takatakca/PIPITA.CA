@@ -23,6 +23,12 @@ describe("MontrealHub app catalog", () => {
     expect(catalog.categories.every((c) => c.count > 0)).toBe(true);
   });
 
+  it("keeps the mobile logo separate from the withheld taco photograph", () => {
+    const steak = catalog.items.find((item) => item.id === "tacos-steak");
+    expect(steak?.image).toBe("https://pipita.ca/brand/pipita-logo.webp");
+    expect(steak?.thumb).toBe(steak?.image);
+  });
+
   it("shows Pi Pita, with rails pointing to menu items", () => {
     expect(catalog.brands[0]?.id).toBe("pipita");
     expect(catalog.brands.length).toBe(1);

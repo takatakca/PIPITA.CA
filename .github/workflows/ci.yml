@@ -34,6 +34,8 @@ jobs:
       # Generate the routes before tsc checks new file-based routes.
       - name: Build Nitro Node server and generate route types
         run: bun run build
+      - name: Verify the built Pi Pita revision on loopback
+        run: node scripts/verify-release.mjs --local "$GITHUB_SHA"
       - name: Validate TypeScript
         run: bun run typecheck
       - name: Lint

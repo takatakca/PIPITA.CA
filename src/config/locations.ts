@@ -73,7 +73,13 @@ export interface RestaurantLocation {
   support: LocationSupport;
   /** "verified" = this store's menu/prices have been confirmed for display. */
   menuScope: "verified" | "not-published";
-  seo: { titleEn: string; titleFr: string; descriptionEn: string; descriptionFr: string };
+  seo: {
+    titleEn: string;
+    titleFr: string;
+    descriptionEn: string;
+    descriptionFr: string;
+    descriptionEs: string;
+  };
   storyEn: string | null;
   storyFr: string | null;
 }
@@ -161,9 +167,11 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Pi Pita NDG — 6280 Av. Somerled, Montréal",
       titleFr: "Pi Pita NDG — 6280 av. Somerled, Montréal",
       descriptionEn:
-        "Order shawarma, shish taouk, pitas, Lebanese plates and combos for pickup or delivery from Pi Pita in Notre-Dame-de-Grâce.",
+        "Pi Pita NDG is at 6280 Somerled Avenue. On2GO lists 6284. Call before ordering to confirm where to pick up your food.",
       descriptionFr:
-        "Commandez shawarma, shish taouk, pitas, assiettes libanaises et combos pour emporter ou en livraison chez Pi Pita à Notre-Dame-de-Grâce.",
+        "Pi Pita NDG est au 6280, avenue Somerled. On2GO indique le 6284. Appelez avant de commander pour confirmer le lieu de ramassage.",
+      descriptionEs:
+        "Pi Pita NDG está en el 6280 de la avenida Somerled. On2GO indica el 6284. Llame antes de hacer su pedido para confirmar dónde recogerlo.",
     },
     storyEn: null,
     storyFr: null,
@@ -205,9 +213,11 @@ export const restaurantLocations: RestaurantLocation[] = [
       titleEn: "Pi Pita Saint-Léonard — 5839 Rue Jean-Talon E, Montréal",
       titleFr: "Pi Pita Saint-Léonard — 5839 rue Jean-Talon E, Montréal",
       descriptionEn:
-        "Order shawarma, shish taouk, pitas, Lebanese plates and combos for pickup or delivery from Pi Pita in Saint-Léonard.",
+        "Pi Pita Saint-Léonard offers counter service only. Call to check today’s menu and prices before you visit.",
       descriptionFr:
-        "Commandez shawarma, shish taouk, pitas, assiettes libanaises et combos pour emporter ou en livraison chez Pi Pita à Saint-Léonard.",
+        "Pi Pita Saint-Léonard offre le service au comptoir seulement. Appelez pour connaître le menu et les prix du jour avant de vous déplacer.",
+      descriptionEs:
+        "Pi Pita Saint-Léonard solo atiende en el mostrador. Llame antes de venir para consultar el menú y los precios del día.",
     },
     storyEn: null,
     storyFr: null,

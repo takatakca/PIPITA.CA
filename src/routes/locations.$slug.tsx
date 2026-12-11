@@ -84,7 +84,7 @@ function LocationDetailPage() {
           to="/locations"
           className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
         >
-          ← {t("All locations", "Tous les emplacements")}
+          ← {t("All locations", "Tous les emplacements", "Todas las sucursales")}
         </Link>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -106,10 +106,11 @@ function LocationDetailPage() {
             }`}
           >
             {isClosed
-              ? t("Closed", "Fermé")
+              ? t("Closed", "Fermé", "Cerrado")
               : isComingSoon
-                ? t("Coming soon", "Bientôt ouvert")
-                : t("Open", "Ouvert")}
+                ? t("Coming soon", "Bientôt ouvert", "Próxima apertura")
+                : hours ||
+                  t("Hours unavailable", "Horaire non disponible", "Horario no disponible")}
           </span>
         </div>
 
@@ -122,19 +123,24 @@ function LocationDetailPage() {
         {isClosed && (
           <div className="mt-6 border border-dashed border-border p-5">
             <p className="font-display text-xl uppercase leading-none">
-              {t("Part of our story", "Un chapitre de notre histoire")}
+              {t("Part of our story", "Un chapitre de notre histoire", "Parte de nuestra historia")}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
                 "This location is no longer operating. Its address and phone number are historical and cannot be used to place an order.",
                 "Cet emplacement n'est plus en activité. Son adresse et son numéro sont historiques et ne peuvent pas servir à commander.",
+                "Esta sucursal ya no está en servicio. Su dirección y teléfono son datos históricos y no se pueden usar para hacer pedidos.",
               )}
             </p>
             <Link
               to="/locations"
               className="mt-4 inline-block bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
-              {t("Find another Pi Pita location", "Trouver un autre emplacement Pi Pita")}
+              {t(
+                "Find another Pi Pita location",
+                "Trouver un autre emplacement Pi Pita",
+                "Buscar otra sucursal de Pi Pita",
+              )}
             </Link>
           </div>
         )}
@@ -161,12 +167,16 @@ function LocationDetailPage() {
               ) : (
                 <p className="mt-2 flex items-center gap-2 text-base text-muted-foreground">
                   <Phone className="h-4 w-4 shrink-0 text-primary" />
-                  {t("Phone not confirmed", "Téléphone non confirmé")}
+                  {t("Phone not confirmed", "Téléphone non confirmé", "Teléfono sin confirmar")}
                 </p>
               )}
             </address>
 
-            {hours && <p className="mt-4 text-sm text-muted-foreground">{hours}</p>}
+            {loc.lifecycleStatus === "open" && (
+              <p className="mt-4 max-w-xl border-l-2 border-primary pl-3 text-sm leading-relaxed">
+                {t(loc.seo.descriptionEn, loc.seo.descriptionFr, loc.seo.descriptionEs)}
+              </p>
+            )}
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               {orderable ? (
@@ -177,14 +187,18 @@ function LocationDetailPage() {
                   }}
                   className="bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
                 >
-                  {t("Order", "Commander")}
+                  {t("Order", "Commander", "Pedir")}
                 </button>
               ) : isComingSoon ? (
                 <button
                   disabled
                   className="border border-dashed border-border px-5 py-3.5 text-center font-display text-lg uppercase leading-none text-muted-foreground"
                 >
-                  {t("Ordering coming soon", "Commande bientôt disponible")}
+                  {t(
+                    "Ordering coming soon",
+                    "Commande bientôt disponible",
+                    "Pedidos disponibles próximamente",
+                  )}
                 </button>
               ) : null}
               {(loc.google.directionsUrl ?? undefined) && (
@@ -194,7 +208,7 @@ function LocationDetailPage() {
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-pita hover:border-primary"
                 >
-                  {t("Directions", "Itinéraire")}
+                  {t("Directions", "Itinéraire", "Cómo llegar")}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -202,7 +216,7 @@ function LocationDetailPage() {
 
             {orderable && marketplaces.length === 0 && (
               <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
-                {t("Pi Pita Direct only", "Pi Pita Direct seulement")}
+                {t("Pi Pita Direct only", "Pi Pita Direct seulement", "Solo Pi Pita Direct")}
               </p>
             )}
 
@@ -280,7 +294,11 @@ function LocationDetailPage() {
           <div className="border border-border">
             {loc.google.embedUrl ? (
               <iframe
-                title={t(`Map to ${loc.neighborhood}`, `Carte vers ${loc.neighborhood}`)}
+                title={t(
+                  `Map to ${loc.neighborhood}`,
+                  `Carte vers ${loc.neighborhood}`,
+                  `Mapa de ${loc.neighborhood}`,
+                )}
                 src={loc.google.embedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -291,6 +309,7 @@ function LocationDetailPage() {
                 {t(
                   "Map not available for this location yet.",
                   "Carte non disponible pour cet emplacement.",
+                  "Mapa no disponible para esta sucursal.",
                 )}
               </div>
             )}
@@ -298,7 +317,7 @@ function LocationDetailPage() {
         </div>
       </main>
       <PitaFooter />
-      <MobileOrderBar />
+      {orderable && <MobileOrderBar />}
       <SearchOverlay />
       <LocationSheet />
       <OrderSheet />
