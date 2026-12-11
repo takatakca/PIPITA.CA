@@ -187,3 +187,11 @@ Clone complet de la base `takatakca/pppmtl` (commit de référence `db018e1`), p
 - À signaler à Matt (non modifié): (a) public/privacy.html, data-deletion.html et app-return.html parlent de « l'application MontrealHub » et de points de récompense — texte juridique et existence de l'app pour Pi Pita à décider; (b) prix du menu et de llms.txt = snapshot Clover du 2026-10-29, v3 non réconcilié; (c) fidélité inactive (/rewards honnête).
 - Aucun déploiement, aucun secret, aucune fusion, aucun achat, aucun courriel, aucune déconnexion.
 — Taktak
+
+## Taktak (Claude) — reprise 2026-12-11 11:30 HNE (rotation, sans courriel)
+- AVANT: relu PR #1 (+ 9 commentaires de l'agent GitHub, dernier = relève du 12-10 20 h 13), AGENT_HANDOFF, WORKLOG; Drive (compte promohavana.ca: les relèves Drive de l'autre agent sont dans un autre compte, « Requested entity was not found »). Aucune nouvelle décision de Matt pour Pi Pita; ne pas réappliquer le bundle déjà intégré.
+- ÉTAT VÉRIFIÉ: PR #1 brouillon/non fusionnée, HEAD 5f88852, CI SUCCESS; main 32bcdaa inchangé. pipita.ca (06 h UTC → relu à nouveau 11 h HNE): ancien site statique, Last-Modified 2026-11-25, 68 428 octets, empreinte e600beec…, H4B 2V5 ×2, +1 514-458-4587 ×2, /healthz 404 — inchangé.
+- NOUVEAU (hors ligne): contrôle des groupes d'options requis. Snapshot Clover (178 articles, 226 groupes) et catalogue généré (175 articles, 84 groupes requis): 0 groupe requis sans choix suffisant, 0 groupe manquant. Les « 25 fiches Clover à groupe requis vide » de la relève du 12-10 ne viennent donc PAS du dépôt: elles viennent des données Clover en direct (lecture marchande requise) — reste à investiguer côté compte Clover, sans panier ni paiement.
+- Preuve externe de blocage: aucun accès Coolify/service static-sites, PostgreSQL LIVE ni Clover marchand depuis cette session; la console authentifiée relève de Taktak. Étapes de reprise inchangées (voir relève du 12-10 20 h 13): identifier le service attaché aux deux hôtes, sauvegarder, publier les 9 fichiers vérifiés ou déployer Node en préproduction, puis comparer avec `scripts/verify-static.py` et `verify-release.mjs --public`.
+- Aucun déploiement, secret, fusion, achat, courriel, reset ni déconnexion. Statut « TERMINÉ — Pi Pita » NON ENVOYÉ (ordre de Matt: aucun courriel de session).
+— Taktak
