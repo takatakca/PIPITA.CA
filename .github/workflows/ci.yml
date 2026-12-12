@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Verify static release guardrails (offline)
+        run: python3 -m unittest discover -s scripts -p 'test_verify_static.py' -v
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
