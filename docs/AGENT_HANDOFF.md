@@ -195,3 +195,31 @@ Clone complet de la base `takatakca/pppmtl` (commit de référence `db018e1`), p
 - Preuve externe de blocage: aucun accès Coolify/service static-sites, PostgreSQL LIVE ni Clover marchand depuis cette session; la console authentifiée relève de Taktak. Étapes de reprise inchangées (voir relève du 12-10 20 h 13): identifier le service attaché aux deux hôtes, sauvegarder, publier les 9 fichiers vérifiés ou déployer Node en préproduction, puis comparer avec `scripts/verify-static.py` et `verify-release.mjs --public`.
 - Aucun déploiement, secret, fusion, achat, courriel, reset ni déconnexion. Statut « TERMINÉ — Pi Pita » NON ENVOYÉ (ordre de Matt: aucun courriel de session).
 — Taktak
+
+
+## Relève Taktak — 2026-12-12, fin d'après-midi HNE — paiement retour sécurisé, CI nº 41
+
+**NON FINALISÉ EN PRODUCTION — PAS DE CERTIFICATION 100 % LIVE.** 
+**Signé : Taktak, assistant opérationnel ChatGPT (12 décembre 2026).**
+
+### AVANT — preuves relues
+- Projet limité à **Pi Pita**. Interdictions respectées : aucun RESET, aucun courriel, achat, paiement, signature, code/mot de passe/secret ou déconnexion; **aucune intervention sur inntime.ca ni Délices d'Aden**.
+- Sources relues : PR nº 1, ses commentaires, ce fichier, WORKLOG.md, docs/DEPLOYMENT.md et note Google Drive « Pi Pita — relève de continuation — 2026-12-10 20h13 HNE ».
+- Dernière preuve avant reprise : PR brouillon `adb44107`; [CI nº 37](https://github.com/takatakca/PIPITA.CA/actions/runs/49018740595) verte pour les deux jobs; archives statiques approuvées **9 + 155 fichiers** contrôlées **164/164 seulement en staging**. Aucune preuve de diffusion réelle par le serveur.
+- Web public [pipita.ca](https://pipita.ca/) retourne une page indexée « yesterday » affichant encore l'ancienne vitrine (logo P, liens de livraison hérités). `www`, `/healthz`, `/robots.txt`, `/sitemap.xml` inaccessibles via l'outil HTTP utilisé dans cette reprise : **pas de code HTTP observé et pas de nouvelle empreinte LIVE**.
+
+### PENDANT — modifications distinctes, sans doublon
+- [abe29efc](https://github.com/takatakca/PIPITA.CA/commit/abe29efc67ba93d41f423277c9799c179250ea58) : `public/app-return.html` ne déduit plus « paiement reçu », absence de prélèvement ni envoi cuisine des paramètres non authentifiés `?paid=1`/`?payment=...`. Le deep-link MontrealHub transmet seulement une référence `ord_...` au format validé; la vérité du paiement dépend du service de commandes et du webhook signé.
+- [0d96ecd2](https://github.com/takatakca/PIPITA.CA/commit/0d96ecd22701d7dd7fb86997e597ce808e345a72) : six tests Node hermétiques `scripts/test-app-return.mjs`, sans réseau ni paiement; [e5ced944](https://github.com/takatakca/PIPITA.CA/commit/e5ced9447be5262f62a6dc3f15158daf1130e29c) : étape correspondante en CI.
+- [CI nº 40](https://github.com/takatakca/PIPITA.CA/actions/runs/49026212115) : tests nouveaux, compilation, typecheck et PostgreSQL éphémère réussis; lint en échec sur dix erreurs Prettier du fichier de tests. [f371ae7f](https://github.com/takatakca/PIPITA.CA/commit/f371ae7f8e2b94b5cb70b307a9f45ff17009f85a) corrige **seulement la mise en forme**, sans changement fonctionnel.
+- [CI nº 41](https://github.com/takatakca/PIPITA.CA/actions/runs/49026370072) : **COMPLETED / SUCCESS**, **deux jobs SUCCESS**, y compris étape anti-usurpation, garde-fous statiques, build Nitro, santé de la révision locale, TypeScript, lint, tests applicatifs et PostgreSQL 16 éphémère. Le SHA du build CI peut être une fusion temporaire et **n'est pas une preuve de SHA servi publiquement**.
+
+### DNS et plateforme — lecture seule
+- Une lecture de configuration DNS via Vercel révèle des serveurs de noms **externes** `ns1` à `ns4.mysecurecloudhost.com`, un A de `pipita.ca` à **209.145.49.63** et un CNAME `www.pipita.ca` → `pipita.ca.` (même IP). Cette IP appartient au réseau **Contabo AS40021**. Le libellé `misconfigured` chez Vercel est relatif à Vercel, qui **n'est pas le DNS hôte attesté**; **ne modifier aucun enregistrement Vercel**.
+- `curl --resolve` avec cette IP ne peut pas établir la connexion depuis le conteneur isolé; cela **n'établit ni HTTP 000 réel ni une panne publique**. Le navigateur connecté ne fournit pas de session Coolify authentifiée (erreurs d'initialisation/session MCP). Le projet/ressource Coolify, origine/racine Pi Pita, image active, journaux, sauvegarde exploitable et rollback n'ont **pas** été lus.
+
+### APRÈS — limites de la certification
+- **Code revu, pas de déploiement**. PR nº 1 maintenue **OPEN/DRAFT**; `main` toujours `32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2` au dernier contrôle. Ne pas confondre une CI verte et des migrations, webhooks, réservations ou commandes réellement activés.
+- Les écarts commerciaux connus restent fermés à l'écriture : retrait On2GO 6284 vs Pi Pita 6280, Poutine Steak mini 9,00 $ Clover vs ancienne vitrine 7,56 $, plages horaires contradictoires sur fiches anciennes, six associations de photos suspendues, choix Clover en flux marchand non éprouvés. Ne pas fixer des prix ou une promesse d'ouverture sans décision et preuve.
+- **Geste technique suivant précis, dès accès opérateur authentifié** : chercher exactement `pipita.ca` et `www.pipita.ca` dans Coolify; relever nom de ressource, liste complète de domaines, source et racine Pi Pita, version/dernier déploiement, volumes, journaux, sauvegarde et retour sûr; sauvegarder la seule origine Pi Pita sans toucher aux autres marques du miroir partagé. Si la source est statique, publier le ZIP approuvé neuf fichiers par la procédure de miroir existante; restaurer uniquement les photos vérifiées si leur attribution est validée. Vérifier avec `scripts/verify-static.py --public` et contrôles mobilité/liens/SEO, images, retrait et routes d'autres marques non touchées. Si la source est Node, d'abord certifier en préprod puis PROD PostgreSQL, sauvegarde/restauration, worker, flux Clover sans paiement ni impression réelle, SHA réellement servi et toutes les routes.
+- **Statut de fin : NON FINALISÉ ; « TERMINÉ — Pi Pita » NON ENVOYÉ.** Journal de cette reprise relu et synchronisé : [Google Drive](https://docs.google.com/document/d/1YISUjIgApmXWoHDMNgQDHBxwS5ALHndJOPnDnY6aj-A/edit), [commentaire AVANT](https://github.com/takatakca/PIPITA.CA/pull/1#issuecomment-7659828670) et [PENDANT](https://github.com/takatakca/PIPITA.CA/pull/1#issuecomment-7659867320).
