@@ -25,19 +25,32 @@ function simulate(query) {
       const element = elements[id];
       assert.ok(element, "unknown element " + id);
       return {
-        setAttribute(name, value) { element.attrs[name] = value; },
-        get textContent() { return element.text; },
-        set textContent(value) { element.text = value; },
+        setAttribute(name, value) {
+          element.attrs[name] = value;
+        },
+        get textContent() {
+          return element.text;
+        },
+        set textContent(value) {
+          element.text = value;
+        },
       };
     },
   };
   // Deliberately provide no fetch, storage or network capabilities.
-  runInNewContext(script, {
-    URLSearchParams,
-    location,
-    document,
-    setTimeout(callback, ms) { scheduled.push({ callback, ms }); return 1; },
-  }, { timeout: 1000 });
+  runInNewContext(
+    script,
+    {
+      URLSearchParams,
+      location,
+      document,
+      setTimeout(callback, ms) {
+        scheduled.push({ callback, ms });
+        return 1;
+      },
+    },
+    { timeout: 1000 },
+  );
   return { elements, location, scheduled };
 }
 
@@ -102,7 +115,10 @@ test("valid order references preserve only their path component", () => {
 });
 
 test("return page never asserts a payment decision from query params", () => {
-  assert.doesNotMatch(html, /Paiement reçu|Aucun montant n.a été prélevé|commande part à la cuisine/i);
+  assert.doesNotMatch(
+    html,
+    /Paiement reçu|Aucun montant n.a été prélevé|commande part à la cuisine/i,
+  );
   assert.doesNotMatch(html, /Nothing was charged|on its way to the kitchen|Payment received/i);
   assert.match(html, /verified server-side Clover webhook/i);
 });
