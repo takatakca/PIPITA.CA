@@ -268,3 +268,12 @@ Identifiant unique : `PIPITA-2026-12-13-0215-CHECKPOINT`
 ### APRÈS
 - **À compléter uniquement après lecture de la nouvelle CI et des logs GET**, dans commentaire GitHub et journal Google Drive. Statut actuel : **NON FINALISÉ 100 % LIVE ; aucune sauvegarde/rollback ni commande réelle certifiés ; aucun courriel de fin.**
 
+## Pi Pita — PENDANT — contrôle différentiel GET-only 2026-12-13 03 h 28 min 45 s EST
+Trace `PIPITA-20261213-0315-EST-CI-PROBE` — *signé Taktak, assistant technique ChatGPT.*
+
+- Une lecture AVANT signée de la reprise 03:15 a déjà été consignée dans commentaire GitHub #7668962773 et Google Drive Pi Pita. État code : PR Pi Pita #1 OPEN/DRAFT HEAD `9cc94f45a933fb570b16dfeb80c3f48fa0ca777a`, BMBD PR #53 OPEN/DRAFT non fusionnée ; aucune action Coolify.
+- **Seule mutation prévue** : cette note de passation dans `docs/AGENT_HANDOFF.md`. Elle provoque une nouvelle CI sur PR brouillon et sa sonde `scripts/probe_public_pipita.py` qui fait **24 GET TLS publics sans authentification ni écriture** : accueil, healthz, menu, robots, sitemap, order, checkout, terms, privacy, data-deletion, Clover public menu et catalogue mobile sur apex/www. Le script signale statuts HTTP, service/commit réellement exposés et indicateurs publics de commande ; aucune requête de paiement/commande/administration.
+- Comparer le nouveau runner au précédent `2026-12-13T07:52:45.455243Z` (02:52:45 EST) sans confondre le SHA des pages HTML dynamiques avec un nouveau déploiement. Ne pas attribuer les HTTP/versions à Pi Pita tant que le job n'a pas été lu.
+- Ne faire **aucune** modification sur la ressource Coolify multimarque avant preuve opérateur du mapping exact des deux domaines, image, volumes, sauvegarde restaurable et rollback. Les correctifs BMBD de copie de marque existent déjà en main; la PR BMBD #53 pour checkout reste brouillon; la carte/Interac/onlineOrdering sont historiquement désactivés, Clover 503 et /terms 404 à refaire vérifier.
+- **RESET INTERDIT**, aucun achat, upgrade, paiement, commande, email, déconnexion, secret, clic d'approbation, fusion/déploiement, changement DNS ou intervention sur inntime.ca/Délices d'Aden. La note APRÈS doit citer le nouveau run GitHub et être écrite aussi sur Drive. Aucun travail futur implicite ni statut 100 % LIVE fabriqué.
+
