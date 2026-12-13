@@ -1,0 +1,124 @@
+"""GET-only Pi Pita public diagnostic from GitHub Actions.
+
+No secrets, admin APIs, logins, checkout, webhook, purchase or deployment.
+A successful diagnostic job does NOT certify production readiness.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from hashlib import sha256
+from html import unescape
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+import json
+import os
+import re
+
+HOSTS = ("pipita.ca", "www.pipita.ca")
+PATHS = ("/", "/healthz", "/menu", "/robots.txt", "/sitemap.xml")
+MAX_BYTES = 2 * 1024 * 1024
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def inspect(host, path):
+    record = {"host": host, "path": path}
+    request = Request("https://" + host + path, headers={
+        "Accept": "*/*",
+        "Accept-Encoding": "identity",
+        "Cache-Control": "no-cache",
+        "User-Agent": "PiPitaReadOnlyProof/1.0",
+    })
+    try:
+        try:
+            with build_opener(NoRedirect).open(request, timeout=8) as response:
+                code = response.status
+                headers = response.headers
+                payload = response.read(MAX_BYTES + 1)
+        except HTTPError as error:
+            code = error.code
+            headers = error.headers
+            payload = error.read(MAX_BYTES + 1)
+        record["http"] = code
+        record["type"] = headers.get("Content-Type")
+        record["last_modified"] = headers.get("Last-Modified")
+        record["redirect"] = headers.get("Location")
+        record["size"] = len(payload)
+        record["size_limit_exceeded"] = len(payload) > MAX_BYTES
+        if len(payload) <= MAX_BYTES:
+            record["sha256"] = sha256(payload).hexdigest()
+        if path in ("/", "/menu"):
+            html = payload.decode("utf-8", errors="replace")
+            title = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+            record["page"] = {
+                "title": unescape(title.group(1).strip())[:160] if title else None,
+                "ndg_new_postal": "H3X 2B6" in html,
+                "ndg_old_postal": "H4B 2V5" in html,
+                "new_phone": bool(re.search(r"450[\s().-]*999[\s().-]*4999", html)),
+                "old_phone": bool(re.search(r"514[\s().-]*458[\s().-]*4587", html)),
+                "mentions_pi_pita": bool(re.search(r"pi[\s-]*pita", html, re.I)),
+                "mentions_bmbd": bool(re.search(r"\bBMBD\b|bin molle", html, re.I)),
+            }
+        if path == "/healthz":
+            try:
+                raw = json.loads(payload.decode("utf-8"))
+                record["health"] = {
+                    field: raw[field][:120]
+                    for field in ("status", "service", "commit", "release_sha", "version")
+                    if isinstance(raw, dict) and isinstance(raw.get(field), str)
+                }
+            except (ValueError, UnicodeDecodeError):
+                record["health"] = "not JSON"
+    except (OSError, URLError, TimeoutError, ValueError) as error:
+        record["network_error"] = type(error).__name__ + ": " + str(error)[:120]
+    return record
+
+
+def main():
+    pairs = [(host, path) for host in HOSTS for path in PATHS]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        records = list(executor.map(lambda args: inspect(*args), pairs))
+    observed = datetime.now(timezone.utc).isoformat()
+    for item in records:
+        print("PIPITA_PUBLIC_PROOF " + json.dumps(item, ensure_ascii=False))
+    count = sum(item.get("http") == 200 for item in records)
+    print("PIPITA_PROBE_SUMMARY " + json.dumps({
+        "utc": observed, "http_200": count,
+        "total": len(records), "other_or_unreachable": len(records) - count,
+    }))
+    summary = [
+        "## Pi Pita — public GET-only diagnostic",
+        "",
+        "UTC: " + observed + ". No credentials, payment, approval or deployment.",
+        "Public HTTP 200: " + str(count) + "/" + str(len(records))
+        + "; other/unreachable: " + str(len(records) - count),
+        "",
+        "| Host | Path | HTTP | SHA-256 first 16 | Health service / commit |",
+        "|---|---|---|---|---|",
+    ]
+    for item in records:
+        health = item.get("health")
+        h = (str(health.get("service", "—")) + " / "
+             + str(health.get("commit", health.get("release_sha", "—")))) \
+            if isinstance(health, dict) else "—"
+        summary.append("| " + item["host"] + " | " + item["path"] + " | "
+                       + str(item.get("http", "ERROR: " + item.get("network_error", "unknown")))
+                       + " | " + str(item.get("sha256", "—"))[:16] + " | " + h + " |")
+    summary += [
+        "", "Diagnostic only. HTTP 200 does NOT prove the active Coolify mapping,",
+        "a restorable production backup, rollback, database, or merchant checkout.",
+        "",
+    ]
+    target = os.environ.get("GITHUB_STEP_SUMMARY")
+    if target:
+        with Path(target).open("a", encoding="utf-8") as file:
+            file.write("\n".join(summary))
+    # Diagnostic exit 0 means the read-only probe executed, not that LIVE passed.
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
