@@ -1,6 +1,6 @@
 """GET-only Pi Pita public diagnostic from GitHub Actions.
 
-No secrets, admin APIs, logins, checkout, webhook, purchase or deployment.
+No secrets, admin APIs, logins, checkout submission, webhook, purchase or deployment.
 A successful diagnostic job does NOT certify production readiness.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +16,15 @@ import os
 import re
 
 HOSTS = ("pipita.ca", "www.pipita.ca")
-PATHS = ("/", "/healthz", "/menu", "/robots.txt", "/sitemap.xml")
+PATHS = (
+    "/", "/healthz", "/menu", "/robots.txt", "/sitemap.xml",
+    "/order", "/checkout", "/terms", "/privacy.html",
+    "/data-deletion.html", "/api/public/clover-menu", "/api/mobile/v1/catalog",
+)
+HTML_PATHS = frozenset((
+    "/", "/menu", "/order", "/checkout", "/terms",
+    "/privacy.html", "/data-deletion.html",
+))
 MAX_BYTES = 2 * 1024 * 1024
 
 # Match only the other brand; do not print entire page or hydration state.
@@ -132,7 +140,7 @@ def inspect(host, path):
         record["size_limit_exceeded"] = len(payload) > MAX_BYTES
         if len(payload) <= MAX_BYTES:
             record["sha256"] = sha256(payload).hexdigest()
-        if path in ("/", "/menu"):
+        if path in HTML_PATHS:
             html = payload.decode("utf-8", errors="replace")
             title = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
             record["page"] = {
@@ -145,6 +153,22 @@ def inspect(host, path):
                 "mentions_bmbd": bool(re.search(r"\bBMBD\b|bin molle", html, re.I)),
             }
             record["bmbd_audit"] = audit_bmbd(html)
+        if path == "/api/mobile/v1/catalog" and code == 200:
+            # Public capabilities only, never customer records or raw payload.
+            try:
+                catalog = json.loads(payload.decode("utf-8"))
+                checkout = catalog.get("checkout") if isinstance(catalog, dict) else None
+                if isinstance(checkout, dict):
+                    record["checkout_flags"] = {
+                        key: checkout[key]
+                        for key in ("onlineOrdering", "card", "interac")
+                        if isinstance(checkout.get(key), bool)
+                    }
+                for key in ("items", "categories", "locations"):
+                    if isinstance(catalog, dict) and isinstance(catalog.get(key), list):
+                        record[key + "_count"] = len(catalog[key])
+            except (ValueError, UnicodeDecodeError):
+                record["catalog_parse"] = "not readable JSON in bounded response"
         if path == "/healthz":
             try:
                 raw = json.loads(payload.decode("utf-8"))
