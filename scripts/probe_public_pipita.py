@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from hashlib import sha256
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -17,6 +18,87 @@ import re
 HOSTS = ("pipita.ca", "www.pipita.ca")
 PATHS = ("/", "/healthz", "/menu", "/robots.txt", "/sitemap.xml")
 MAX_BYTES = 2 * 1024 * 1024
+
+# Match only the other brand; do not print entire page or hydration state.
+BMBD_WORD = re.compile(r"\bBMBD\b|bin[\s-]+molle|bmbd\.ca", re.I)
+VOID_TAGS = frozenset((
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+))
+
+
+class BrandReferenceAudit(HTMLParser):
+    """Identify public HTML BMBD references as text, attributes or script data."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.counts = {"text_node": 0, "script_data": 0, "style_data": 0, "attribute": 0}
+        self.examples = []
+
+    def locate(self, kind, value, start=0, end=0, attr=None, tag=None):
+        self.counts[kind] += 1
+        # Keep logs finite even when a serialized brand catalog appears in a script.
+        if len(self.examples) >= 25:
+            return
+        before = max(0, start - 65)
+        after = min(len(value), end + 90)
+        snippet = re.sub(r"\s+", " ", value[before:after]).strip()
+        chain = self.stack[-6:]
+        where = ">".join(frame["tag"] for frame in chain) or "document"
+        anchor = next((frame.get("href") for frame in reversed(chain)
+                       if frame["tag"] == "a" and frame.get("href")), None)
+        line, column = self.getpos()
+        self.examples.append({
+            "kind": kind,
+            "html_line": line,
+            "column": column,
+            "element": tag or (chain[-1]["tag"] if chain else None),
+            "context": where,
+            "attribute": attr,
+            "associated_href": (anchor or "")[:180] or None,
+            "fragment": snippet[:220],
+        })
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        for name, val in attrs:
+            if name in ("href", "src", "content", "alt", "title", "aria-label") and val:
+                for hit in BMBD_WORD.finditer(val):
+                    self.locate("attribute", val, hit.start(), hit.end(),
+                                attr=name, tag=tag)
+        if tag not in VOID_TAGS:
+            self.stack.append({
+                "tag": tag,
+                "href": attributes.get("href") if tag == "a" else None,
+            })
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID_TAGS:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for idx in range(len(self.stack) - 1, -1, -1):
+            if self.stack[idx]["tag"] == tag:
+                del self.stack[idx:]
+                break
+
+    def handle_data(self, data):
+        if not BMBD_WORD.search(data):
+            return
+        names = {frame["tag"] for frame in self.stack}
+        kind = ("script_data" if "script" in names else
+                "style_data" if "style" in names else "text_node")
+        for hit in BMBD_WORD.finditer(data):
+            self.locate(kind, data, hit.start(), hit.end())
+
+
+def audit_bmbd(html):
+    parser = BrandReferenceAudit()
+    parser.feed(html)
+    parser.close()
+    return {"counts": parser.counts, "examples": parser.examples}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -62,6 +144,7 @@ def inspect(host, path):
                 "mentions_pi_pita": bool(re.search(r"pi[\s-]*pita", html, re.I)),
                 "mentions_bmbd": bool(re.search(r"\bBMBD\b|bin molle", html, re.I)),
             }
+            record["bmbd_audit"] = audit_bmbd(html)
         if path == "/healthz":
             try:
                 raw = json.loads(payload.decode("utf-8"))
