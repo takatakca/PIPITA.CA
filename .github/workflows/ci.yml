@@ -26,6 +26,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Verify static release guardrails (offline)
         run: python3 -m unittest discover -s scripts -p 'test_verify_static.py' -v
+      - name: Inspect Pi Pita public hosts GET-only (diagnostic, not deployment)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/probe_public_pipita.py
       - name: Verify payment return ignores forged URL status (offline)
         run: node --test scripts/test-app-return.mjs
       - name: Set up Bun
