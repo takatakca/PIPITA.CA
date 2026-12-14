@@ -55,8 +55,10 @@ export const faqCategories: { id: FaqCategory; labelEn: string; labelFr: string 
 ];
 
 const uberEats = orderingChannels.find((c) => c.id === "uber_eats")!;
-const doorDash = orderingChannels.find((c) => c.id === "doordash")!;
-const skip = orderingChannels.find((c) => c.id === "skip")!;
+// DoorDash and Skip are not linked for Pi Pita until verified live (see external-presence.ts):
+// never assert they exist, or this module throws and the whole help centre (/support) breaks.
+const doorDash = orderingChannels.find((c) => c.id === "doordash");
+const skip = orderingChannels.find((c) => c.id === "skip");
 
 const comingSoonNamesEn = comingSoonLocations.map((l) => l.neighborhood).join(", ") || "—";
 const comingSoonNamesFr = comingSoonNamesEn;
@@ -363,8 +365,8 @@ export const faqEntries: FaqEntry[] = [
 ];
 
 export const uberEatsHelpUrl = uberEats.supportUrl;
-export const doorDashHelpUrl = doorDash.supportUrl;
-export const skipHelpUrl = skip.supportUrl;
+export const doorDashHelpUrl = doorDash?.supportUrl;
+export const skipHelpUrl = skip?.supportUrl;
 
 export function faqByCategory(category: FaqCategory) {
   return faqEntries.filter((f) => f.category === category);

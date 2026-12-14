@@ -55,24 +55,29 @@ const statusLadder = [
   { key: "delivered", en: "Delivered", fr: "Livrée", icon: CheckCircle2 },
 ] as const;
 
+// DoorDash and Skip are not linked for Pi Pita until verified live (external-presence.ts):
+// a channel that is not configured has no tracking link, never a crash.
+const trackingUrlOf = (id: "uber_eats" | "doordash" | "skip") =>
+  orderingChannels.find((c) => c.id === id)?.trackingUrl ?? null;
+
 const marketplaceMeta: Record<
   "uber_eats" | "doordash" | "skip",
-  { labelEn: string; labelFr: string; appUrl: string }
+  { labelEn: string; labelFr: string; appUrl: string | null }
 > = {
   uber_eats: {
     labelEn: "Uber Eats",
     labelFr: "Uber Eats",
-    appUrl: orderingChannels.find((c) => c.id === "uber_eats")!.trackingUrl,
+    appUrl: trackingUrlOf("uber_eats"),
   },
   doordash: {
     labelEn: "DoorDash",
     labelFr: "DoorDash",
-    appUrl: orderingChannels.find((c) => c.id === "doordash")!.trackingUrl,
+    appUrl: trackingUrlOf("doordash"),
   },
   skip: {
     labelEn: "Skip the Dishes",
     labelFr: "Skip the Dishes",
-    appUrl: orderingChannels.find((c) => c.id === "skip")!.trackingUrl,
+    appUrl: trackingUrlOf("skip"),
   },
 };
 
@@ -324,19 +329,28 @@ function TrackPage() {
                   `Les commandes passées sur ${marketplaceMeta[provider].labelFr} sont suivies entièrement dans cette application ou sur son site — Pi Pita n'a pas accès à l'état en direct des commandes de plateformes tierces.`,
                 )}
               </p>
-              <a
-                href={marketplaceMeta[provider].appUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackExternalOrder(provider, location.id, "/track")}
-                className="press-tap mt-5 inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-pita"
-              >
-                {t(
-                  `Open ${marketplaceMeta[provider].labelEn} orders`,
-                  `Ouvrir les commandes ${marketplaceMeta[provider].labelFr}`,
-                )}
-                <ExternalLink className="h-4 w-4" />
-              </a>
+              {marketplaceMeta[provider].appUrl ? (
+                <a
+                  href={marketplaceMeta[provider].appUrl ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackExternalOrder(provider, location.id, "/track")}
+                  className="press-tap mt-5 inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-pita"
+                >
+                  {t(
+                    `Open ${marketplaceMeta[provider].labelEn} orders`,
+                    `Ouvrir les commandes ${marketplaceMeta[provider].labelFr}`,
+                  )}
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              ) : (
+                <p className="mt-5 text-xs text-muted-foreground">
+                  {t(
+                    "Open the order in the app you used to see its live status.",
+                    "Ouvrez la commande dans l'application utilisée pour voir son état en direct.",
+                  )}
+                </p>
+              )}
             </div>
           )}
 
