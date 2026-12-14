@@ -277,3 +277,43 @@ Trace `PIPITA-20261213-0315-EST-CI-PROBE` — *signé Taktak, assistant techniqu
 - Ne faire **aucune** modification sur la ressource Coolify multimarque avant preuve opérateur du mapping exact des deux domaines, image, volumes, sauvegarde restaurable et rollback. Les correctifs BMBD de copie de marque existent déjà en main; la PR BMBD #53 pour checkout reste brouillon; la carte/Interac/onlineOrdering sont historiquement désactivés, Clover 503 et /terms 404 à refaire vérifier.
 - **RESET INTERDIT**, aucun achat, upgrade, paiement, commande, email, déconnexion, secret, clic d'approbation, fusion/déploiement, changement DNS ou intervention sur inntime.ca/Délices d'Aden. La note APRÈS doit citer le nouveau run GitHub et être écrite aussi sur Drive. Aucun travail futur implicite ni statut 100 % LIVE fabriqué.
 
+
+
+## Pi Pita — AVANT / reprise demandée 2026-12-13 20:13 EST
+Trace : `PIPITA-20261213-2013-AVANT`
+*Signé : ChatGPT — note opérationnelle, signature textuelle uniquement.*
+
+### Sources relues avant toute écriture
+- Dépôt `takatakca/PIPITA.CA`, PR #1 et ses commentaires, `docs/AGENT_HANDOFF.md`, `WORKLOG.md`, `docs/DEPLOYMENT.md`, `COMPANY-INFORMATION.md`.
+- Google Drive : « Pi Pita — relève de continuation — 2026-12-10 20h13 HNE » (dernière modification 2026-12-13 08:30 UTC), « 00 — FICHE MAÎTRE — Pi Pita », « README — Déploiement.md » et « Pi-Pita-releve-2026-12-10-1911-HNE.md ».
+- Aucune archive ni correctif antérieur réappliqué.
+
+### État GitHub avant contrôle
+- PR Pi Pita #1 : OPEN / DRAFT / UNMERGED ; HEAD `577008c9492903391a6344430677f7f9e8a2fb68`, base `main=32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2`.
+- Dernière CI connue #51 / run `49087269842` : SUCCESS 2/2, sonde datée 2026-12-13 03:29:04 EST. Aucun run ultérieur trouvé dans les 12 exécutions récentes; 51 runs au total. `main` n'est pas protégé (GitHub `protected=false`).
+- La CI PostgreSQL reste une base éphémère; elle n'atteste pas la DB de production.
+
+### État public indépendant — lecture Web (page indexée/crawl de 3 jours, pas une nouvelle sonde HTTP)
+- `pipita.ca` présente une vitrine Pi Pita, un menu long et deux fiches de succursale.
+- NDG est encore affiché avec H4B 2V5 (au lieu de H3X 2B6) et le téléphone de contact +1 514-458-4587 ; +1 450-999-4999 apparaît seulement comme WhatsApp.
+- Les deux liens « Ramassage (Clover) » de NDG et Saint-Léonard pointent au même catalogue Clover `/online-ordering/6280`.
+- DoorDash NDG `27986352` affiche « Pi Pita is not active ». Uber Eats NDG affiche « Delivery unavailable » avant la saisie d'une adresse; le sélecteur Pickup existe, mais aucune adresse ni commande n'a été saisie. DoorDash Saint-Léonard `33598679` présente un menu et Pickup, sans certification de disponibilité. Le lien Uber Saint-Léonard `order.store` n'a pas été lisible par l'outil Web; ce n'est pas une preuve HTTP d'échec.
+- Sources consultées : https://pipita.ca/ ; https://www.ubereats.com/ca/store/pi-pita-ndg/yDkBKRwYXFGADtm-Mqhlow ; https://www.doordash.com/en-CA/store/27986352/ ; https://www.doordash.com/en-CA/store/33598679/ .
+
+### Concurrent direct — Boustan
+- Site officiel consulté : https://www.eatboustan.com/fr ; menu : https://www.eatboustan.com/fr/menu ; FAQ : https://www.eatboustan.com/faq .
+- Avantages vérifiés : commande en ligne, bols/pitas/saj personnalisables, application mobile de fidélité (500 points à l'inscription, points par commande, favoris et planification), parcours traiteur.
+- Opportunités Pi Pita : fiabiliser d'abord les commandes par succursale et les données NAP; ensuite fidélité/commande planifiée/traiteur, seulement après validation commerciale et opérationnelle. Aucune fonctionnalité de concurrent copiée ou activée.
+
+### Dernière preuve HTTP automatisée disponible avant cette reprise
+CI #51 / `49087269842` à 03:29:04 EST : 24 GET HTTPS (12 par hôte), 20 HTTP 200, `/terms` 404 x2, `/api/public/clover-menu` 503 x2. `/api/mobile/v1/catalog` : 193 articles, 17 catégories, 1 emplacement; `checkout.onlineOrdering=false`, `card=false`, `interac=false`. `/healthz` annonçait `service=bmbd`, commit `2d547be0f50e200a4da926d0d208ee5696ef772a`, pas la PR Pi Pita. Ce relevé est historique et sera recontrôlé par le déclenchement CI documentaire de cette reprise.
+
+### Garde-fous / gates non levés
+- Coolify : attribution actuelle de pipita.ca + www, image active, volumes, sauvegarde restaurable et rollback non prouvés pour l'application multimarque historiquement associée à `td7hwku7bjyfq5gb82fotapc`. Pas de session opérateur native dans cette reprise. **NO-GO merge/deploy** tant que le périmètre partagé et le backup/restore/rollback ne sont pas prouvés.
+- PostgreSQL production, migrations 0001–0004, rôle limité/RLS, backup/restore, commandes/paiements Clover durables, webhook HMAC/idempotence, remboursements, worker/outbox, impression physique et reçu SMTP : non certifiés en production.
+- `/terms` 404; `/privacy.html` et `/data-deletion.html` ont historiquement servi le texte juridique BMBD. Toute correction juridique requiert validation officielle.
+- Décisions commerciales non autorisées à deviner : prix Poutine Steak (vitrine 7,56 $ vs Clover 9,00 $ mini), prix feta, porte de ramassage 6280 vs 6284, six photos contestées; conflit d'heures NDG entre directive Matt du 5 décembre (11:00–23:00) et fiche maître/exception PPP NDG (16:00–03:00). Ne rien changer sans arbitrage.
+- **RESET INTERDIT**; aucun achat, paiement, commande, remboursement, upgrade, email, déconnexion, secret, clic d'approbation, écriture DNS, fusion, déploiement, ni action sur inntime.ca / Délices d'Aden.
+
+### PENDANT
+Seule action prévue : ajouter une relève documentaire sur la branche PR pour déclencher la sonde GET-only existante; lire le run exact et ses logs avant toute conclusion. Aucune mutation de code, de service, de DNS, de compte marchand ou de données commerciales.
