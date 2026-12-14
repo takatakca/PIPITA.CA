@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PitaProvider, usePita } from "../context/pita-store";
 import { CustomerSessionProvider } from "../lib/customer/session";
 import { AcquisitionPopup } from "../components/acquisition/acquisition-popup";
+import { SupportBubble } from "../components/support/support-bubble";
 import { htmlLangFor } from "../i18n/types";
 import { BrandProvider } from "../context/brand";
 import { currentBrand, currentBrandId, currentIsPreview } from "../lib/brand/current";
@@ -211,6 +212,7 @@ function RootComponent() {
             <HtmlLangSync />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            {(brandId ?? "pipita") === "pipita" && <SupportBubble />}
             {/* Pi Pita's own sign-up offer: only on Pi Pita's domain. */}
             {(brandId ?? "pipita") === "pipita" && <AcquisitionPopup />}
           </CustomerSessionProvider>
