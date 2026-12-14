@@ -317,3 +317,40 @@ CI #51 / `49087269842` à 03:29:04 EST : 24 GET HTTPS (12 par hôte), 20 HTTP 20
 
 ### PENDANT
 Seule action prévue : ajouter une relève documentaire sur la branche PR pour déclencher la sonde GET-only existante; lire le run exact et ses logs avant toute conclusion. Aucune mutation de code, de service, de DNS, de compte marchand ou de données commerciales.
+
+## Pi Pita — reprise Claude 2026-12-14 (09:00 → 15:20 HNE, relancée après la limite d'usage)
+Trace : `PIPITA-20261214-CLAUDE`
+*Signé : Claude (Opus 5.5), fil « PIPITA finalisation » du 2026-12-14.*
+
+### Verrous et sources relus avant toute écriture (09:00, puis de nouveau à 15:05)
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `c3291139552f8d53eebfed98af68a728c3f16054` inchangée depuis 2026-12-14 01:18 UTC ; aucun commentaire depuis 01:21 UTC ; aucune CI après #52 (SUCCESS).
+- Drive : « Pi Pita — relève de continuation » (dernière modification 01:23 UTC), « 00 — FICHE MAÎTRE — Pi Pita », journal « 00 — JOURNAL — État en direct » (relu à 09:00, puis écart relu à 15:05), « 00 — FICHIER MAÎTRE » de coordination, inventaire DNS du 2026-10-30 : **aucun verrou ni CLAIM sur PIPITA**.
+- Sessions parallèles du jour (BIZDEV, OOEUF, POPOULET, OCREPE, ON2GO, PPPMTL, R2NETTE…) : aucune ne travaille `PIPITA.CA`. Tableau `foodhubca` #105 non lisible par l'API dans cette session (dépôt non attaché) : non consulté.
+
+### Delta-check (lecture seule)
+- **LIVE** — sonde GET-only `scripts/probe_public_pipita.py` lancée depuis l'environnement Claude, 2 passes (2026-12-14 09:00:34 et 15:15:46 HNE), identiques entre elles et à CI #52 : 24 GET, 20× HTTP 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2 ; `/healthz` = `service=bmbd`, commit `2d547be0f50e200a4da926d0d208ee5696ef772a` ; catalogue mobile 193 articles / 17 catégories / 1 emplacement, `onlineOrdering`, `card`, `interac` = false ; NAP H3X 2B6 + 450-999-4999 affichés ; résidus BMBD inchangés (« Appeler BMBD » sur `/`, « Appelez BMBD » sur `/menu`, `privacy.html` et `data-deletion.html` aux textes BMBD). Les empreintes qui changent entre passes viennent seulement d'horodatages par requête (`generatedAt` du catalogue, `u:` de la déshydratation SSR) — vérifié par deux GET consécutifs.
+- **BMBD.CA** (lecture git publique) : `main` = `2059c6b8…` (encore en mouvement aujourd'hui), PR #53 tête `e8eb09e7…` inchangée ; pipita.ca sert toujours `2d547be0` → les correctifs BMBD restent non déployés.
+- **TXT Merchant Center** : `pipita.ca TXT "google-site-verification=epkEIeKBQfJm2qVJKZYO-zmQPhiPLJpGVL01YGuqeUM"` présent sur dns.google et Cloudflare (09:00 et 15:15 HNE) = exactement le jeton posé le 2026-10-30 (inventaire Drive, cPanel « bolonca »). Le claim du site dans Merchant Center (compte 5881714542) et le bouton VÉRIFIER de Search Console restent des gestes propriétaire, non confirmés dans les notes.
+
+### Corrigé sur cette branche (candidat uniquement — rien fusionné, publié ni déployé)
+1. `public/privacy.html` — directive Loi 25 de Matt : la politique nomme le responsable de la protection des renseignements personnels, **Pierre Lévesque**, en FR et en EN (section « Privacy officer ») ; date « 14 décembre 2026 ». Le reste du texte juridique est inchangé ; la validation juridique officielle reste requise avant toute mise en ligne.
+2. **Bulle d'aide discrète en bas à droite** (directive) : `src/components/support/support-bubble.tsx`, porté de pppmtl `main` (lien `/support`, libellés EN/FR/ES, au-dessus de la barre de commande mobile et du bouton de commande bureau), monté une seule fois dans `src/routes/__root.tsx`.
+3. **Plantage SSR du centre d'aide `/support`** (« Cannot read properties of undefined (reading 'supportUrl') ») : `src/data/support.ts` affirmait (`!`) l'existence des canaux DoorDash et Skip, que Pi Pita ne lie pas → le module levait une erreur au chargement. Recherche désormais facultative.
+4. **Même plantage sur `/track`** (`trackingUrl`) : `src/routes/track.tsx` ; un canal non lié affiche une consigne (« ouvrez la commande dans l'application utilisée ») au lieu d'un lien.
+- Tests ajoutés, chacun constaté en échec sur l'ancien code puis au vert : `src/lib/brand/__tests__/legal-pages.test.ts`, `src/components/support/__tests__/support-bubble.test.ts`, `src/data/__tests__/support-data.test.ts`, `src/config/__tests__/unlinked-channels.test.ts` (garde : aucune assertion d'un canal non lié nulle part dans `src/`).
+
+### Vérifié localement (Node 22, bun, `bun install --frozen-lockfile`)
+- vitest : 300 réussis, 14 ignorés (tests PostgreSQL sans `DATABASE_URL`) ; `tsc --noEmit` : 0 erreur ; eslint : 0 erreur (21 avertissements hérités) ; build `NITRO_PRESET=node-server` : réussi.
+- Serveur local du build : 25 routes (sitemap + `/`, `/support`, `/track`, `/help`, `/privacy.html`, `/data-deletion.html`, `/terms`, `/healthz`…) → 24× 200 et `/terms` 404 (attendu, aucun texte inventé) ; **0 erreur SSR** (avant correctif : 2 plantages, `/support` 6,6 ko et `/track` 5,2 ko d'erreur) ; bulle présente sur `/`, `/support`, `/track`, `/menu`, `/locations/ndg` ; politique servie avec les deux mentions du responsable.
+- Résultat CI de cette tête : voir le commentaire PR « APRÈS » du 2026-12-14 (rédigé après lecture du run).
+
+### Restant exact (gestes propriétaire / décisions — inchangés)
+1. **Coolify** : décider quel code sert pipita.ca (app BMBD multimarque ou ce candidat), prouver sauvegarde/restauration/rollback, puis déployer — NO-GO maintenu, aucune session opérateur ici.
+2. **BMBD** : déployer `main` pour retirer les résidus « BMBD » de pipita.ca ; pages juridiques de marque sur pipita.ca (aujourd'hui textes BMBD) — validation juridique requise.
+3. **`/terms` 404** : texte juridique à fournir et valider (rien inventé).
+4. **Clover** : `/api/public/clover-menu` 503 et paiement en ligne désactivé — configuration marchand (Matt).
+5. **Merchant Center 5881714542** : réclamer le site (TXT prêt) ; **Search Console** : VÉRIFIER (compte www.pipita.ca@gmail.com).
+6. **Pop-up d'inscription** : aucun montant de rabais nouveau client dans les notes (le code « TAKATAK10 » vu dans des réponses Google n'a ni montant ni règle) → aucun rabais affiché ni inventé ; décision de Matt.
+7. Décisions commerciales déjà listées (heures NDG, prix Poutine Steak/feta, porte 6280/6284, photos) et `COMPANY-INFORMATION.md` public (TPS/TVQ) : inchangées.
+
+Aucun courriel, reset, achat, déconnexion, DNS, fusion ni déploiement.
