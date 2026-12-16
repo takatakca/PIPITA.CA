@@ -41,3 +41,11 @@ Textes légaux de marque et `/terms` ; configuration marchande Clover (avant tou
 > « PIPITA : modèle A », ou « modèle B », ou « modèle C » — et, pour A ou B, la ressource Coolify qui fait autorité.
 
 Ensuite seulement : sauvegarde et retour arrière prouvés, déploiement, preuve LIVE complète, puis avis de fin.
+
+## Addendum du 2026-12-16 08:35 HNE — faits nouveaux (sans recommandation)
+
+*Signé : Claude (Opus 5.5), trace `PIPITA-20261216-CLAUDE-OPUS`. Rien n'est tranché ici.*
+
+- **Approbation relayée** (Drive takatak.ca, `note-approbations-2026-12-15-0205EST.md`, signée Taktak) : « clones 5 dépôts contenu préparé oui, workflow clones permission oui ». Elle couvre la préparation du clone (PR #2) et la permission « Workflows », toujours non effective (403). Elle ne dit pas quel code sert pipita.ca.
+- **Modèle B vérifié en local** : le bootstrap actuel de la PR #2 échoue au build (deux défauts du script, détaillés en commentaire de la PR #2 avec un correctif testé). Corrigé, il donne une CI verte en local, mais le site servi comme pipita.ca affiche PPP sur 15 chemins sur 16, sans bulle d'aide : une mise à la marque Pi Pita reste à faire avant toute mise en ligne de B.
+- **Comparaison des fuites de marque** (17 chemins, texte visible) : A = aucune hors « MontrealHub » des pages légales ; B = PPP sur 15 chemins ; C (en ligne) = « BMBD » sur `/account`, `/careers`, `/franchise`, pages légales BMBD. Détail : `docs/AGENT_HANDOFF.md`, section `PIPITA-20261216-CLAUDE-OPUS`.
