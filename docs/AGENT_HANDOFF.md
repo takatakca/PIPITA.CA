@@ -354,3 +354,15 @@ Trace : `PIPITA-20261214-CLAUDE`
 7. Décisions commerciales déjà listées (heures NDG, prix Poutine Steak/feta, porte 6280/6284, photos) et `COMPANY-INFORMATION.md` public (TPS/TVQ) : inchangées.
 
 Aucun courriel, reset, achat, déconnexion, DNS, fusion ni déploiement.
+
+## Taktak (Claude) — reprise 2026-12-15 23:15 HNE (rotation, sans courriel)
+Trace : `PIPITA-20261215-TAKTAK-CLAUDE`
+*Signé : Taktak (Claude Sonnet 5.5), session du 2026-12-15. Ordre : aucun courriel, aucun achat, RESET INTERDIT, aucune déconnexion, aucun envoi externe.*
+
+### AVANT — relu avant toute écriture
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `4fe3c282f2ed36030959fc27640bda13106d3fa2` (67 commits), base `main` = `32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2` inchangée, fusionnable (état propre). CI « PIPITA CI » #53 (run 49383187866) sur `4fe3c28` : completed / success, deux jobs verts (qualité + PostgreSQL), relu par l'API Actions. Branche locale avancée sans conflit de `73664b5` à `4fe3c28` (23 commits d'autres agents).
+- Sources relues : 30 commentaires de la PR (dernier : 2026-12-14 20:20 UTC), ce handoff (356 lignes), WORKLOG.md, Drive visible depuis le compte promohavana.ca (aucune note Pi Pita plus récente que la mienne du 2026-12-11 11 h 30 ; les relèves Drive de l'autre agent sont dans un autre compte, non lisibles ici). **Aucune décision nouvelle de Matt n'est documentée depuis le 2026-12-11.**
+- LIVE, sonde `scripts/probe_public_pipita.py` (GET seul, 2026-12-16 04:14 UTC = 23 h 14 HNE) : apex et www identiques ; 20/24 HTTP 200 ; `/terms` 404 ×2 ; `/api/public/clover-menu` 503 ×2 ; `/healthz` = `service=bmbd`, commit `fea42c0d65ad962fe8734bd994b183201f8bbcb3`, réponse identique à celle de `bmbd.ca` ; DNS (dns.google) : `pipita.ca`, `www.pipita.ca` (CNAME vers l'apex) et `bmbd.ca` → `209.145.49.63`.
+- **Changement depuis le 2026-12-14** : le commit servi est passé de `2d547be0` à `fea42c0d` ; `/`, `/menu`, `/order` et `/checkout` ne contiennent plus aucune mention BMBD (le 12-14 : « Appeler BMBD » sur `/`, « Appelez BMBD » sur `/menu`, titre BMBD sur `/checkout`) ; NDG `H3X 2B6` et téléphone `450-999-4999` présents, aucune trace de `H4B 2V5` ni de `514-458-4587`.
+- Toujours en l'état : `/privacy.html` (18 nœuds de texte BMBD) et `/data-deletion.html` (7) servent les textes MontrealHub / Bin Molle & Bin Dure ; commande en ligne, carte et Interac = false ; catalogue public : 193 articles, 17 catégories, 1 emplacement.
+- Plan : contrôles locaux de la tête `4fe3c28` ; exploration LIVE en lecture seule ; notes PENDANT et APRÈS ; rien déployé, fusionné ni modifié côté plateforme (NO-GO maintenu : mapping Coolify, sauvegarde et rollback non prouvés).
