@@ -18,45 +18,69 @@ import {
 import { getSummariesSync } from "@/lib/reputation/repositories";
 import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { PiPitaOnlineLinks } from "@/components/presence/pipita-online-links";
 
 export const Route = createFileRoute("/around-the-web")({
-  head: () => ({
-    meta: [
-      { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
-      },
-      { property: "og:title", content: "Talking About PPP — Around the Web" },
-      {
-        property: "og:description",
-        content: "A single directory of PPP Pizzeria's real online presence, current and historic.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/around-the-web") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Around the Web",
-              item: canonicalUrl("/around-the-web"),
-            },
-          ],
-        }),
-      },
-    ],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Around the Web | Pi Pita";
+      const description =
+        "Find Pi Pita’s confirmed online profiles and restaurant contact details.";
+      const url = canonicalUrl("/around-the-web");
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
+        },
+        { property: "og:title", content: "Talking About PPP — Around the Web" },
+        {
+          property: "og:description",
+          content:
+            "A single directory of PPP Pizzeria's real online presence, current and historic.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/around-the-web") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Around the Web",
+                item: canonicalUrl("/around-the-web"),
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: AroundTheWebPage,
 });
 
@@ -97,6 +121,28 @@ function PresenceBand({
 }
 
 function AroundTheWebPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaAroundTheWebPage /> : <SharedAroundTheWebPage />;
+}
+
+function PiPitaAroundTheWebPage() {
+  const { t } = usePPP();
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("Pi Pita around the web", "Pi Pita sur le Web", "Pi Pita en Internet")}
+        </h1>
+        <PiPitaOnlineLinks />
+        <Link className="font-semibold text-primary underline" to="/contact">
+          {t("Contact Pi Pita", "Joindre Pi Pita", "Contactar a Pi Pita")}
+        </Link>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedAroundTheWebPage() {
   const { t } = usePPP();
 
   const social = livePresence("social");

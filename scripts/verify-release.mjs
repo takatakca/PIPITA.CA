@@ -219,6 +219,7 @@ async function verifyHelp(origin) {
     const main = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
     if (
       !pita.includes("<title>" + title + "</title>") ||
+      (pita.match(/<main(?:\s|>)/g) ?? []).length !== 1 ||
       !ppp.includes("<title>" + sharedTitle) ||
       !["/track", "/contact", "/faq", "/locations"].every((link) =>
         main.includes('href="' + link + '"'),
@@ -249,6 +250,24 @@ async function verifyOrderHelp(origin) {
     throw new Error("/support/order: storefront checks failed: " + failed.join(", "));
   }
   console.log("Pi Pita and PPP: order support labels and contacts verified without lookup");
+}
+
+async function verifyOnlinePresence(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/around-the-web");
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/around-the-web");
+  const contact = await readLocalHtml(origin, "pipita.ca", "/connect");
+  const pitaMain = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
+  const knownDestinations = ["pi-pita-ndg/", "tiktok.com/@pipita.ca", "maps/place/Pi+Pita"];
+  if (
+    !pita.includes("<title>Around the Web | Pi Pita</title>") ||
+    !ppp.includes("<title>Talking About PPP") ||
+    !knownDestinations.every((part) => pitaMain.includes(part) && contact.includes(part)) ||
+    !pitaMain.includes('href="/contact"') ||
+    /ppp-pizzeria|ppp_pizzeria|pppmtl\.com1|montréal-nord/i.test(pitaMain)
+  ) {
+    throw new Error("/around-the-web: compiled destinations do not match the storefront");
+  }
+  console.log("Pi Pita and PPP: compiled online profiles belong to their own storefronts");
 }
 
 if (mode === "--public") {
@@ -312,6 +331,7 @@ if (mode === "--public") {
     await verifyContacts(origin);
     await verifyHelp(origin);
     await verifyOrderHelp(origin);
+    await verifyOnlinePresence(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

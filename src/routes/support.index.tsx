@@ -52,7 +52,13 @@ export const Route = createFileRoute("/support/")({
 
 function SupportIndexPage() {
   const brand = useBrand();
-  return brand.id === "pipita" ? <PiPitaHelp /> : <SharedSupportIndexPage />;
+  return brand.id === "pipita" ? (
+    <main>
+      <PiPitaHelp />
+    </main>
+  ) : (
+    <SharedSupportIndexPage />
+  );
 }
 
 function SharedSupportIndexPage() {

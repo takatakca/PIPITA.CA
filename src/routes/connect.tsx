@@ -9,20 +9,17 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { GoogleGlyph } from "@/components/brand/social-icons";
 import { usePPP } from "@/context/ppp-store";
-import { useBrand, useOrderingChannels } from "@/context/brand";
+import { useBrand } from "@/context/brand";
 import { brandPhone } from "@/config/brands";
 import { currentBrand } from "@/lib/brand/current";
 import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { PiPitaOnlineLinks } from "@/components/presence/pipita-online-links";
 import { pppBusiness } from "@/config/business";
 import { externalPresence, orderingChannels } from "@/config/external-presence";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { canonicalUrl } from "@/config/site";
 
 const PIPITA_CONNECT_TITLE = "Trouver Pi Pita en ligne";
-const PIPITA_MAP =
-  "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z";
-const PIPITA_TIKTOK = "https://www.tiktok.com/@pipita.ca";
-
 export const Route = createFileRoute("/connect")({
   head: () => {
     if (currentBrand().id === "pipita") {
@@ -71,9 +68,8 @@ function ConnectPage() {
 
 function PiPitaConnectPage() {
   const brand = useBrand();
-  const { lang, t } = usePPP();
+  const { t } = usePPP();
   const phone = brandPhone(brand);
-  const channels = useOrderingChannels(lang);
 
   return (
     <FranchiseShell>
@@ -87,29 +83,7 @@ function PiPitaConnectPage() {
             {phone.display}
           </a>
         </address>
-        <ul className="space-y-3">
-          {channels.map((channel) => (
-            <li key={channel.id}>
-              <a
-                className="font-bold text-primary"
-                href={channel.orderingUrl}
-                onClick={() => trackExternalOrder(channel.id)}
-              >
-                {channel.name}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a className="font-bold text-primary" href={PIPITA_MAP}>
-              {t("Find us on Google Maps", "Nous trouver sur Google Maps", "Ver en Google Maps")}
-            </a>
-          </li>
-          <li>
-            <a className="font-bold text-primary" href={PIPITA_TIKTOK}>
-              TikTok
-            </a>
-          </li>
-        </ul>
+        <PiPitaOnlineLinks />
       </article>
     </FranchiseShell>
   );

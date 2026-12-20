@@ -4,7 +4,7 @@ import { usePPP } from "@/context/ppp-store";
 export function PiPitaHelp() {
   const { t } = usePPP();
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+    <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
       <h1 className="font-display text-4xl uppercase sm:text-6xl">
         {t("Pi Pita help centre", "Centre d’aide Pi Pita", "Ayuda de Pi Pita")}
       </h1>
@@ -44,6 +44,6 @@ export function PiPitaHelp() {
           </Link>
         </li>
       </ul>
-    </main>
+    </article>
   );
 }
