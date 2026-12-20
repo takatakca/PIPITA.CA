@@ -236,15 +236,16 @@ async function verifyOrderHelp(origin) {
   const ppp = await readLocalHtml(origin, "pppmtl.com", "/support/order");
   const pitaMain = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
   const pppMain = ppp.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
-  if (
-    !pita.includes("<title>Order help | Pi Pita</title>") ||
-    !pitaMain.includes("For Pi Pita Direct") ||
-    !pitaMain.includes('href="tel:+14509994999"') ||
-    pitaMain.includes("For PPP Direct") ||
-    !ppp.includes("<title>Order help | PPP Pizzeria Montréal</title>") ||
-    !pppMain.includes("For PPP Direct")
-  ) {
-    throw new Error("/support/order: compiled lookup or contact belongs to another storefront");
+  const checks = {
+    "Pi Pita title": pita.includes("<title>Order help | Pi Pita</title>"),
+    "Pi Pita direct lookup": pitaMain.includes("Pi Pita Direct") && !pitaMain.includes("PPP Direct"),
+    "Pi Pita phone": pitaMain.includes('href="tel:+14509994999"'),
+    "PPP title": ppp.includes("<title>Order help | PPP Pizzeria Montréal</title>"),
+    "PPP direct lookup": pppMain.includes("PPP Direct"),
+  };
+  const failed = Object.keys(checks).filter((check) => !checks[check]);
+  if (failed.length > 0) {
+    throw new Error("/support/order: storefront checks failed: " + failed.join(", "));
   }
   console.log("Pi Pita and PPP: order support labels and contacts verified without lookup");
 }
