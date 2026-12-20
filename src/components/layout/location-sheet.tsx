@@ -3,9 +3,12 @@ import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import { ArrowUpRight, MapPin, Phone, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useBrand } from "@/context/brand";
+import { PiPitaLocationContacts } from "@/components/locations/pipita-location-contacts";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import {
   comingSoonLocations,
+  NDG_LOCATION_ID,
   openLocations,
   pastLocations,
   type RestaurantLocation,
@@ -18,6 +21,7 @@ import {
 export function LocationSheet() {
   const { locationSheetOpen, closeLocationSheet, mode, setMode, t } = usePPP();
   const selected = useSelectedRestaurantLocation();
+  const isPiPita = useBrand().id === "pipita";
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useDialogKeyboard(locationSheetOpen, closeLocationSheet, dialog, close);
@@ -35,7 +39,9 @@ export function LocationSheet() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl uppercase">
-              {t("Your PPP", "Votre PPP", "Tu PPP")}
+              {isPiPita
+                ? t("Your Pi Pita", "Votre Pi Pita", "Tu Pi Pita")
+                : t("Your PPP", "Votre PPP", "Tu PPP")}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t(
@@ -72,25 +78,63 @@ export function LocationSheet() {
           ))}
         </div>
 
-        <LocationGroup
-          label={t("Restaurants", "Restaurants", "Restaurantes")}
-          badgeClass="border-primary text-primary"
-          locations={openLocations}
-          selectedId={selected.id}
-        />
-        <LocationGroup
-          label={t("Opening soon", "Ouvertures prévues", "Próximas aperturas")}
-          badgeClass="border-accent text-accent"
-          locations={comingSoonLocations}
-          selectedId={selected.id}
-        />
-        <LocationGroup
-          label={t("Closed locations", "Succursales fermées", "Sucursales cerradas")}
-          badgeClass="border-border text-muted-foreground"
-          locations={pastLocations}
-          selectedId={selected.id}
-        />
+        {isPiPita ? (
+          <PiPitaLocationChoices selectedId={selected.id} />
+        ) : (
+          <>
+            <LocationGroup
+              label={t("Restaurants", "Restaurants", "Restaurantes")}
+              badgeClass="border-primary text-primary"
+              locations={openLocations}
+              selectedId={selected.id}
+            />
+            <LocationGroup
+              label={t("Opening soon", "Ouvertures prévues", "Próximas aperturas")}
+              badgeClass="border-accent text-accent"
+              locations={comingSoonLocations}
+              selectedId={selected.id}
+            />
+            <LocationGroup
+              label={t("Closed locations", "Succursales fermées", "Sucursales cerradas")}
+              badgeClass="border-border text-muted-foreground"
+              locations={pastLocations}
+              selectedId={selected.id}
+            />
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+function PiPitaLocationChoices({ selectedId }: { selectedId: string }) {
+  const { t, setSelectedLocationId, closeLocationSheet } = usePPP();
+
+  return (
+    <div className="mt-6 space-y-4">
+      <button
+        type="button"
+        aria-pressed={selectedId === NDG_LOCATION_ID}
+        onClick={() => {
+          setSelectedLocationId(NDG_LOCATION_ID);
+          closeLocationSheet();
+        }}
+        className="w-full border border-primary bg-card px-4 py-3 text-left font-semibold focus-ppp"
+      >
+        {t(
+          "Order from Notre-Dame-de-Grâce",
+          "Commander à Notre-Dame-de-Grâce",
+          "Pedir en Notre-Dame-de-Grâce",
+        )}
+      </button>
+      <p className="text-sm text-muted-foreground">
+        {t(
+          "Saint-Léonard offers counter service only.",
+          "Saint-Léonard offre le service au comptoir seulement.",
+          "Saint-Léonard solo atiende en el mostrador.",
+        )}
+      </p>
+      <PiPitaLocationContacts onDetails={closeLocationSheet} />
     </div>
   );
 }

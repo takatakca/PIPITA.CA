@@ -7,7 +7,7 @@ import {
 } from "@/config/pipita-locations";
 import { usePPP } from "@/context/ppp-store";
 
-export function PiPitaLocationContacts() {
+export function PiPitaLocationContacts({ onDetails }: { onDetails?: () => void } = {}) {
   const { t } = usePPP();
   const phone = brandPhone(getBrand("pipita"));
   const { opens, closes } = PIPITA_LOCATION_HOURS;
@@ -33,6 +33,7 @@ export function PiPitaLocationContacts() {
             <Link
               to="/locations/$slug"
               params={{ slug: location.slug }}
+              onClick={onDetails}
               className="font-semibold text-primary underline"
             >
               {t("Location details", "Détails de la succursale", "Detalles de la sucursal")}
