@@ -48,6 +48,16 @@ const BOX: Record<MenuImageVariant, string> = {
   standard: "h-[7.5rem] w-full sm:h-40",
 };
 
+// Pi Pita’s approved catalogue withholds the four combo and two taco photos.
+const PIPITA_HELD_CLOVER_PHOTOS = new Set([
+  "F2GA9J2HCS7K6",
+  "AAY56YXMZ1S3E",
+  "B3R76CK0PVCJP",
+  "6Y93X2BBAFSY8",
+  "JDE3K8K9ETDB2",
+  "CC2JG7EYN9QTG",
+]);
+
 /** Branded fallback — never a broken icon, never an empty grey box. */
 function BrandFallback({ loading }: { loading: boolean }) {
   const { id, name } = useBrand();
@@ -74,7 +84,7 @@ function BrandFallback({ loading }: { loading: boolean }) {
 }
 
 export function MenuItemImage({
-  src,
+  src: requestedSource,
   alt,
   size = "list",
   variant,
@@ -93,6 +103,11 @@ export function MenuItemImage({
   priority?: boolean;
   sizes?: string;
 }) {
+  const brand = useBrand();
+  const photo = /^\/menu\/clover\/([A-Z0-9]+)-(?:400|1200)\.webp$/.exec(requestedSource ?? "")?.[1];
+  const src =
+    brand.id === "pipita" && photo && PIPITA_HELD_CLOVER_PHOTOS.has(photo) ? null : requestedSource;
+
   const [loadState, setLoadState] = useState(() => ({
     source: imageSourceKey(src),
     status: (src ? "loading" : "broken") as MenuImageLoadStatus,

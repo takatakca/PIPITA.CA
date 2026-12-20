@@ -126,7 +126,22 @@ async function verifyMenu(origin) {
   ) {
     throw new Error("Menu: compiled route returned another storefront's identity");
   }
-  console.log("Pi Pita and PPP: compiled Menu routes verified");
+  const heldPhotos = [
+    "F2GA9J2HCS7K6",
+    "AAY56YXMZ1S3E",
+    "B3R76CK0PVCJP",
+    "6Y93X2BBAFSY8",
+    "JDE3K8K9ETDB2",
+    "CC2JG7EYN9QTG",
+  ];
+  const photoSource = (id) => 'src="/menu/clover/' + id + '-1200.webp"';
+  if (heldPhotos.some((id) => pita.includes(photoSource(id)) || !ppp.includes(photoSource(id)))) {
+    throw new Error("Menu: Pi Pita withheld photos must be hidden only on Pi Pita");
+  }
+  if (!pita.includes('src="/menu/clover/')) {
+    throw new Error("Menu: Pi Pita must still show its other approved Clover photos");
+  }
+  console.log("Pi Pita and PPP: compiled menu identity and withheld photos verified");
 }
 
 async function verifyLocations(origin) {
