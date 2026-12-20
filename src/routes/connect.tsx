@@ -19,7 +19,8 @@ import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { canonicalUrl } from "@/config/site";
 
 const PIPITA_CONNECT_TITLE = "Trouver Pi Pita en ligne";
-const PIPITA_MAP = "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z";
+const PIPITA_MAP =
+  "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z";
 const PIPITA_TIKTOK = "https://www.tiktok.com/@pipita.ca";
 
 export const Route = createFileRoute("/connect")({
@@ -76,10 +77,7 @@ function PiPitaConnectPage() {
 
   return (
     <FranchiseShell>
-      <article
-        aria-label="Pi Pita"
-        className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6"
-      >
+      <article aria-label="Pi Pita" className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
         <h1 className="font-display text-4xl uppercase sm:text-6xl">
           {t("Find Pi Pita online", "Trouver Pi Pita en ligne", "Encuentra Pi Pita en línea")}
         </h1>
