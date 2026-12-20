@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useBrand } from "@/context/brand";
 import {
   imageSourceKey,
   markImageStatus,
@@ -48,7 +49,9 @@ const BOX: Record<MenuImageVariant, string> = {
 };
 
 /** Branded fallback — never a broken icon, never an empty grey box. */
-function PPPFallback({ loading }: { loading: boolean }) {
+function BrandFallback({ loading }: { loading: boolean }) {
+  const { id, name } = useBrand();
+
   return (
     <span
       aria-hidden
@@ -59,9 +62,9 @@ function PPPFallback({ loading }: { loading: boolean }) {
           loading ? "animate-pulse" : ""
         }`}
       >
-        PPP
+        {id === "ppp" ? "PPP" : name}
       </span>
-      {!loading && (
+      {!loading && (id === "ppp" || id === "pipita") && (
         <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-muted-foreground">
           NDG
         </span>
@@ -110,7 +113,7 @@ export function MenuItemImage({
   return (
     <div className={`relative shrink-0 overflow-hidden bg-[oklch(0.16_0_0)] ${box} ${className}`}>
       {/* The browser can paint the photo above the fallback before React hydrates. */}
-      {status !== "loaded" && <PPPFallback loading={status === "loading"} />}
+      {status !== "loaded" && <BrandFallback loading={status === "loading"} />}
       {src && status !== "broken" && (
         <img
           ref={(el) => {

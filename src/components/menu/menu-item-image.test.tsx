@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BrandProvider } from "@/context/brand";
 import { MenuItemImage } from "./menu-item-image";
 
 describe("server-rendered menu photos", () => {
@@ -12,6 +13,27 @@ describe("server-rendered menu photos", () => {
     expect(markup).toContain("animate-pulse");
     expect(markup).not.toContain("opacity-0");
     expect(markup).not.toContain("srcSet=");
+  });
+
+  it("renders Pi Pita in loading and missing-image fallbacks on the dedicated site", () => {
+    for (const src of [photo, null]) {
+      const markup = renderToStaticMarkup(<MenuItemImage src={src} alt="Pita" />);
+
+      expect(markup).toContain(">Pi Pita</span>");
+      expect(markup).not.toContain(">PPP</span>");
+    }
+  });
+
+  it("keeps the PPP fallback on an explicit PPP storefront", () => {
+    const markup = renderToStaticMarkup(
+      <BrandProvider brandId="ppp">
+        <MenuItemImage src={null} alt="Pizza" />
+      </BrandProvider>,
+    );
+
+    expect(markup).toContain(">PPP</span>");
+    expect(markup).toContain(">NDG</span>");
+    expect(markup).not.toContain(">Pi Pita</span>");
   });
 
   it("offers both official widths when the caller supplies the layout size", () => {
