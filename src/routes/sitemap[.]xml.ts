@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { BRANDS } from "@/config/brands";
 import { restaurantLocations } from "@/config/locations";
+import { PIPITA_LOCATIONS } from "@/config/pipita-locations";
 import { currentBrand, currentOrigin } from "@/lib/brand/current";
 
 interface SitemapEntry {
@@ -23,8 +24,24 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/order", changefreq: "daily", priority: "0.6" },
           { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
         ];
+        const brand = currentBrand();
+        if (brand.id === "pipita") {
+          franchise.push(
+            { path: "/about" },
+            { path: "/locations" },
+            ...PIPITA_LOCATIONS.map((location) => ({ path: "/locations/" + location.slug })),
+            { path: "/connect" },
+            { path: "/around-the-web" },
+            { path: "/contact" },
+            { path: "/faq" },
+            { path: "/help" },
+            { path: "/support" },
+            { path: "/track" },
+            { path: "/phone-order" },
+          );
+        }
         const entries: SitemapEntry[] =
-          currentBrand().id !== "ppp"
+          brand.id !== "ppp"
             ? franchise
             : [
                 { path: "/marques", changefreq: "weekly", priority: "0.8" },

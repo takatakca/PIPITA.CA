@@ -270,6 +270,49 @@ async function verifyOnlinePresence(origin) {
   console.log("Pi Pita and PPP: compiled online profiles belong to their own storefronts");
 }
 
+async function verifySitemaps(origin) {
+  const piPitaPaths = [
+    "/about",
+    "/locations",
+    "/locations/ndg",
+    "/locations/saint-leonard",
+    "/connect",
+    "/around-the-web",
+    "/contact",
+    "/faq",
+    "/help",
+    "/support",
+    "/track",
+    "/phone-order",
+  ];
+  for (const hostname of ["pipita.ca", "www.pipita.ca", "pppmtl.com"]) {
+    const response = await fetch(new URL("/sitemap.xml", origin), {
+      redirect: "manual",
+      headers: { Accept: "application/xml", "X-Forwarded-Host": hostname },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (
+      response.status !== 200 ||
+      !/^application\/xml(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")
+    ) {
+      throw new Error(hostname + ": expected sitemap XML over HTTP 200");
+    }
+    const xml = await response.text();
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+    const paths = new Set(urls.map(({ pathname }) => pathname));
+    const canonicalHost = hostname === "www.pipita.ca" ? "pipita.ca" : hostname;
+    if (
+      !piPitaPaths.every((path) => paths.has(path)) ||
+      urls.length !== paths.size ||
+      urls.some((url) => url.host !== canonicalHost || url.protocol !== "https:") ||
+      (canonicalHost === "pipita.ca" && paths.has("/locations/montreal-nord"))
+    ) {
+      throw new Error(hostname + ": compiled sitemap exposes missing or incorrect brand paths");
+    }
+  }
+  console.log("Pi Pita apex, www and PPP: compiled sitemaps use their own canonical public routes");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -332,6 +375,7 @@ if (mode === "--public") {
     await verifyHelp(origin);
     await verifyOrderHelp(origin);
     await verifyOnlinePresence(origin);
+    await verifySitemaps(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
