@@ -21,7 +21,7 @@ function buildCommit(): string | null {
 }
 
 export default defineConfig({
-  vite: { define: { __PPP_BUILD_COMMIT__: JSON.stringify(buildCommit()) } },
+  vite: { define: { __PIPITA_BUILD_COMMIT__: JSON.stringify(buildCommit()) } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

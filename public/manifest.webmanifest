@@ -1,7 +1,7 @@
 {
-  "name": "PPP Pizzeria Montreal",
-  "short_name": "PPP Pizzeria",
-  "description": "Order chicken, pizza and poutine from PPP Pizzeria Montreal, Notre-Dame-de-Grâce.",
+  "name": "Pi Pita",
+  "short_name": "Pi Pita",
+  "description": "Order shawarma, shish taouk and Lebanese pitas from Pi Pita in Montréal.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,19 +9,16 @@
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "lang": "en-CA",
-  "categories": [
-    "food",
-    "shopping"
-  ],
+  "categories": ["food", "shopping"],
   "icons": [
     {
-      "src": "/icons/ppp-512.png",
+      "src": "/icons/pipita-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/ppp-512.png",
+      "src": "/icons/pipita-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
