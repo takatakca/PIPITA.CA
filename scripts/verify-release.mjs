@@ -170,6 +170,18 @@ async function verifyFaq(origin) {
   console.log("Pi Pita and PPP: compiled FAQs retain their own storefront facts");
 }
 
+async function verifyOrder(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/order");
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/order");
+  if (
+    !pita.includes("<title>Order Online | Pi Pita NDG — Pickup &amp; Delivery</title>") ||
+    !ppp.includes("<title>Order Online | PPP Pizzeria NDG — Pickup &amp; Delivery</title>")
+  ) {
+    throw new Error("Order pages: storefront identity mismatch");
+  }
+  console.log("Pi Pita and PPP: compiled Order identity verified without submitting an order");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -227,6 +239,7 @@ if (mode === "--public") {
     await verifyMenu(origin);
     await verifyLocations(origin);
     await verifyFaq(origin);
+    await verifyOrder(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

@@ -12,7 +12,10 @@ import { AllCategoriesSheet } from "@/components/order/all-categories-sheet";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
 import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
-import { canOrder } from "@/config/locations";
+import { canOrder, NDG_LOCATION_ID } from "@/config/locations";
+import { brandPhone } from "@/config/brands";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName, localizedDescription } from "@/lib/search";
 import { cartTotals } from "@/lib/cart";
@@ -29,33 +32,47 @@ export const Route = createFileRoute("/order")({
       typeof search[key] === "string" && search[key] ? (search[key] as string) : undefined;
     return { category: pick("category"), item: pick("item"), q: pick("q") };
   },
-  head: () => ({
-    meta: [
-      { title: "Order Online | PPP Pizzeria NDG — Pickup & Delivery" },
-      {
-        name: "description",
-        content:
-          "Build your PPP order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.",
-      },
-      { property: "og:title", content: "Order Online | PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content:
-          "Search the PPP NDG menu by text or voice, build your order and continue by phone or app.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/order") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/order") }],
-  }),
+  head: () => {
+    const isPiPita = currentBrand().id === "pipita";
+    const shortTitle = isPiPita ? "Order Online | Pi Pita NDG" : "Order Online | PPP Pizzeria NDG";
+    const title = shortTitle + " — Pickup & Delivery";
+    const description = isPiPita
+      ? "Build your Pi Pita order from the Notre-Dame-de-Grâce menu: shawarma, shish taouk, pitas, trios and more. Pickup or delivery from 6280 Av. Somerled."
+      : "Build your PPP order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.";
+    const summary = isPiPita
+      ? "Search the Pi Pita NDG menu by text or voice, build your order and continue by phone or app."
+      : "Search the PPP NDG menu by text or voice, build your order and continue by phone or app.";
+
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: description,
+        },
+        { property: "og:title", content: shortTitle },
+        {
+          property: "og:description",
+          content: summary,
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/order") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/order") }],
+    };
+  },
   component: OrderPage,
 });
 
 function OrderPage() {
   const { locationId, mode, setMode, lang, t, openLocationSheet, openCart, cart } = usePPP();
   const selectedRestaurant = useSelectedRestaurantLocation();
-  const directOrderAvailable = canOrder(selectedRestaurant);
+  const brand = useBrand();
+  const isPiPita = brand.id === "pipita";
+  const directOrderAvailable =
+    canOrder(selectedRestaurant) && (!isPiPita || selectedRestaurant.id === NDG_LOCATION_ID);
+  const phoneHref = isPiPita ? "tel:" + brandPhone(brand).e164 : pppBusiness.phone.href;
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/order" });
   const location = useSelectedLocation();
@@ -122,11 +139,17 @@ function OrderPage() {
             )}
           </h1>
           <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-            {t(
-              "This location does not currently accept PPP Direct orders on this website. View its details or choose another kitchen.",
-              "Cette succursale n’accepte pas actuellement les commandes PPP Direct sur ce site. Consultez ses détails ou choisissez une autre cuisine.",
-              "Esta sucursal no acepta actualmente pedidos PPP Direct en este sitio. Consulta sus detalles o elige otra cocina.",
-            )}
+            {isPiPita
+              ? t(
+                  "Pi Pita online orders are available from NDG. Contact the location for its options.",
+                  "Les commandes en ligne Pi Pita viennent de NDG. Appelez la succursale pour connaître ses options.",
+                  "Los pedidos en línea de Pi Pita se preparan en NDG. Llama a la sucursal para conocer sus opciones.",
+                )
+              : t(
+                  "This location does not currently accept PPP Direct orders on this website. View its details or choose another kitchen.",
+                  "Cette succursale n’accepte pas actuellement les commandes PPP Direct sur ce site. Consultez ses détails ou choisissez une autre cuisine.",
+                  "Esta sucursal no acepta actualmente pedidos PPP Direct en este sitio. Consulta sus detalles o elige otra cocina.",
+                )}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -444,7 +467,7 @@ function OrderPage() {
             )}
           </p>
           <a
-            href={pppBusiness.phone.href}
+            href={phoneHref}
             className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
           >
             <Phone className="h-4 w-4 text-primary" />
