@@ -111,6 +111,24 @@ async function verifyTrack(origin) {
   console.log("Pi Pita and PPP: compiled Track routes verified");
 }
 
+async function verifyMenu(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/menu");
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/menu");
+  const pitaHeading =
+    /<h1[^>]*>(The full Pi Pita menu|Le menu Pi Pita complet|El menú completo de Pi Pita)<\/h1>/;
+  const pppHeading =
+    /<h1[^>]*>(The full PPP menu|Le menu PPP complet|El menú completo de PPP)<\/h1>/;
+  if (
+    !pita.includes("<title>Full Menu — Pi Pita NDG | Shawarma, Shish Taouk, Pitas</title>") ||
+    !pitaHeading.test(pita) ||
+    !ppp.includes("<title>Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine</title>") ||
+    !pppHeading.test(ppp)
+  ) {
+    throw new Error("Menu: compiled route returned another storefront's identity");
+  }
+  console.log("Pi Pita and PPP: compiled Menu routes verified");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -165,6 +183,7 @@ if (mode === "--public") {
     );
     await verifyConnect(origin);
     await verifyTrack(origin);
+    await verifyMenu(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

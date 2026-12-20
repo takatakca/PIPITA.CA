@@ -16,31 +16,44 @@ import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import type { MenuItem } from "@/data/menu";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/menu")({
-  head: () => ({
-    meta: [
-      { title: "Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine" },
-      {
-        name: "description",
-        content:
-          "Browse every PPP Pizzeria NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.",
-      },
-      { property: "og:title", content: "Full Menu — PPP Pizzeria NDG" },
-      {
-        property: "og:description",
-        content: "One grid per category. Every product, every option, ready to order.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/menu") }],
-  }),
+  head: () => {
+    const isPiPita = currentBrand().id === "pipita";
+    const title = isPiPita
+      ? "Full Menu — Pi Pita NDG | Shawarma, Shish Taouk, Pitas"
+      : "Full Menu — PPP Pizzeria NDG | Chicken, Pizza, Poutine";
+    const description = isPiPita
+      ? "Browse every Pi Pita NDG category in one clean grid: pitas and wraps, plates, trios, sides, desserts and drinks."
+      : "Browse every PPP Pizzeria NDG category in one clean grid: fried chicken, trios, pizza, subs, poutine, pita plates, mexicain, desserts and drinks.";
+    const socialTitle = isPiPita ? "Full Menu — Pi Pita NDG" : "Full Menu — PPP Pizzeria NDG";
+
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: description,
+        },
+        { property: "og:title", content: socialTitle },
+        {
+          property: "og:description",
+          content: "One grid per category. Every product, every option, ready to order.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/menu") }],
+    };
+  },
   component: MenuPage,
 });
 
 function MenuPage() {
   const { lang, locationId, t, openSearch } = usePPP();
+  const isPiPita = useBrand().id === "pipita";
   const categories = menuRepository.getCategories(locationId);
   const popular = menuRepository.getPopularItems(locationId, 14);
   const [active, setActive] = useState<MenuItem | null>(null);
@@ -129,7 +142,13 @@ function MenuPage() {
             </p>
             <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               <h1 className="min-w-0 font-display text-3xl uppercase leading-none sm:text-6xl">
-                {t("The full PPP menu", "Le menu PPP complet", "El menú completo de PPP")}
+                {isPiPita
+                  ? t(
+                      "The full Pi Pita menu",
+                      "Le menu Pi Pita complet",
+                      "El menú completo de Pi Pita",
+                    )
+                  : t("The full PPP menu", "Le menu PPP complet", "El menú completo de PPP")}
               </h1>
               <button
                 onClick={() => openSearch()}
