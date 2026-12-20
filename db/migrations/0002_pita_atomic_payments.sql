@@ -1,26 +1,26 @@
--- Transactional PostgreSQL repository operations for PPPMTL (NOT APPLIED).
+-- Transactional PostgreSQL repository operations for PIPITA (NOT APPLIED).
 -- Use only from a trusted server with a verified tenant and a dedicated application role.
--- Every call MUST occur inside a DB transaction after SET LOCAL ppp.tenant_id.
+-- Every call MUST occur inside a DB transaction after SET LOCAL pita.tenant_id.
 -- The SQL does not authenticate customers or verify a Clover signature; those checks
 -- must happen on the server before calling it. The application still uses an in-memory
 -- order store until an approved PostgreSQL connection/adapter and migrations are live.
 BEGIN;
 
 -- Atomically deduplicate a restaurant order by tenant and idempotency key.
-CREATE OR REPLACE FUNCTION ppp.create_order_once(
+CREATE OR REPLACE FUNCTION pita.create_order_once(
   p_id text,
   p_location_id text,
   p_provider text,
   p_idempotency_key text,
   p_document jsonb,
   p_customer_ref text DEFAULT NULL
-) RETURNS ppp.orders
+) RETURNS pita.orders
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER
-SET search_path = pg_catalog, ppp
+SET search_path = pg_catalog, pita
 AS $$
 DECLARE
-  v_tenant text := nullif(current_setting('ppp.tenant_id', true), '');
-  v_order ppp.orders%ROWTYPE;
+  v_tenant text := nullif(current_setting('pita.tenant_id', true), '');
+  v_order pita.orders%ROWTYPE;
 BEGIN
   IF v_tenant IS NULL THEN
     RAISE EXCEPTION 'Verified tenant context required' USING ERRCODE = '42501';
@@ -30,7 +30,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid order input' USING ERRCODE = '22023';
   END IF;
 
-  INSERT INTO ppp.orders (
+  INSERT INTO pita.orders (
     id, tenant_id, location_id, provider, idempotency_key, customer_ref,
     order_status, payment_status, order_document
   ) VALUES (
@@ -43,7 +43,7 @@ BEGIN
   RETURNING * INTO v_order;
 
   IF v_order.id IS NULL THEN
-    SELECT * INTO v_order FROM ppp.orders
+    SELECT * INTO v_order FROM pita.orders
       WHERE tenant_id = v_tenant AND idempotency_key = p_idempotency_key;
   END IF;
   IF v_order.id IS NULL THEN
@@ -72,7 +72,7 @@ $$;
 -- matching restaurant order and queue one durable fulfilment TITLE intent.
 -- Printing is NOT queued here: a worker may only schedule CLOVER_PRINT after
 -- Clover confirms the title was successfully written.
-CREATE OR REPLACE FUNCTION ppp.record_verified_clover_payment(
+CREATE OR REPLACE FUNCTION pita.record_verified_clover_payment(
   p_checkout_session text,
   p_payment_id text,
   p_delivery_key text,
@@ -80,11 +80,11 @@ CREATE OR REPLACE FUNCTION ppp.record_verified_clover_payment(
   p_result text
 ) RETURNS TABLE(order_id text, newly_processed boolean)
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER
-SET search_path = pg_catalog, ppp
+SET search_path = pg_catalog, pita
 AS $$
 DECLARE
-  v_tenant text := nullif(current_setting('ppp.tenant_id', true), '');
-  v_order ppp.orders%ROWTYPE;
+  v_tenant text := nullif(current_setting('pita.tenant_id', true), '');
+  v_order pita.orders%ROWTYPE;
   v_receipt_id bigint;
   v_previous_digest text;
   v_next_status text;
@@ -100,7 +100,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid verified payment input' USING ERRCODE = '22023';
   END IF;
 
-  SELECT * INTO v_order FROM ppp.orders
+  SELECT * INTO v_order FROM pita.orders
     WHERE tenant_id = v_tenant
       AND provider = 'clover'
       AND provider_order_id = p_checkout_session
@@ -113,7 +113,7 @@ BEGIN
     RAISE EXCEPTION 'Payment ID conflicts with existing order';
   END IF;
 
-  INSERT INTO ppp.inbound_webhooks (
+  INSERT INTO pita.inbound_webhooks (
     tenant_id, provider, delivery_key, payload_digest, event_type,
     provider_payment_id, order_id
   ) VALUES (
@@ -125,7 +125,7 @@ BEGIN
 
   IF v_receipt_id IS NULL THEN
     SELECT payload_digest INTO v_previous_digest
-      FROM ppp.inbound_webhooks
+      FROM pita.inbound_webhooks
       WHERE tenant_id = v_tenant AND provider = 'clover' AND delivery_key = p_delivery_key;
     IF v_previous_digest IS DISTINCT FROM p_payload_digest THEN
       RAISE EXCEPTION 'Webhook delivery key reused with a different payload';
@@ -142,7 +142,7 @@ BEGIN
       WHEN v_order.order_status IN ('CREATED', 'SUBMITTED') THEN 'ACCEPTED'
       ELSE v_order.order_status
     END;
-    UPDATE ppp.orders
+    UPDATE pita.orders
       SET payment_status = 'PAID',
           provider_payment_id = p_payment_id,
           order_status = v_next_status,
@@ -156,7 +156,7 @@ BEGIN
           updated_at = now()
       WHERE id = v_order.id AND tenant_id = v_tenant;
 
-    INSERT INTO ppp.fulfillment_outbox (
+    INSERT INTO pita.fulfillment_outbox (
       tenant_id, order_id, effect, dedup_key, payload
     ) VALUES (
       v_tenant, v_order.id, 'CLOVER_TITLE', p_checkout_session,
@@ -164,7 +164,7 @@ BEGIN
     ) ON CONFLICT (tenant_id, effect, dedup_key) DO NOTHING;
   END IF;
 
-  UPDATE ppp.inbound_webhooks
+  UPDATE pita.inbound_webhooks
     SET processing_state = 'PROCESSED', attempts = attempts + 1, processed_at = now()
     WHERE id = v_receipt_id AND tenant_id = v_tenant;
 
@@ -173,9 +173,9 @@ END;
 $$;
 
 -- Do not allow unscoped roles to call the routines merely because PostgreSQL
--- defaults to PUBLIC EXECUTE for functions. Grant to a dedicated PPP app role
+-- defaults to PUBLIC EXECUTE for functions. Grant to a dedicated Pi Pita app role
 -- after deployment; CI explicitly grants its disposable test role access.
-REVOKE ALL ON FUNCTION ppp.create_order_once(text,text,text,text,jsonb,text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION ppp.record_verified_clover_payment(text,text,text,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pita.create_order_once(text,text,text,text,jsonb,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pita.record_verified_clover_payment(text,text,text,text,text) FROM PUBLIC;
 
 COMMIT;

@@ -1,5 +1,5 @@
 /**
- * Fast dependency-free structural preflight for the PPP PostgreSQL migrations.
+ * Fast dependency-free structural preflight for the Pi Pita PostgreSQL migrations.
  * This is not a SQL parser: the disposable PostgreSQL CI service is still the
  * only authoritative syntax/permission check. This detects truncated/doubled
  * migration files before a psql run (incident: malformed 0002 on 2026-10-16).
@@ -25,7 +25,7 @@ export function migrationStructuralErrors(sql, filename = "migration") {
   if (delimiters !== functions * 2) {
     errors.push(`${filename}: function body dollar quotes are not balanced`);
   }
-  if (filename.includes("0002_ppp_atomic_payments")) {
+  if (filename.includes("0002_pita_atomic_payments")) {
     if (!sql.includes("coalesce(p_payload_digest, '') !~ '^[a-f0-9]{64}$' OR")) {
       errors.push(`${filename}: signed webhook digest validation is incomplete`);
     }
@@ -52,6 +52,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const error of errors) console.error(error);
     process.exitCode = 1;
   } else {
-    console.log("PPPMTL SQL migration structural preflight passed.");
+    console.log("PIPITA SQL migration structural preflight passed.");
   }
 }

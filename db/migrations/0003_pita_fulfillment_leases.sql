@@ -1,10 +1,10 @@
--- PPPMTL durable fulfillment worker leasing (NOT APPLIED).
+-- PIPITA durable fulfillment worker leasing (NOT APPLIED).
 -- Requires 0001 + 0002. No live workers, printer, tenant credentials or pool are
 -- activated by this migration. Apply only to a reviewed, authorized database.
 BEGIN;
 
 -- Fencing token prevents stale workers from acknowledging a claimed task.
-ALTER TABLE ppp.fulfillment_outbox
+ALTER TABLE pita.fulfillment_outbox
   ADD COLUMN IF NOT EXISTS lease_token uuid;
 
 -- Tenant-scoped claim. The app role is NOT BYPASSRLS and MUST set the verified
@@ -12,15 +12,15 @@ ALTER TABLE ppp.fulfillment_outbox
 -- Expired title attempts are safe to re-claim ONLY if the worker checks Clover
 -- for an existing site title before making the external title request.
 -- Expired print attempts are deliberately NEVER claimed automatically.
-CREATE OR REPLACE FUNCTION ppp.claim_due_fulfillment(
+CREATE OR REPLACE FUNCTION pita.claim_due_fulfillment(
   p_limit integer DEFAULT 10,
   p_lease_seconds integer DEFAULT 90
-) RETURNS SETOF ppp.fulfillment_outbox
+) RETURNS SETOF pita.fulfillment_outbox
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER
-SET search_path = pg_catalog, ppp
+SET search_path = pg_catalog, pita
 AS $$
 DECLARE
-  v_tenant text := nullif(current_setting('ppp.tenant_id', true), '');
+  v_tenant text := nullif(current_setting('pita.tenant_id', true), '');
 BEGIN
   IF v_tenant IS NULL THEN
     RAISE EXCEPTION 'Verified tenant context required' USING ERRCODE = '42501';
@@ -33,7 +33,7 @@ BEGIN
   RETURN QUERY
   WITH due AS (
     SELECT work.id
-      FROM ppp.fulfillment_outbox AS work
+      FROM pita.fulfillment_outbox AS work
      WHERE work.tenant_id = v_tenant
        AND work.effect IN ('CLOVER_TITLE', 'CLOVER_PRINT')
        AND (
@@ -45,7 +45,7 @@ BEGIN
      LIMIT p_limit
      FOR UPDATE SKIP LOCKED
   )
-  UPDATE ppp.fulfillment_outbox AS outbox
+  UPDATE pita.fulfillment_outbox AS outbox
      SET state = 'RUNNING',
          attempts = outbox.attempts + 1,
          lease_token = gen_random_uuid(),
@@ -63,7 +63,7 @@ $$;
 -- p_enable_print only when this merchant's print feature is enabled.
 -- A failed print is ambiguous (the provider may have printed despite a
 -- timeout): do not retry it automatically and risk a second kitchen ticket.
-CREATE OR REPLACE FUNCTION ppp.finish_fulfillment(
+CREATE OR REPLACE FUNCTION pita.finish_fulfillment(
   p_id bigint,
   p_lease_token uuid,
   p_success boolean,
@@ -72,11 +72,11 @@ CREATE OR REPLACE FUNCTION ppp.finish_fulfillment(
   p_enable_print boolean DEFAULT false
 ) RETURNS text
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER
-SET search_path = pg_catalog, ppp
+SET search_path = pg_catalog, pita
 AS $$
 DECLARE
-  v_tenant text := nullif(current_setting('ppp.tenant_id', true), '');
-  v_item ppp.fulfillment_outbox%ROWTYPE;
+  v_tenant text := nullif(current_setting('pita.tenant_id', true), '');
+  v_item pita.fulfillment_outbox%ROWTYPE;
   v_new_state text;
 BEGIN
   IF v_tenant IS NULL THEN
@@ -87,7 +87,7 @@ BEGIN
   END IF;
 
   SELECT * INTO v_item
-    FROM ppp.fulfillment_outbox
+    FROM pita.fulfillment_outbox
    WHERE id = p_id AND tenant_id = v_tenant
      AND state = 'RUNNING' AND lease_token = p_lease_token
      AND locked_until > now()
@@ -103,7 +103,7 @@ BEGIN
     ELSE 'FAILED'
   END;
 
-  UPDATE ppp.fulfillment_outbox
+  UPDATE pita.fulfillment_outbox
      SET state = v_new_state,
          locked_until = NULL,
          lease_token = NULL,
@@ -118,7 +118,7 @@ BEGIN
    WHERE id = v_item.id AND tenant_id = v_tenant;
 
   IF p_success AND v_item.effect = 'CLOVER_TITLE' AND coalesce(p_enable_print, false) THEN
-    INSERT INTO ppp.fulfillment_outbox
+    INSERT INTO pita.fulfillment_outbox
       (tenant_id, order_id, effect, dedup_key, payload)
     VALUES
       (v_tenant, v_item.order_id, 'CLOVER_PRINT', v_item.dedup_key, v_item.payload)
@@ -130,19 +130,19 @@ $$;
 
 -- A crashed print worker may have physically printed before its timeout.
 -- Quarantine for operator reconciliation instead of reprinting automatically.
-CREATE OR REPLACE FUNCTION ppp.quarantine_expired_prints()
+CREATE OR REPLACE FUNCTION pita.quarantine_expired_prints()
 RETURNS integer
 LANGUAGE plpgsql VOLATILE SECURITY INVOKER
-SET search_path = pg_catalog, ppp
+SET search_path = pg_catalog, pita
 AS $$
 DECLARE
-  v_tenant text := nullif(current_setting('ppp.tenant_id', true), '');
+  v_tenant text := nullif(current_setting('pita.tenant_id', true), '');
   v_count integer;
 BEGIN
   IF v_tenant IS NULL THEN
     RAISE EXCEPTION 'Verified tenant context required' USING ERRCODE = '42501';
   END IF;
-  UPDATE ppp.fulfillment_outbox
+  UPDATE pita.fulfillment_outbox
      SET state = 'FAILED',
          lease_token = NULL,
          locked_until = NULL,
@@ -157,8 +157,8 @@ $$;
 
 -- Functions default to PUBLIC EXECUTE in PostgreSQL; grant to approved
 -- least-privileged application/worker roles explicitly at deployment.
-REVOKE ALL ON FUNCTION ppp.claim_due_fulfillment(integer,integer) FROM PUBLIC;
-REVOKE ALL ON FUNCTION ppp.finish_fulfillment(bigint,uuid,boolean,boolean,text,boolean) FROM PUBLIC;
-REVOKE ALL ON FUNCTION ppp.quarantine_expired_prints() FROM PUBLIC;
+REVOKE ALL ON FUNCTION pita.claim_due_fulfillment(integer,integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pita.finish_fulfillment(bigint,uuid,boolean,boolean,text,boolean) FROM PUBLIC;
+REVOKE ALL ON FUNCTION pita.quarantine_expired_prints() FROM PUBLIC;
 
 COMMIT;

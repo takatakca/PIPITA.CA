@@ -12,7 +12,7 @@ $$;
 COMMIT;
 `;
 
-describe("PPPMTL PostgreSQL migration integrity", () => {
+describe("PIPITA PostgreSQL migration integrity", () => {
   it("accepts balanced transactional functions", () => {
     assert.deepEqual(migrationStructuralErrors(valid), []);
   });
@@ -30,7 +30,7 @@ describe("PPPMTL PostgreSQL migration integrity", () => {
   });
   it("rejects incomplete Clover digest validation", () => {
     assert.ok(
-      migrationStructuralErrors(valid, "0002_ppp_atomic_payments.sql").some((error) =>
+      migrationStructuralErrors(valid, "0002_pita_atomic_payments.sql").some((error) =>
         error.includes("digest validation"),
       ),
     );
