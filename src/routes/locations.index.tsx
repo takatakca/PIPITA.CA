@@ -11,6 +11,10 @@ import { usePPP } from "@/context/ppp-store";
 import { openLocations, restaurantLocations, type LocationLifecycle } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
 import { Locations72Section } from "@/components/locations/locations-72-section";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { PIPITA_LOCATIONS, PIPITA_LOCATION_HOURS } from "@/config/pipita-locations";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
 
 const neighborhoods = new Intl.ListFormat("en-CA").format(openLocations.map((l) => l.neighborhood));
 const description = neighborhoods
@@ -18,22 +22,72 @@ const description = neighborhoods
   : "Check PPP Pizzeria locations, planned openings and closures across Greater Montréal.";
 
 export const Route = createFileRoute("/locations/")({
-  head: () => ({
-    meta: [
-      { title: "PPP Pizzeria Locations | Montréal & Area" },
-      { name: "description", content: description },
-      { property: "og:title", content: "PPP Pizzeria Locations" },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/locations") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/locations") }],
-  }),
+  head: () => {
+    const isPiPita = currentBrand().id === "pipita";
+    const name = isPiPita ? "Pi Pita" : "PPP Pizzeria";
+    const pageDescription = isPiPita
+      ? "See the addresses and hours for Pi Pita NDG and Saint-Léonard."
+      : description;
+
+    return {
+      meta: [
+        { title: name + " Locations | Montréal & Area" },
+        { name: "description", content: pageDescription },
+        { property: "og:title", content: name + " Locations" },
+        { property: "og:description", content: pageDescription },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/locations") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/locations") }],
+    };
+  },
   component: LocationsPage,
 });
 
 function LocationsPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaLocationsPage /> : <SharedLocationsPage />;
+}
+
+function PiPitaLocationsPage() {
+  const { lang, t } = usePPP();
+  const hours = PIPITA_LOCATION_HOURS.opens + "–" + PIPITA_LOCATION_HOURS.closes;
+
+  return (
+    <FranchiseShell>
+      <div className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
+        <h1 className="font-display text-5xl uppercase sm:text-7xl">
+          {t("Pi Pita locations", "Emplacements Pi Pita", "Sucursales de Pi Pita")}
+        </h1>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          {PIPITA_LOCATIONS.map((location) => (
+            <li key={location.slug} className="space-y-2 border border-border bg-card p-5">
+              <h2 className="font-display text-2xl uppercase">{location.name}</h2>
+              <p>
+                {location.address}, Montréal, QC {location.postalCode}
+              </p>
+              <p>
+                {hours} · {t("Daily", "Tous les jours", "Todos los días")}
+              </p>
+              <p className="text-sm text-muted-foreground">{location.detail[lang]}</p>
+              <Link
+                to="/locations/$slug"
+                params={{ slug: location.slug }}
+                className="inline-block font-semibold text-primary underline"
+              >
+                {t("Location details", "Détails de l’emplacement", "Detalles de la sucursal")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Locations72Section />
+      </div>
+    </FranchiseShell>
+  );
+}
+
+function SharedLocationsPage() {
   const { t } = usePPP();
 
   return (

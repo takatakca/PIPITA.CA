@@ -9,18 +9,74 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { canOrder, locationBySlug, locationSocial, restaurantLocations } from "@/config/locations";
-import { getBrand, orderLinkUrl } from "@/config/brands";
+import { brandPhone, getBrand, orderLinkUrl } from "@/config/brands";
+import {
+  PIPITA_LOCATIONS,
+  PIPITA_LOCATION_HOURS,
+  piPitaDirections,
+  type PiPitaLocation,
+} from "@/config/pipita-locations";
+import { currentBrand } from "@/lib/brand/current";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 import { orderingChannels } from "@/config/external-presence";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/locations/$slug")({
   loader: ({ params }) => {
-    const loc = locationBySlug(params.slug);
-    if (!loc) throw notFound();
-    return loc;
+    if (currentBrand().id === "pipita") {
+      const location = PIPITA_LOCATIONS.find(({ slug }) => slug === params.slug);
+      if (!location) throw notFound();
+      return { kind: "pipita", location } as const;
+    }
+
+    const location = locationBySlug(params.slug);
+    if (!location) throw notFound();
+    return { kind: "shared", location } as const;
   },
   head: ({ loaderData }) => {
-    const loc = loaderData ?? restaurantLocations[0]!;
+    if (loaderData?.kind === "pipita") {
+      const { location } = loaderData;
+      const title = "Pi Pita " + location.name + " — " + location.address + ", Montréal";
+      const url = canonicalUrl("/locations/" + location.slug);
+      const { opens, closes } = PIPITA_LOCATION_HOURS;
+
+      return {
+        meta: [
+          { title },
+          { name: "description", content: location.detail.en },
+          { property: "og:title", content: title },
+          { property: "og:description", content: location.detail.en },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+        scripts: [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Restaurant",
+              name: "Pi Pita " + location.name,
+              telephone: brandPhone(getBrand("pipita")).e164,
+              openingHours: "Mo-Su " + opens + "-" + closes,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: location.address,
+                addressLocality: "Montréal",
+                addressRegion: "QC",
+                postalCode: location.postalCode,
+                addressCountry: "CA",
+              },
+              hasMap: piPitaDirections(location),
+            }),
+          },
+        ],
+      };
+    }
+
+    if (!loaderData && currentBrand().id === "pipita") {
+      return { meta: [{ title: "Pi Pita Locations | Montréal & Area" }] };
+    }
+    const loc = loaderData?.location ?? restaurantLocations[0]!;
     return {
       meta: [
         { title: loc.seo.titleEn },
@@ -62,7 +118,55 @@ export const Route = createFileRoute("/locations/$slug")({
 });
 
 function LocationDetailPage() {
-  const loc = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  return data.kind === "pipita" ? (
+    <PiPitaLocationDetail location={data.location} />
+  ) : (
+    <SharedLocationDetail loc={data.location} />
+  );
+}
+
+function PiPitaLocationDetail({ location }: { location: PiPitaLocation }) {
+  const { lang, t } = usePPP();
+  const phone = brandPhone(getBrand("pipita"));
+  const { opens, closes } = PIPITA_LOCATION_HOURS;
+  const hasPublishedMenu = location.slug === "ndg";
+
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-5 px-4 py-24 sm:px-6">
+        <Link to="/locations" className="font-semibold text-primary underline">
+          {t("All locations", "Tous les emplacements", "Todas las sucursales")}
+        </Link>
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">Pi Pita {location.name}</h1>
+        <address className="not-italic">
+          <p>
+            {location.address}, Montréal, QC {location.postalCode}
+          </p>
+          <a className="font-semibold text-primary underline" href={"tel:" + phone.e164}>
+            {phone.display}
+          </a>
+        </address>
+        <p>
+          {opens}–{closes} · {t("Daily", "Tous les jours", "Todos los días")}
+        </p>
+        <p className="text-muted-foreground">{location.detail[lang]}</p>
+        <div className="flex flex-wrap gap-4">
+          <a className="font-semibold text-primary underline" href={piPitaDirections(location)}>
+            {t("Directions", "Itinéraire", "Cómo llegar")}
+          </a>
+          {hasPublishedMenu && (
+            <Link to="/menu" className="font-semibold text-primary underline">
+              {t("NDG menu", "Menu de NDG", "Menú de NDG")}
+            </Link>
+          )}
+        </div>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedLocationDetail({ loc }: { loc: (typeof restaurantLocations)[number] }) {
   const { t, lang } = usePPP();
   const hours = locationHoursText(loc, lang);
   const social = locationSocial(loc);

@@ -129,6 +129,31 @@ async function verifyMenu(origin) {
   console.log("Pi Pita and PPP: compiled Menu routes verified");
 }
 
+async function verifyLocations(origin) {
+  const index = await readLocalHtml(origin, "pipita.ca", "/locations");
+  const ndg = await readLocalHtml(origin, "pipita.ca", "/locations/ndg");
+  const stLeonard = await readLocalHtml(origin, "pipita.ca", "/locations/saint-leonard");
+  const parent = await readLocalHtml(origin, "pppmtl.com", "/locations");
+  const hidden = await fetch(new URL("/locations/montreal-nord", origin), {
+    redirect: "manual",
+    headers: { Accept: "text/html", "X-Forwarded-Host": "pipita.ca" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (
+    !index.includes("<title>Pi Pita Locations | Montréal &amp; Area</title>") ||
+    !ndg.includes("6280 Av. Somerled") ||
+    !ndg.includes("H3X 2B6") ||
+    !stLeonard.includes("5839 Rue Jean-Talon E") ||
+    !stLeonard.includes("H1S 1M4") ||
+    !stLeonard.includes("Mo-Su 11:00-23:00") ||
+    !parent.includes("<title>PPP Pizzeria Locations | Montréal &amp; Area</title>") ||
+    hidden.status !== 404
+  ) {
+    throw new Error("Locations: expected Pi Pita and PPP location boundaries");
+  }
+  console.log("Pi Pita and PPP: compiled location directory and signed address facts verified");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -184,6 +209,7 @@ if (mode === "--public") {
     await verifyConnect(origin);
     await verifyTrack(origin);
     await verifyMenu(origin);
+    await verifyLocations(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
