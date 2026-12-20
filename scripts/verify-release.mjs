@@ -36,8 +36,8 @@ async function verify(url, label) {
   console.log(`${label}: Pi Pita ${expected} verified`);
 }
 
-async function verifyAbout(origin, hostname, title, organization, organizationUrl) {
-  const response = await fetch(new URL("/about", origin), {
+async function readLocalHtml(origin, hostname, path) {
+  const response = await fetch(new URL(path, origin), {
     redirect: "manual",
     headers: { Accept: "text/html", "X-Forwarded-Host": hostname },
     signal: AbortSignal.timeout(10000),
@@ -46,9 +46,13 @@ async function verifyAbout(origin, hostname, title, organization, organizationUr
     response.status !== 200 ||
     !/^text\/html(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")
   ) {
-    throw new Error(hostname + ": expected an HTML About page over HTTP 200");
+    throw new Error(hostname + ": expected HTML over HTTP 200 for " + path);
   }
-  const html = await response.text();
+  return response.text();
+}
+
+async function verifyAbout(origin, hostname, title, organization, organizationUrl) {
+  const html = await readLocalHtml(origin, hostname, "/about");
   const expectedOrganization = JSON.stringify({
     "@type": "Organization",
     name: organization,
@@ -61,6 +65,26 @@ async function verifyAbout(origin, hostname, title, organization, organizationUr
     throw new Error(hostname + ": Pi Pita About content is missing");
   }
   console.log(hostname + ": compiled About identity verified");
+}
+
+async function verifyConnect(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/connect");
+  const content = pita.match(/<article aria-label="Pi Pita"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  if (
+    !pita.includes("<title>Trouver Pi Pita en ligne</title>") ||
+    !content?.includes('href="tel:+14509994999"') ||
+    !content.includes("pi-pita-ndg") ||
+    !content.includes("www.tiktok.com/@pipita.ca") ||
+    /ppp|doordash|skipthedishes/i.test(content)
+  ) {
+    throw new Error("Pi Pita Connect: incorrect public links or brand");
+  }
+
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/connect");
+  if (!ppp.includes("<title>Find PPP Pizzeria Online | NDG Montréal</title>")) {
+    throw new Error("PPP Connect: original title missing");
+  }
+  console.log("Pi Pita and PPP: compiled Connect routes verified");
 }
 
 if (mode === "--public") {
@@ -115,6 +139,7 @@ if (mode === "--public") {
       "PPP Pizzeria",
       "https://pppmtl.com",
     );
+    await verifyConnect(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

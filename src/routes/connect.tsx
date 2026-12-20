@@ -9,35 +9,115 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { pppSocials } from "@/components/home/follow-ppp";
 import { GoogleGlyph } from "@/components/brand/social-icons";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand, useOrderingChannels } from "@/context/brand";
+import { brandPhone } from "@/config/brands";
+import { currentBrand } from "@/lib/brand/current";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 import { pppBusiness } from "@/config/business";
 import { externalPresence, orderingChannels } from "@/config/external-presence";
 import { trackExternalOrder, trackSocialLink } from "@/lib/analytics";
 import { canonicalUrl } from "@/config/site";
 
+const PIPITA_CONNECT_TITLE = "Trouver Pi Pita en ligne";
+const PIPITA_MAP = "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z";
+const PIPITA_TIKTOK = "https://www.tiktok.com/@pipita.ca";
+
 export const Route = createFileRoute("/connect")({
-  head: () => ({
-    meta: [
-      { title: "Find PPP Pizzeria Online | NDG Montréal" },
-      {
-        name: "description",
-        content:
-          "Order PPP Pizzeria in NDG direct, or on Uber Eats, DoorDash and Skip. Follow PPP on Instagram, TikTok, Facebook and X, and find us on Google.",
-      },
-      { property: "og:title", content: "Find PPP Pizzeria Online" },
-      {
-        property: "og:description",
-        content: "Every way to order, follow and reach PPP Pizzeria at 6280 Av. Somerled, NDG.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/connect") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/connect") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const url = canonicalUrl("/connect");
+      const description = "Coordonnées de Pi Pita à Notre-Dame-de-Grâce et liens confirmés.";
+
+      return {
+        meta: [
+          { title: PIPITA_CONNECT_TITLE },
+          { name: "description", content: description },
+          { property: "og:title", content: PIPITA_CONNECT_TITLE },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Find PPP Pizzeria Online | NDG Montréal" },
+        {
+          name: "description",
+          content:
+            "Order PPP Pizzeria in NDG direct, or on Uber Eats, DoorDash and Skip. Follow PPP on Instagram, TikTok, Facebook and X, and find us on Google.",
+        },
+        { property: "og:title", content: "Find PPP Pizzeria Online" },
+        {
+          property: "og:description",
+          content: "Every way to order, follow and reach PPP Pizzeria at 6280 Av. Somerled, NDG.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/connect") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/connect") }],
+    };
+  },
   component: ConnectPage,
 });
 
 function ConnectPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaConnectPage /> : <PppConnectPage />;
+}
+
+function PiPitaConnectPage() {
+  const brand = useBrand();
+  const { lang, t } = usePPP();
+  const phone = brandPhone(brand);
+  const channels = useOrderingChannels(lang);
+
+  return (
+    <FranchiseShell>
+      <article
+        aria-label="Pi Pita"
+        className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6"
+      >
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("Find Pi Pita online", "Trouver Pi Pita en ligne", "Encuentra Pi Pita en línea")}
+        </h1>
+        <address className="not-italic">
+          <p>6280 Av. Somerled, Montréal, QC H3X 2B6</p>
+          <a className="font-bold text-primary" href={"tel:" + phone.e164}>
+            {phone.display}
+          </a>
+        </address>
+        <ul className="space-y-3">
+          {channels.map((channel) => (
+            <li key={channel.id}>
+              <a
+                className="font-bold text-primary"
+                href={channel.orderingUrl}
+                onClick={() => trackExternalOrder(channel.id)}
+              >
+                {channel.name}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a className="font-bold text-primary" href={PIPITA_MAP}>
+              {t("Find us on Google Maps", "Nous trouver sur Google Maps", "Ver en Google Maps")}
+            </a>
+          </li>
+          <li>
+            <a className="font-bold text-primary" href={PIPITA_TIKTOK}>
+              TikTok
+            </a>
+          </li>
+        </ul>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function PppConnectPage() {
   const { t } = usePPP();
   const { googleProfile, address, phone } = pppBusiness;
 
