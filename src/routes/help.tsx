@@ -23,33 +23,66 @@ import { factsForTopic, type KnowledgeTopic } from "@/knowledge";
 import { trackExternalOrder, trackSupportRouted } from "@/lib/analytics";
 import { backendEnabled } from "@/lib/customer/repositories";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
+import { PiPitaHelp } from "@/components/support/pipita-help";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 
 export const Route = createFileRoute("/help")({
-  head: () => ({
-    meta: [
-      { title: "PPP Pizzeria Help Centre | Orders, Delivery & Locations" },
-      {
-        name: "description",
-        content:
-          "Get help with a PPP Pizzeria order, delivery on Uber Eats, DoorDash or Skip, the menu, hours and locations.",
-      },
-      { property: "og:title", content: "PPP Pizzeria Help Centre" },
-      {
-        property: "og:description",
-        content: "Find help with orders, deliveries and restaurant questions.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/help") },
-      { name: "twitter:card", content: "summary" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/help") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Pi Pita Help Centre | Orders, Contact & Locations";
+      const description =
+        "Track a Pi Pita order, find restaurant contact information or read the FAQ.";
+      const url = canonicalUrl("/help");
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+    return {
+      meta: [
+        { title: "PPP Pizzeria Help Centre | Orders, Delivery & Locations" },
+        {
+          name: "description",
+          content:
+            "Get help with a PPP Pizzeria order, delivery on Uber Eats, DoorDash or Skip, the menu, hours and locations.",
+        },
+        { property: "og:title", content: "PPP Pizzeria Help Centre" },
+        {
+          property: "og:description",
+          content: "Find help with orders, deliveries and restaurant questions.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/help") },
+        { name: "twitter:card", content: "summary" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/help") }],
+    };
+  },
   component: HelpPage,
 });
 
 type Branch = "order" | "account" | "restaurant" | "delivery";
 
 function HelpPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? (
+    <FranchiseShell>
+      <PiPitaHelp />
+    </FranchiseShell>
+  ) : (
+    <SharedHelpPage />
+  );
+}
+
+function SharedHelpPage() {
   const { t, tr } = usePPP();
   const [branch, setBranch] = useState<Branch | null>(null);
 

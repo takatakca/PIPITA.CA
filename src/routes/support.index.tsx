@@ -5,31 +5,57 @@ import { AskPPP } from "@/components/support/ask-ppp";
 import { SupportRouter } from "@/components/support/support-router";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { useBrand } from "@/context/brand";
+import { currentBrand } from "@/lib/brand/current";
+import { PiPitaHelp } from "@/components/support/pipita-help";
 
 export const Route = createFileRoute("/support/")({
-  head: () => ({
-    meta: [
-      { title: "Support | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Get help with a PPP order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
-      },
-      { property: "og:title", content: "PPP Support" },
-      {
-        property: "og:description",
-        content: "Find help for PPP Direct, phone and delivery app orders.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/support") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/support") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Support | Pi Pita";
+      const description =
+        "Find Pi Pita order status, restaurant contacts, hours and frequently asked questions.";
+      const url = canonicalUrl("/support");
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+    return {
+      meta: [
+        { title: "Support | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Get help with a PPP order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
+        },
+        { property: "og:title", content: "PPP Support" },
+        {
+          property: "og:description",
+          content: "Find help for PPP Direct, phone and delivery app orders.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/support") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/support") }],
+    };
+  },
   component: SupportIndexPage,
 });
 
 function SupportIndexPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaHelp /> : <SharedSupportIndexPage />;
+}
+
+function SharedSupportIndexPage() {
   const { t } = usePPP();
   const routerRef = useRef<HTMLDivElement | null>(null);
   const location = useSelectedRestaurantLocation();

@@ -208,6 +208,29 @@ async function verifyContacts(origin) {
   console.log("Pi Pita and PPP: compiled contact routes verified without calling or sending");
 }
 
+async function verifyHelp(origin) {
+  const pages = [
+    ["/help", "Pi Pita Help Centre | Orders, Contact &amp; Locations", "PPP Pizzeria Help Centre"],
+    ["/support", "Support | Pi Pita", "Support | PPP Pizzeria Montréal"],
+  ];
+  for (const [path, title, sharedTitle] of pages) {
+    const pita = await readLocalHtml(origin, "pipita.ca", path);
+    const ppp = await readLocalHtml(origin, "pppmtl.com", path);
+    const main = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
+    if (
+      !pita.includes("<title>" + title + "</title>") ||
+      !ppp.includes("<title>" + sharedTitle) ||
+      !["/track", "/contact", "/faq", "/locations"].every((link) =>
+        main.includes('href="' + link + '"'),
+      ) ||
+      /PPP Pizzeria|ppp-pizzeria|<form\b/.test(main)
+    ) {
+      throw new Error(path + ": compiled help directs customers to another storefront");
+    }
+  }
+  console.log("Pi Pita and PPP: compiled Help and Support destinations use their own storefront");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -267,6 +290,7 @@ if (mode === "--public") {
     await verifyFaq(origin);
     await verifyOrder(origin);
     await verifyContacts(origin);
+    await verifyHelp(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
