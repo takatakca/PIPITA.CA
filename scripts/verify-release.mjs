@@ -238,7 +238,8 @@ async function verifyOrderHelp(origin) {
   const pppMain = ppp.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
   const checks = {
     "Pi Pita title": pita.includes("<title>Order help | Pi Pita</title>"),
-    "Pi Pita direct lookup": pitaMain.includes("Pi Pita Direct") && !pitaMain.includes("PPP Direct"),
+    "Pi Pita direct lookup":
+      pitaMain.includes("Pi Pita Direct") && !pitaMain.includes("PPP Direct"),
     "Pi Pita phone": pitaMain.includes('href="tel:+14509994999"'),
     "PPP title": ppp.includes("<title>Order help | PPP Pizzeria Montréal</title>"),
     "PPP direct lookup": pppMain.includes("PPP Direct"),
