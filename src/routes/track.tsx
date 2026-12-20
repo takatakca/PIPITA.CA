@@ -53,9 +53,7 @@ function TrackPage() {
   const [provider, setProvider] = useState<Provider>(null);
   const directName = brand.id === "ppp" ? "PPP Direct" : brand.name + " Direct";
   const canTrackDirect = canOrderDirectly(brand);
-  const marketplaceChannels = useOrderingChannels(lang).filter(
-    (channel) => channel.id !== "direct" && channel.trackingUrl,
-  );
+  const marketplaceChannels = useOrderingChannels(lang).filter((channel) => channel.trackingUrl);
   const marketplace = marketplaceChannels.find((channel) => channel.id === provider);
   const phone =
     brand.id === "ppp" ? location.lifecycleStatus === "open" && location.phone : brandPhone(brand);
@@ -179,7 +177,7 @@ function TrackPage() {
             </div>
           )}
 
-          {marketplace && provider !== "phone" && provider !== "ppp_direct" && provider !== null && (
+          {marketplace && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
                 {t("Tracked on ", "Suivi sur ", "Seguimiento en ")}
@@ -196,7 +194,7 @@ function TrackPage() {
                 href={marketplace.trackingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackExternalOrder(provider, location.id, "/track")}
+                onClick={() => trackExternalOrder(marketplace.id, location.id, "/track")}
                 className="press-tap mt-5 inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
               >
                 {t(
