@@ -36,6 +36,33 @@ async function verify(url, label) {
   console.log(`${label}: Pi Pita ${expected} verified`);
 }
 
+async function verifyAbout(origin, hostname, title, organization, organizationUrl) {
+  const response = await fetch(new URL("/about", origin), {
+    redirect: "manual",
+    headers: { Accept: "text/html", "X-Forwarded-Host": hostname },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (
+    response.status !== 200 ||
+    !/^text\/html(?:\s*;|$)/i.test(response.headers.get("content-type") ?? "")
+  ) {
+    throw new Error(hostname + ": expected an HTML About page over HTTP 200");
+  }
+  const html = await response.text();
+  const expectedOrganization = JSON.stringify({
+    "@type": "Organization",
+    name: organization,
+    url: organizationUrl,
+  });
+  if (!html.includes("<title>" + title + "</title>") || !html.includes(expectedOrganization)) {
+    throw new Error(hostname + ": About page returned the wrong storefront identity");
+  }
+  if (hostname === "pipita.ca" && !html.includes('aria-label="Pi Pita"')) {
+    throw new Error(hostname + ": Pi Pita About content is missing");
+  }
+  console.log(hostname + ": compiled About identity verified");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -79,6 +106,15 @@ if (mode === "--public") {
         await sleep(150);
       }
     }
+    const origin = "http://" + host + ":" + port;
+    await verifyAbout(origin, "pipita.ca", "À propos | Pi Pita", "Pi Pita", "https://pipita.ca");
+    await verifyAbout(
+      origin,
+      "pppmtl.com",
+      "Our Story | PPP Pizzeria Montreal",
+      "PPP Pizzeria",
+      "https://pppmtl.com",
+    );
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

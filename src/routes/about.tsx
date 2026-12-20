@@ -8,6 +8,10 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal, usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
+import { useBrand } from "@/context/brand";
+import { brandOrigin, type Brand } from "@/config/brands";
+import { currentBrand } from "@/lib/brand/current";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 import storefront from "@/assets/storefront-night.jpg";
 import crew from "@/assets/team-crew.jpg";
 import foodPizza from "@/assets/food-pizza.jpg";
@@ -31,48 +35,57 @@ const DESC_EN =
   "PPP Pizzeria started as one kitchen in Montréal-Nord and now serves Montréal from NDG and Sainte-Catherine E, with more neighbourhoods on the way.";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: TITLE_EN },
-      { name: "description", content: DESC_EN },
-      { property: "og:title", content: TITLE_EN },
-      { property: "og:description", content: DESC_EN },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/about") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/about") }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "AboutPage",
-              "@id": canonicalUrl("/about"),
-              url: canonicalUrl("/about"),
-              name: TITLE_EN,
-              description: DESC_EN,
-              about: { "@type": "Organization", name: "PPP Pizzeria", url: SITE_URL },
-            },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: "Our Story",
-                  item: canonicalUrl("/about"),
-                },
-              ],
-            },
-          ],
-        }),
-      },
-    ],
-  }),
+  head: () => {
+    const brand = currentBrand();
+    const isPpp = brand.id === "ppp";
+    const title = isPpp ? TITLE_EN : "À propos | " + brand.name;
+    const description = isPpp ? DESC_EN : brand.description.fr;
+    const name = isPpp ? "PPP Pizzeria" : brand.name;
+    const organizationUrl = isPpp ? SITE_URL : brandOrigin(brand);
+
+    return {
+      meta: [
+        { title: title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/about") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/about") }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "AboutPage",
+                "@id": canonicalUrl("/about"),
+                url: canonicalUrl("/about"),
+                name: title,
+                description: description,
+                about: { "@type": "Organization", name, url: organizationUrl },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: isPpp ? "Our Story" : "À propos",
+                    item: canonicalUrl("/about"),
+                  },
+                ],
+              },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: AboutPage,
 });
 
@@ -91,6 +104,37 @@ function Rule() {
 /* --------------------------------- page --------------------------------- */
 
 function AboutPage() {
+  const brand = useBrand();
+
+  return brand.id === "ppp" ? <PppAboutPage /> : <StorefrontAboutPage brand={brand} />;
+}
+
+function StorefrontAboutPage({ brand }: { brand: Brand }) {
+  const { lang, t } = usePPP();
+  const language = lang === "fr" ? "fr" : "en";
+
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6" aria-label={brand.name}>
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("About", "À propos de", "Acerca de")} {brand.name}
+        </h1>
+        <p className="text-lg text-muted-foreground">{brand.description[language]}</p>
+        {brand.about[language].map((paragraph) => (
+          <p key={paragraph} className="text-muted-foreground">
+            {paragraph}
+          </p>
+        ))}
+        <Link to="/" className="inline-flex items-center gap-2 font-bold text-primary">
+          {t("Back to home", "Retour à l’accueil", "Volver al inicio")}
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function PppAboutPage() {
   const { t } = usePPP();
   const { containerRef, layer } = usePointerDepth(5);
 
