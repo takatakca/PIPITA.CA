@@ -231,6 +231,24 @@ async function verifyHelp(origin) {
   console.log("Pi Pita and PPP: compiled Help and Support destinations use their own storefront");
 }
 
+async function verifyOrderHelp(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/support/order");
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/support/order");
+  const pitaMain = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
+  const pppMain = ppp.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
+  if (
+    !pita.includes("<title>Order help | Pi Pita</title>") ||
+    !pitaMain.includes("For Pi Pita Direct") ||
+    !pitaMain.includes('href="tel:+14509994999"') ||
+    pitaMain.includes("For PPP Direct") ||
+    !ppp.includes("<title>Order help | PPP Pizzeria Montréal</title>") ||
+    !pppMain.includes("For PPP Direct")
+  ) {
+    throw new Error("/support/order: compiled lookup or contact belongs to another storefront");
+  }
+  console.log("Pi Pita and PPP: order support labels and contacts verified without lookup");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -291,6 +309,7 @@ if (mode === "--public") {
     await verifyOrder(origin);
     await verifyContacts(origin);
     await verifyHelp(origin);
+    await verifyOrderHelp(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
