@@ -26,7 +26,7 @@ export const Route = createFileRoute("/locations/")({
     const isPiPita = currentBrand().id === "pipita";
     const name = isPiPita ? "Pi Pita" : "PPP Pizzeria";
     const pageDescription = isPiPita
-      ? "See the addresses and hours for Pi Pita NDG and Saint-Léonard."
+      ? "See the addresses and hours for Pi Pita in Notre-Dame-de-Grâce and Saint-Léonard."
       : description;
 
     return {
