@@ -10,59 +10,69 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { DirectOrderLookup } from "@/components/support/direct-order-lookup";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
-import { orderingChannels } from "@/config/external-presence";
+import { useBrand, useOrderingChannels } from "@/context/brand";
+import { brandPhone, canOrderDirectly } from "@/config/brands";
+import { currentBrand } from "@/lib/brand/current";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/track")({
-  head: () => ({
-    meta: [
-      { title: "Track your order | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find out where to track a PPP Pizzeria order — PPP Direct, phone orders, Uber Eats, DoorDash or Skip the Dishes.",
-      },
-      { property: "og:title", content: "Track your PPP order" },
-      {
-        property: "og:description",
-        content: "Pick the way you ordered to find the right place to check its status.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/track") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/track") }],
-  }),
+  head: () => {
+    const brand = currentBrand();
+    const name = brand.id === "ppp" ? "PPP Pizzeria Montréal" : brand.name;
+    const title = "Track your order | " + name;
+    const description = "Find the right place to check an order from " + name + ".";
+
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: description,
+        },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content: "Pick the way you ordered to find the right place to check its status.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/track") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/track") }],
+    };
+  },
   component: TrackPage,
 });
 
 type Provider = "ppp_direct" | "phone" | "uber_eats" | "doordash" | "skip" | null;
 
-const marketplaceMeta: Record<
-  "uber_eats" | "doordash" | "skip",
-  { labelEn: string; labelFr: string; appUrl: string }
-> = {
-  uber_eats: {
-    labelEn: "Uber Eats",
-    labelFr: "Uber Eats",
-    appUrl: orderingChannels.find((c) => c.id === "uber_eats")!.trackingUrl,
-  },
-  doordash: {
-    labelEn: "DoorDash",
-    labelFr: "DoorDash",
-    appUrl: orderingChannels.find((c) => c.id === "doordash")!.trackingUrl,
-  },
-  skip: {
-    labelEn: "Skip the Dishes",
-    labelFr: "Skip the Dishes",
-    appUrl: orderingChannels.find((c) => c.id === "skip")!.trackingUrl,
-  },
-};
-
 function TrackPage() {
-  const { t, tr } = usePPP();
+  const { lang, t, tr } = usePPP();
+  const brand = useBrand();
   const location = useSelectedRestaurantLocation();
   const [provider, setProvider] = useState<Provider>(null);
+  const directName = brand.id === "ppp" ? "PPP Direct" : brand.name + " Direct";
+  const canTrackDirect = canOrderDirectly(brand);
+  const marketplaceChannels = useOrderingChannels(lang).filter(
+    (channel) => channel.id !== "direct" && channel.trackingUrl,
+  );
+  const marketplace = marketplaceChannels.find((channel) => channel.id === provider);
+  const phone =
+    brand.id === "ppp" ? location.lifecycleStatus === "open" && location.phone : brandPhone(brand);
+  const options = [
+    { key: "ppp_direct", en: directName, fr: directName },
+    { key: "phone", en: "Phone", fr: "Téléphone" },
+    { key: "uber_eats", en: "Uber Eats", fr: "Uber Eats" },
+    { key: "doordash", en: "DoorDash", fr: "DoorDash" },
+    { key: "skip", en: "Skip", fr: "Skip" },
+  ] as const;
+
+  const permittedOptions = options.filter(({ key }) =>
+    key === "ppp_direct"
+      ? canTrackDirect
+      : key === "phone" || marketplaceChannels.some((channel) => channel.id === key),
+  );
+
   function choose(p: Exclude<Provider, null>) {
     setProvider(p);
     trackProviderSelected(p);
@@ -95,15 +105,7 @@ function TrackPage() {
             {t("How did you order?", "Comment avez-vous commandé?", "¿Cómo hiciste el pedido?")}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {(
-              [
-                { key: "ppp_direct", en: "PPP Direct", fr: "PPP Direct" },
-                { key: "phone", en: "Phone", fr: "Téléphone" },
-                { key: "uber_eats", en: "Uber Eats", fr: "Uber Eats" },
-                { key: "doordash", en: "DoorDash", fr: "DoorDash" },
-                { key: "skip", en: "Skip", fr: "Skip" },
-              ] as const
-            ).map((p) => (
+            {permittedOptions.map((p) => (
               <button
                 key={p.key}
                 type="button"
@@ -120,12 +122,12 @@ function TrackPage() {
             ))}
           </div>
 
-          {provider === "ppp_direct" && (
+          {provider === "ppp_direct" && canTrackDirect && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("PPP Direct orders", "Commandes PPP Direct", "Pedidos PPP Direct")}
+                {t(directName + " orders", "Commandes " + directName, "Pedidos " + directName)}
               </h2>
-              <DirectOrderLookup />
+              <DirectOrderLookup channelName={directName} />
               <div>
                 <Link
                   to="/support"
@@ -154,17 +156,17 @@ function TrackPage() {
                 )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {location.lifecycleStatus === "open" && location.phone && (
+                {phone && (
                   <a
-                    href={`tel:${location.phone.e164}`}
+                    href={"tel:" + phone.e164}
                     className="press-tap inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-sm uppercase text-primary-foreground focus-ppp"
                   >
                     <Phone className="h-4 w-4" />
-                    {location.neighborhood} {location.phone.display}
+                    {brand.id === "ppp" && location.neighborhood} {phone.display}
                   </a>
                 )}
                 <Link
-                  to="/phone-order"
+                  to={brand.id === "pipita" ? "/connect" : "/phone-order"}
                   className="press-tap inline-flex items-center gap-2 border border-border px-4 py-3 font-display text-sm uppercase hover:border-primary focus-ppp"
                 >
                   {t(
@@ -177,30 +179,30 @@ function TrackPage() {
             </div>
           )}
 
-          {(provider === "uber_eats" || provider === "doordash" || provider === "skip") && (
+          {marketplace && provider !== "phone" && provider !== "ppp_direct" && provider !== null && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
                 {t("Tracked on ", "Suivi sur ", "Seguimiento en ")}
-                {marketplaceMeta[provider].labelEn}
+                {marketplace.name}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  `Orders placed on ${marketplaceMeta[provider].labelEn} are tracked entirely in that app or on its website — PPP does not have access to live status for marketplace orders.`,
-                  `Les commandes passées sur ${marketplaceMeta[provider].labelFr} se suivent dans l’application ou sur le site de cette plateforme.`,
-                  `Consulta tu pedido de ${marketplaceMeta[provider].labelEn} en la aplicación o el sitio web de esa plataforma.`,
+                  `Orders placed on ${marketplace.name} are tracked entirely in that app or on its website — ${brand.name} does not have access to live status for marketplace orders.`,
+                  `Les commandes passées sur ${marketplace.name} se suivent dans l’application ou sur le site de cette plateforme.`,
+                  `Consulta tu pedido de ${marketplace.name} en la aplicación o el sitio web de esa plataforma.`,
                 )}
               </p>
               <a
-                href={marketplaceMeta[provider].appUrl}
+                href={marketplace.trackingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackExternalOrder(provider, location.id, "/track")}
                 className="press-tap mt-5 inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
               >
                 {t(
-                  `Open ${marketplaceMeta[provider].labelEn} orders`,
-                  `Ouvrir les commandes ${marketplaceMeta[provider].labelFr}`,
-                  `Abrir los pedidos de ${marketplaceMeta[provider].labelEn}`,
+                  `Open ${marketplace.name} orders`,
+                  `Ouvrir les commandes ${marketplace.name}`,
+                  `Abrir los pedidos de ${marketplace.name}`,
                 )}
                 <ExternalLink className="h-4 w-4" />
               </a>

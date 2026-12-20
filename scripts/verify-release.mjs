@@ -87,6 +87,30 @@ async function verifyConnect(origin) {
   console.log("Pi Pita and PPP: compiled Connect routes verified");
 }
 
+async function verifyTrack(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/track");
+  const section = pita.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  if (
+    !pita.includes("<title>Track your order | Pi Pita</title>") ||
+    !section?.includes(">Pi Pita Direct</button>") ||
+    !section.includes(">Uber Eats</button>") ||
+    section.includes(">DoorDash</button>") ||
+    section.includes(">Skip</button>")
+  ) {
+    throw new Error("Pi Pita Track: incorrect available tracking options");
+  }
+
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/track");
+  const sharedSection = ppp.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  if (
+    !sharedSection?.includes(">PPP Direct</button>") ||
+    !sharedSection.includes(">DoorDash</button>")
+  ) {
+    throw new Error("PPP Track: existing choices missing");
+  }
+  console.log("Pi Pita and PPP: compiled Track routes verified");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -140,6 +164,7 @@ if (mode === "--public") {
       "https://pppmtl.com",
     );
     await verifyConnect(origin);
+    await verifyTrack(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
