@@ -8,12 +8,13 @@ permissions:
   contents: write
 jobs:
   clone:
+    if: github.ref == 'refs/heads/clone-pppmtl-2026-12-14'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: clone-pppmtl-2026-12-14
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Clone sources pinned
         run: |
@@ -25,11 +26,21 @@ jobs:
           git -C /tmp/bmbd-src checkout -q FETCH_HEAD
       - name: Apply clone Pi Pita
         run: python3 .clone-bootstrap/apply_clone.py --src /tmp/pppmtl-src --bmbd /tmp/bmbd-src --target . --brand-id pipita --repo PIPITA.CA --brand-name "Pi Pita" --locations .clone-bootstrap/locations-72.json
+      - name: Preserve the Pi Pita release checks from the reviewed main
+        env:
+          PIPITA_REVIEW_MAIN: 3d1a97e2dc3c8a2d4761016be260598859e724ed
+        run: |
+          set -euo pipefail
+          git cat-file -e "$PIPITA_REVIEW_MAIN^{commit}"
+          for path in scripts/verify-static.py scripts/test_verify_static.py scripts/probe_public_pipita.py scripts/test-app-return.mjs scripts/verify-release.mjs; do
+            git show "$PIPITA_REVIEW_MAIN:$path" > "$path"
+          done
       - name: Commit and push (workflows untouched by token)
         run: |
           git config user.name "Taktak (clone pppmtl)"
           git config user.email "takatak.ca@gmail.com"
-          git checkout HEAD -- .github/workflows/ || true
+          git checkout HEAD -- .github/workflows/
           git add -A
+          git diff --cached --exit-code -- .github/workflows/
           git commit -m "feat(clone): clone pppmtl a3fbf33e for Pi Pita + locations-72 (Matt 2026-12-14) — Taktak"
           git push origin HEAD:clone-pppmtl-2026-12-14
