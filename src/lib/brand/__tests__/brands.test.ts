@@ -228,7 +228,10 @@ describe("links and facts", () => {
     const popoulet = BRANDS.find((b) => b.id === "popoulet")!;
     const llms = llmsTxt(pipita);
     expect(llms).toContain("https://www.clover.com/online-ordering/6280");
-    expect(llms).not.toContain("ubereats.com");
+    expect(llms).toMatch(/ubereats\.com\/ca(?:-fr)?\/store\/pi-pita-ndg\//);
+    expect(llms.indexOf("ubereats.com")).toBeGreaterThan(llms.indexOf("clover.com"));
+    expect(llms).not.toContain("pi-pita-hochelaga");
+    expect(llms).not.toContain("doordash.com");
     expect(llmsTxt(popoulet)).not.toContain("clover.com");
     expect(JSON.stringify(brandJsonLd(popoulet))).not.toContain("clover.com");
   });
