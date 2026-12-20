@@ -9,26 +9,38 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { FaqList } from "@/components/support/faq-list";
 import { usePPP } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "FAQ | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.",
-      },
-      { property: "og:title", content: "PPP FAQ" },
-      {
-        property: "og:description",
-        content: "Searchable answers about ordering, delivery, accounts and PPP locations.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/faq") }],
-  }),
+  head: () => {
+    const isPiPita = currentBrand().id === "pipita";
+    const title = isPiPita ? "FAQ | Pi Pita" : "FAQ | PPP Pizzeria Montréal";
+    const socialTitle = isPiPita ? "Pi Pita FAQ" : "PPP FAQ";
+    const description = isPiPita
+      ? "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at Pi Pita."
+      : "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.";
+    const shortDescription = isPiPita
+      ? "Searchable answers about ordering, delivery, accounts and Pi Pita locations."
+      : "Searchable answers about ordering, delivery, accounts and PPP locations.";
+
+    return {
+      meta: [
+        { title },
+        {
+          name: "description",
+          content: description,
+        },
+        { property: "og:title", content: socialTitle },
+        {
+          property: "og:description",
+          content: shortDescription,
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/faq") }],
+    };
+  },
   component: FaqPage,
 });
 

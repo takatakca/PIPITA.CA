@@ -2,23 +2,26 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { usePPP } from "@/context/ppp-store";
 import { faqCategories, faqEntries, type FaqCategory } from "@/data/support";
+import { piPitaFaqEntries } from "@/data/pipita-faq";
+import { useBrand } from "@/context/brand";
 
 export function FaqList() {
   const { t, lang } = usePPP();
+  const entries = useBrand().id === "pipita" ? piPitaFaqEntries : faqEntries;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FaqCategory | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return faqEntries.filter((f) => {
+    return entries.filter((f) => {
       if (category !== "all" && f.category !== category) return false;
       if (!q) return true;
       const hay =
         `${f.questionEn} ${f.questionFr} ${f.answerEn} ${f.answerFr} ${f.tags.join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [query, category]);
+  }, [query, category, entries]);
 
   return (
     <div>

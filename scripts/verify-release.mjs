@@ -154,6 +154,22 @@ async function verifyLocations(origin) {
   console.log("Pi Pita and PPP: compiled location directory and signed address facts verified");
 }
 
+async function verifyFaq(origin) {
+  const pita = await readLocalHtml(origin, "pipita.ca", "/faq");
+  const ppp = await readLocalHtml(origin, "pppmtl.com", "/faq");
+  const pitaLocationQuestion =
+    /Where are Pi Pita locations\?|Où se trouvent les emplacements Pi Pita\?/;
+  if (
+    !pita.includes("<title>FAQ | Pi Pita</title>") ||
+    !pitaLocationQuestion.test(pita) ||
+    !ppp.includes("<title>FAQ | PPP Pizzeria Montréal</title>") ||
+    pitaLocationQuestion.test(ppp)
+  ) {
+    throw new Error("FAQ: compiled route returned another storefront's questions");
+  }
+  console.log("Pi Pita and PPP: compiled FAQs retain their own storefront facts");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -210,6 +226,7 @@ if (mode === "--public") {
     await verifyTrack(origin);
     await verifyMenu(origin);
     await verifyLocations(origin);
+    await verifyFaq(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
