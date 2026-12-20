@@ -182,6 +182,32 @@ async function verifyOrder(origin) {
   console.log("Pi Pita and PPP: compiled Order identity verified without submitting an order");
 }
 
+async function verifyContacts(origin) {
+  const pages = [
+    ["/contact", "Contact | Pi Pita", "Contact | PPP Pizzeria Montréal"],
+    ["/phone-order", "Order by phone | Pi Pita", "Order by phone | PPP Pizzeria Montréal"],
+  ];
+  for (const [path, pitaTitle, pppTitle] of pages) {
+    const pita = await readLocalHtml(origin, "pipita.ca", path);
+    const ppp = await readLocalHtml(origin, "pppmtl.com", path);
+    if (
+      !pita.includes("<title>" + pitaTitle + "</title>") ||
+      !pita.includes("6280 Av. Somerled") ||
+      !pita.includes("5839 Rue Jean-Talon E") ||
+      !pita.includes('href="tel:+14509994999"') ||
+      !ppp.includes("<title>" + pppTitle + "</title>")
+    ) {
+      throw new Error(path + ": compiled contact facts belong to the wrong storefront");
+    }
+  }
+
+  const contact = await readLocalHtml(origin, "pipita.ca", "/contact");
+  if (!contact.includes('href="mailto:on2go.ca@gmail.com"')) {
+    throw new Error("Pi Pita contact: approved temporary contact is missing");
+  }
+  console.log("Pi Pita and PPP: compiled contact routes verified without calling or sending");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -240,6 +266,7 @@ if (mode === "--public") {
     await verifyLocations(origin);
     await verifyFaq(origin);
     await verifyOrder(origin);
+    await verifyContacts(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);

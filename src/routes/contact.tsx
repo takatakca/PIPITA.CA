@@ -10,28 +10,52 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { locationSocial, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { PiPitaLocationContacts } from "@/components/locations/pipita-location-contacts";
 import { locationHoursText, locationLabel } from "@/lib/location-hours";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find restaurant phone numbers and directions or contact PPP Pizzeria about careers, franchises and general enquiries.",
-      },
-      { property: "og:title", content: "PPP Contact" },
-      {
-        property: "og:description",
-        content: "Per-location contact info plus general brand, franchise and careers contact.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/contact") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Contact | Pi Pita";
+      const description =
+        "Public phone numbers, hours and directions for Pi Pita NDG and Saint-Léonard.";
+      const url = canonicalUrl("/contact");
+
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Contact | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Find restaurant phone numbers and directions or contact PPP Pizzeria about careers, franchises and general enquiries.",
+        },
+        { property: "og:title", content: "PPP Contact" },
+        {
+          property: "og:description",
+          content: "Per-location contact info plus general brand, franchise and careers contact.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/contact") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
+    };
+  },
   component: ContactPage,
 });
 
@@ -42,6 +66,43 @@ type GeneralTopic = "brand" | "franchise" | "careers" | "press";
 const LEGACY_OWNER_EMAIL = "on2go.ca@gmail.com";
 
 function ContactPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaContactPage /> : <SharedContactPage />;
+}
+
+function PiPitaContactPage() {
+  const { t } = usePPP();
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("Contact Pi Pita", "Contactez Pi Pita", "Contacta con Pi Pita")}
+        </h1>
+        <PiPitaLocationContacts />
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl uppercase">
+            {t("General enquiries", "Questions générales", "Consultas generales")}
+          </h2>
+          <p className="text-muted-foreground">
+            {t(
+              "Temporary shared inbox for Pi Pita.",
+              "Boîte courriel temporaire partagée pour Pi Pita.",
+              "Buzón temporal compartido para Pi Pita.",
+            )}
+          </p>
+          <a className="font-semibold text-primary underline" href={"mailto:" + LEGACY_OWNER_EMAIL}>
+            {LEGACY_OWNER_EMAIL}
+          </a>
+        </div>
+        <Link to="/faq" className="font-semibold text-primary underline">
+          {t("Frequently asked questions", "Questions fréquentes", "Preguntas frecuentes")}
+        </Link>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedContactPage() {
   const { t, lang } = usePPP();
   const [topic, setTopic] = useState<Topic>("location");
   const selected = useSelectedRestaurantLocation();

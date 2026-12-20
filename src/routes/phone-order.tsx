@@ -10,31 +10,88 @@ import { canOrder } from "@/config/locations";
 import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
+import { PiPitaLocationContacts } from "@/components/locations/pipita-location-contacts";
 
 export const Route = createFileRoute("/phone-order")({
-  head: () => ({
-    meta: [
-      { title: "Order by phone | PPP Pizzeria Montréal" },
-      {
-        name: "description",
-        content:
-          "Find the phone number and ordering options for your PPP Pizzeria location in Montréal. Check what to have ready when you call.",
-      },
-      { property: "og:title", content: "Order by phone" },
-      {
-        property: "og:description",
-        content: "Everything you need before calling PPP Pizzeria to place an order.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: canonicalUrl("/phone-order") },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/phone-order") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Order by phone | Pi Pita";
+      const description =
+        "Call Pi Pita to confirm the pickup address and the current menu options.";
+      const url = canonicalUrl("/phone-order");
+
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Order by phone | PPP Pizzeria Montréal" },
+        {
+          name: "description",
+          content:
+            "Find the phone number and ordering options for your PPP Pizzeria location in Montréal. Check what to have ready when you call.",
+        },
+        { property: "og:title", content: "Order by phone" },
+        {
+          property: "og:description",
+          content: "Everything you need before calling PPP Pizzeria to place an order.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: canonicalUrl("/phone-order") },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/phone-order") }],
+    };
+  },
   component: PhoneOrderPage,
 });
 
 function PhoneOrderPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaPhoneOrderPage /> : <SharedPhoneOrderPage />;
+}
+
+function PiPitaPhoneOrderPage() {
+  const { t } = usePPP();
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t(
+            "Order Pi Pita by phone",
+            "Commander Pi Pita par téléphone",
+            "Pide Pi Pita por teléfono",
+          )}
+        </h1>
+        <p className="text-muted-foreground">
+          {t(
+            "Call the location to confirm where to pick up your order and what is on today's menu.",
+            "Appelez la succursale pour confirmer le lieu de ramassage et le menu du jour.",
+            "Llama a la sucursal para confirmar dónde recoger tu pedido y el menú del día.",
+          )}
+        </p>
+        <PiPitaLocationContacts />
+        <Link to="/menu" className="font-semibold text-primary underline">
+          {t("NDG menu", "Menu de NDG", "Menú de NDG")}
+        </Link>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedPhoneOrderPage() {
   const { t, lang, openLocationSheet } = usePPP();
   const location = useSelectedRestaurantLocation();
   const active = location.lifecycleStatus === "open";
