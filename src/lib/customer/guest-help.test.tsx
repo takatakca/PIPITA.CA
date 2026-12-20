@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { Route as PasswordRoute } from "@/routes/account_.forgot-password";
 import { Route as HelpRoute } from "@/routes/help";
+import { BrandProvider } from "@/context/brand";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
@@ -39,7 +40,11 @@ describe("guest help when PPP accounts are disabled", () => {
       const Help = HelpRoute.options.component!;
       await Promise.all([Password.preload?.(), Help.preload?.()]);
       const fallback = renderToStaticMarkup(<Password />);
-      const help = renderToStaticMarkup(<Help />);
+      const help = renderToStaticMarkup(
+        <BrandProvider brandId="ppp">
+          <Help />
+        </BrandProvider>,
+      );
       for (const page of [fallback, help]) {
         expect(page).toContain('href="/order"');
         expect(page).toContain(order);
