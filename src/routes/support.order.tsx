@@ -69,7 +69,7 @@ function OrderSupportPage() {
         </div>
       </section>
       <section className="mx-auto max-w-[40rem] px-3 py-8 sm:px-6">
-        <DirectOrderLookup channelName={isPiPita ? "Pi Pita Direct" : undefined} />
+        {isPiPita ? <DirectOrderLookup channelName="Pi Pita Direct" /> : <DirectOrderLookup />}
         <div className="mt-6 border border-border bg-card p-4">
           <p className="font-display text-lg uppercase leading-none">
             {t("Talk to the restaurant", "Parler au restaurant", "Hable con el restaurante")}
