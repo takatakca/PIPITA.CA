@@ -11,28 +11,50 @@ import { usePPP } from "@/context/ppp-store";
 import { openLocations, comingSoonLocations, pastLocations } from "@/config/locations";
 import storefront from "@/assets/storefront-night.jpg";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 
 export const Route = createFileRoute("/franchise")({
-  head: () => ({
-    meta: [
-      { title: "Franchise With PPP Pizzeria | Bring PPP To Your City" },
-      {
-        name: "description",
-        content:
-          "Explore PPP Pizzeria franchise opportunities. Review the restaurant concept, current locations and ordering options available at each location.",
-      },
-      { property: "og:title", content: "Franchise With PPP Pizzeria" },
-      {
-        property: "og:description",
-        content:
-          "Discover the PPP Pizzeria restaurant concept, current locations and location-specific ordering options.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: canonicalUrl("/franchise") },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Franchise enquiries | Pi Pita";
+      const description =
+        "Learn about Pi Pita’s restaurant concept and find contact details for franchise enquiries.";
+      const url = canonicalUrl("/franchise");
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Franchise With PPP Pizzeria | Bring PPP To Your City" },
+        {
+          name: "description",
+          content:
+            "Explore PPP Pizzeria franchise opportunities. Review the restaurant concept, current locations and ordering options available at each location.",
+        },
+        { property: "og:title", content: "Franchise With PPP Pizzeria" },
+        {
+          property: "og:description",
+          content:
+            "Discover the PPP Pizzeria restaurant concept, current locations and location-specific ordering options.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: canonicalUrl("/franchise") },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
+    };
+  },
   component: FranchisePage,
 });
 
@@ -124,6 +146,39 @@ const pillars = [
 ];
 
 function FranchisePage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaFranchisePage /> : <SharedFranchisePage />;
+}
+
+function PiPitaFranchisePage() {
+  const { t } = usePPP();
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("Franchise enquiries at Pi Pita", "Franchise Pi Pita", "Franquicias de Pi Pita")}
+        </h1>
+        <p>
+          {t(
+            "Pi Pita serves Lebanese street food, including shawarma and shish taouk. Visit a restaurant or contact Pi Pita about franchising.",
+            "Pi Pita sert de la cuisine de rue libanaise, dont le shawarma et le shish taouk. Visitez un restaurant ou joignez Pi Pita au sujet d’une franchise.",
+            "Pi Pita sirve comida callejera libanesa, como shawarma y shish taouk. Visite un restaurante o consulte a Pi Pita sobre franquicias.",
+          )}
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <Link to="/locations" className="font-semibold text-primary underline">
+            {t("Pi Pita locations", "Emplacements Pi Pita", "Sucursales de Pi Pita")}
+          </Link>
+          <Link to="/contact" className="font-semibold text-primary underline">
+            {t("Contact Pi Pita", "Joindre Pi Pita", "Contactar a Pi Pita")}
+          </Link>
+        </div>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedFranchisePage() {
   const { t, lang } = usePPP();
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">

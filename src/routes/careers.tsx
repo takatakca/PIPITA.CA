@@ -10,27 +10,48 @@ import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
 import crew from "@/assets/team-crew.jpg";
 import { canonicalUrl } from "@/config/site";
+import { currentBrand } from "@/lib/brand/current";
+import { useBrand } from "@/context/brand";
+import { FranchiseShell } from "@/components/franchise/franchise-shell";
 
 export const Route = createFileRoute("/careers")({
-  head: () => ({
-    meta: [
-      { title: "Careers at PPP Pizzeria | Work With PPP" },
-      {
-        name: "description",
-        content:
-          "Kitchen, counter and delivery roles at PPP Pizzeria Montréal. See what it's like to work with PPP and how to apply.",
-      },
-      { property: "og:title", content: "Careers at PPP Pizzeria" },
-      {
-        property: "og:description",
-        content: "Work with PPP — kitchen, counter and delivery roles.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: canonicalUrl("/careers") },
-    ],
-    links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
-  }),
+  head: () => {
+    if (currentBrand().id === "pipita") {
+      const title = "Careers at Pi Pita";
+      const description = "Learn about work with Pi Pita and find restaurant contacts.";
+      const url = canonicalUrl("/careers");
+      return {
+        meta: [
+          { title },
+          { name: "description", content: description },
+          { property: "og:title", content: title },
+          { property: "og:description", content: description },
+          { property: "og:url", content: url },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: "Careers at PPP Pizzeria | Work With PPP" },
+        {
+          name: "description",
+          content:
+            "Kitchen, counter and delivery roles at PPP Pizzeria Montréal. See what it's like to work with PPP and how to apply.",
+        },
+        { property: "og:title", content: "Careers at PPP Pizzeria" },
+        {
+          property: "og:description",
+          content: "Work with PPP — kitchen, counter and delivery roles.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: canonicalUrl("/careers") },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl("/careers") }],
+    };
+  },
   component: CareersPage,
 });
 
@@ -70,6 +91,38 @@ const roles = [
 ];
 
 function CareersPage() {
+  const brand = useBrand();
+  return brand.id === "pipita" ? <PiPitaCareersPage /> : <SharedCareersPage />;
+}
+
+function PiPitaCareersPage() {
+  const { t } = usePPP();
+  return (
+    <FranchiseShell>
+      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
+        <h1 className="font-display text-4xl uppercase sm:text-6xl">
+          {t("Careers at Pi Pita", "Carrières chez Pi Pita", "Empleo en Pi Pita")}
+        </h1>
+        <p>
+          {t(
+            "Pi Pita teams work in food preparation, at the counter, and in restaurant operations.",
+            "Les équipes Pi Pita travaillent en préparation, au comptoir et dans les opérations du restaurant.",
+            "Los equipos de Pi Pita trabajan en preparación, atención en el mostrador y operaciones del restaurante.",
+          )}
+        </p>
+        <Link to="/contact" className="font-semibold text-primary underline">
+          {t(
+            "Ask Pi Pita about opportunities",
+            "Joindre Pi Pita au sujet des emplois",
+            "Consultar a Pi Pita sobre oportunidades",
+          )}
+        </Link>
+      </article>
+    </FranchiseShell>
+  );
+}
+
+function SharedCareersPage() {
   const { t, lang } = usePPP();
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">

@@ -313,6 +313,28 @@ async function verifySitemaps(origin) {
   console.log("Pi Pita apex, www and PPP: compiled sitemaps use their own canonical public routes");
 }
 
+async function verifyBusinessEnquiries(origin) {
+  const pages = [
+    ["/careers", "Careers at Pi Pita", "Careers at PPP Pizzeria"],
+    ["/franchise", "Franchise enquiries | Pi Pita", "Franchise With PPP Pizzeria"],
+  ];
+  for (const [path, title, sharedTitle] of pages) {
+    const pita = await readLocalHtml(origin, "pipita.ca", path);
+    const ppp = await readLocalHtml(origin, "pppmtl.com", path);
+    const main = pita.match(/<main(?:\s[^>]*)?>[\s\S]*?<\/main>/)?.[0] ?? "";
+    if (
+      !pita.includes("<title>" + title + "</title>") ||
+      !ppp.includes("<title>" + sharedTitle) ||
+      !main.includes('href="/contact"') ||
+      (path === "/franchise" && !main.includes('href="/locations"')) ||
+      /PPP Pizzeria|<form\b|mailto:/i.test(main)
+    ) {
+      throw new Error(path + ": compiled enquiries have incorrect storefront destinations");
+    }
+  }
+  console.log("Pi Pita and PPP: compiled careers and franchise contacts use their own storefront");
+}
+
 if (mode === "--public") {
   const urls = new Set(["https://pipita.ca/healthz", "https://www.pipita.ca/healthz"]);
   const additional = process.env.PIPITA_HEALTHCHECK_URL?.trim();
@@ -376,6 +398,7 @@ if (mode === "--public") {
     await verifyOrderHelp(origin);
     await verifyOnlinePresence(origin);
     await verifySitemaps(origin);
+    await verifyBusinessEnquiries(origin);
   } finally {
     child.kill("SIGTERM");
     const stop = setTimeout(() => child.kill("SIGKILL"), 3000);
