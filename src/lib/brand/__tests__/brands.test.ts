@@ -75,8 +75,14 @@ describe("Pi Pita storefront only exposes two merchant locations", () => {
     expect(canOrder(ndg)).toBe(true);
     expect(counter.menuScope).toBe("not-published");
     expect(canOrder(counter)).toBe(false);
-    expect(Object.values(counter.ordering).every((channel) => channel === false || channel === null)).toBe(true);
-    expect(locations.some((location) => /hochelaga|sainte.catherine/i.test(location.slug + " " + location.address))).toBe(false);
+    expect(
+      Object.values(counter.ordering).every((channel) => channel === false || channel === null),
+    ).toBe(true);
+    expect(
+      locations.some((location) =>
+        /hochelaga|sainte.catherine/i.test(location.slug + " " + location.address),
+      ),
+    ).toBe(false);
   });
 });
 
