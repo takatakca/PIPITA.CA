@@ -12,7 +12,7 @@ import {
   defaultKitchen,
   brandPhone,
 } from "@/config/brands";
-import { canOrder, locationBySlug } from "@/config/locations";
+import { canOrder, locationBySlug, restaurantLocations } from "@/config/locations";
 import { formatLocationHours } from "@/config/location-hours";
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
 import { brandSeo, h1Line, itemForClover, llmsTxt, factualAbout } from "@/lib/brand/facts";
@@ -62,6 +62,21 @@ describe("Pi Pita brand registry", () => {
 
   it("uses colours made for white text on buttons", () => {
     expect(pipita.primary).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+});
+
+describe("Pi Pita storefront only exposes two merchant locations", () => {
+  it("keeps the NDG ordering channel separate from Saint-Léonard counter service", () => {
+    const locations = restaurantLocations;
+    expect(locations.map((location) => location.slug)).toEqual(["ndg", "saint-leonard"]);
+    const ndg = locationBySlug("ndg")!;
+    const counter = locationBySlug("saint-leonard")!;
+    expect(ndg.ordering.direct).toBe(true);
+    expect(canOrder(ndg)).toBe(true);
+    expect(counter.menuScope).toBe("not-published");
+    expect(canOrder(counter)).toBe(false);
+    expect(Object.values(counter.ordering).every((channel) => channel === false || channel === null)).toBe(true);
+    expect(locations.some((location) => /hochelaga|sainte.catherine/i.test(location.slug + " " + location.address))).toBe(false);
   });
 });
 
