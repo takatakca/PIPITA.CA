@@ -1,5 +1,5 @@
 import { Bike, X } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { DeliveryAddressForm } from "@/components/order/delivery-address-form";
 
 /** Delivery never redirects away — it opens this sheet and stays in the menu. */
@@ -12,7 +12,7 @@ export function DeliveryAddressSheet({
   onClose: () => void;
   onConfirm: (summary: string) => void;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   if (!open) return null;
 
   return (
@@ -30,7 +30,7 @@ export function DeliveryAddressSheet({
           <button
             onClick={onClose}
             aria-label={t("Close", "Fermer")}
-            className="border border-border p-2 focus-ppp"
+            className="border border-border p-2 focus-pita"
           >
             <X className="h-4 w-4" />
           </button>

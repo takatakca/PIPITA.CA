@@ -11,9 +11,9 @@ import { getAdminOrders, type AdminOrderRow } from "@/lib/orders/orders.function
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({
     meta: [
-      { title: "Orders monitor | PPP internal" },
+      { title: "Orders monitor | Pi Pita internal" },
       { name: "robots", content: "noindex, nofollow" },
-      { name: "description", content: "Internal order engine monitor for PPP Pizzeria." },
+      { name: "description", content: "Internal order engine monitor for Pi Pita." },
       { property: "og:title", content: "Orders monitor" },
       { property: "og:description", content: "Internal order engine monitor." },
       { property: "og:type", content: "website" },
@@ -48,7 +48,7 @@ function OrdersAdmin() {
       <header className="border border-border bg-card p-6">
         <div className="flex items-center justify-between gap-4">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            PPP internal
+            Pi Pita internal
           </p>
           <button
             type="button"
@@ -69,19 +69,19 @@ function OrdersAdmin() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Link
             to="/admin/dispatch"
-            className="inline-block bg-primary px-5 py-3 text-sm font-semibold uppercase tracking-widest text-primary-foreground focus-ppp"
+            className="inline-block bg-primary px-5 py-3 text-sm font-semibold uppercase tracking-widest text-primary-foreground focus-pita"
           >
             Courier dispatch
           </Link>
           <Link
             to="/admin/interac"
-            className="inline-block bg-primary px-5 py-3 text-sm font-semibold uppercase tracking-widest text-primary-foreground focus-ppp"
+            className="inline-block bg-primary px-5 py-3 text-sm font-semibold uppercase tracking-widest text-primary-foreground focus-pita"
           >
             Interac orders
           </Link>
           <Link
             to="/admin/integrations"
-            className="inline-block border border-border px-4 py-2 text-xs uppercase tracking-widest focus-ppp"
+            className="inline-block border border-border px-4 py-2 text-xs uppercase tracking-widest focus-pita"
           >
             Integrations status
           </Link>

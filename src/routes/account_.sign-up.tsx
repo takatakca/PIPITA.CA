@@ -5,7 +5,7 @@ import { AuthShell } from "@/components/account/auth-shell";
 import { GoogleButton } from "@/components/auth/google-button";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
 import { Field, PasswordField } from "@/components/account/field";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { authRepository, backendEnabled } from "@/lib/customer/repositories";
 import {
   emailError,
@@ -20,16 +20,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/account_/sign-up")({
   head: () => ({
     meta: [
-      { title: "Create your PPP account | PPP Pizzeria NDG" },
+      { title: "Create your Pi Pita account | Pi Pita NDG" },
       {
         name: "description",
         content:
-          "Create a PPP account to order faster, save favourites, reorder past meals and keep your rewards at PPP Pizzeria Montreal in Notre-Dame-de-Grâce.",
+          "Create a Pi Pita account to order faster, save favourites, reorder past meals and keep your rewards at Pi Pita in Notre-Dame-de-Grâce.",
       },
-      { property: "og:title", content: "Create your PPP account" },
+      { property: "og:title", content: "Create your Pi Pita account" },
       {
         property: "og:description",
-        content: "Order faster, save favourites and keep your PPP rewards.",
+        content: "Order faster, save favourites and keep your Pi Pita rewards.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/account_/sign-up")({
 });
 
 function SignUpPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -93,7 +93,7 @@ function SignUpPage() {
   if (!backendEnabled) {
     return (
       <AuthShell
-        eyebrow={t("PPP customer account", "Compte client PPP")}
+        eyebrow={t("Pi Pita customer account", "Compte client Pi Pita")}
         title={t("Accounts open soon", "Comptes bientôt ouverts")}
       >
         <div className="rise-in border border-border bg-card p-5">
@@ -105,7 +105,7 @@ function SignUpPage() {
           </p>
           <Link
             to="/order"
-            className="press-tap mt-4 inline-flex bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+            className="press-tap mt-4 inline-flex bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
           >
             {t("Order now", "Commander")}
           </Link>
@@ -133,12 +133,12 @@ function SignUpPage() {
 
   return (
     <AuthShell
-      eyebrow={t("PPP customer account", "Compte client PPP")}
+      eyebrow={t("Pi Pita customer account", "Compte client Pi Pita")}
       title={
         <>
           {t("Create your", "Créez votre")}
           <br />
-          <span className="text-flame">{t("PPP account", "compte PPP")}</span>
+          <span className="text-flame">{t("Pi Pita account", "compte Pi Pita")}</span>
         </>
       }
       intro={t(
@@ -227,14 +227,14 @@ function SignUpPage() {
         <button
           type="submit"
           disabled={pending}
-          className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
+          className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-pita"
         >
-          {t("Create my PPP account", "Créer mon compte PPP")}
+          {t("Create my Pi Pita account", "Créer mon compte Pi Pita")}
         </button>
 
         <p className="text-center text-[0.65rem] uppercase tracking-widest text-muted-foreground">
           {t("Already have an account?", "Vous avez déjà un compte ?")}{" "}
-          <Link to="/account/sign-in" className="text-accent underline focus-ppp">
+          <Link to="/account/sign-in" className="text-accent underline focus-pita">
             {t("Sign in", "Se connecter")}
           </Link>
         </p>

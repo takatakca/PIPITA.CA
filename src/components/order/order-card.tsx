@@ -1,9 +1,8 @@
-import { ReceiptAmounts } from "./receipt-amounts";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw, Receipt } from "lucide-react";
 import type { OrderView } from "@/lib/orders/orders.functions";
-import { receiptStatus } from "@/lib/orders/receipt-status";
-import { usePPP } from "@/context/ppp-store";
+import { statusLabel } from "@/lib/orders/status-mapping";
+import { usePita } from "@/context/pita-store";
 import { OrderTimeline } from "./order-timeline";
 
 export function OrderCard({
@@ -13,7 +12,7 @@ export function OrderCard({
   order: OrderView;
   onReorder?: (order: OrderView) => void;
 }) {
-  const { lang, tr } = usePPP();
+  const { lang, t, tr } = usePita();
 
   const date = new Date(order.createdAt).toLocaleDateString(
     lang === "fr" ? "fr-CA" : lang === "es" ? "es" : "en-CA",
@@ -28,14 +27,14 @@ export function OrderCard({
         <div>
           <p className="font-display text-2xl uppercase leading-none">#{displayNumber}</p>
           <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-            {receiptStatus(order, lang)} · {date}
+            {statusLabel(order.status, lang)} · {date}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to="/orders/$orderId"
             params={{ orderId: order.id }}
-            className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.65rem] font-bold uppercase tracking-widest focus-ppp hover:border-primary"
+            className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.65rem] font-bold uppercase tracking-widest focus-pita hover:border-primary"
           >
             <Receipt className="h-3.5 w-3.5" />
             {tr("orders.viewReceipt")}
@@ -44,7 +43,7 @@ export function OrderCard({
             <button
               type="button"
               onClick={() => onReorder(order)}
-              className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.65rem] font-bold uppercase tracking-widest focus-ppp hover:border-primary"
+              className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-[0.65rem] font-bold uppercase tracking-widest focus-pita hover:border-primary"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               {tr("orders.reorder")}
@@ -54,7 +53,7 @@ export function OrderCard({
       </div>
 
       <div className="p-4">
-        <OrderTimeline order={order} compact />
+        <OrderTimeline status={order.status} compact />
         <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
           {order.items.map((line, i) => (
             <li key={`${order.id}-${i}`}>
@@ -67,7 +66,9 @@ export function OrderCard({
             </li>
           ))}
         </ul>
-        <ReceiptAmounts order={order} lang={lang} compact />
+        <p className="mt-3 font-display text-base leading-none text-accent">
+          ${(order.subtotal / 100).toFixed(2)}
+        </p>
       </div>
     </article>
   );

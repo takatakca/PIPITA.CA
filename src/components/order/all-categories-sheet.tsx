@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedDescription, localizedName } from "@/lib/search";
 
@@ -17,7 +17,7 @@ export function AllCategoriesSheet({
   onClose: () => void;
   onSelect: (categoryId: string) => void;
 }) {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const categories = menuRepository.getCategories(locationId);
 
   if (!open) return null;
@@ -37,7 +37,7 @@ export function AllCategoriesSheet({
           <button
             onClick={onClose}
             aria-label={t("Close", "Fermer")}
-            className="border border-border p-2 focus-ppp"
+            className="border border-border p-2 focus-pita"
           >
             <X className="h-4 w-4" />
           </button>
@@ -54,7 +54,7 @@ export function AllCategoriesSheet({
                       onSelect(c.id);
                       onClose();
                     }}
-                    className="group flex w-full items-center gap-3 border border-border p-2 text-left transition-colors hover:border-primary focus-ppp"
+                    className="group flex w-full items-center gap-3 border border-border p-2 text-left transition-colors hover:border-primary focus-pita"
                   >
                     <span className="h-14 w-14 shrink-0 overflow-hidden">
                       <img

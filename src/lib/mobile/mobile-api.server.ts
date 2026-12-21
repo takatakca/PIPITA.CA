@@ -6,9 +6,9 @@
  * phone only sends ids, quantities, options and the tip. Nothing here grants more than the website does:
  *
  * - The phone has no browser cookie. Each placed order returns a receipt token: the same HMAC-signed grant as the
- *   website's `ppp_order_access` cookie (order-access.server.ts), for that one order. The app keeps it in the phone's
+ *   website's `pita_order_access` cookie (order-access.server.ts), for that one order. The app keeps it in the phone's
  *   secure storage and sends it back to read or cancel that order. No token, no order.
- * - The checkout dedup scope (the website's `ppp_checkout_nonce` cookie) is a random id the app makes once per
+ * - The checkout dedup scope (the website's `pita_checkout_nonce` cookie) is a random id the app makes once per
  *   install (`X-MontrealHub-Device`), so two phones placing the same cart never share an order.
  * - Payment by card happens on Clover's own page, opened in the phone's browser; it returns to the app
  *   (public/app-return.html → montrealhub://order/<id>).
@@ -17,8 +17,6 @@ import { menuRepository } from "@/lib/menu-repository";
 import {
   BRANDS,
   GROUP_PHONE,
-  getBrand,
-  mobileBrandDescription,
   KITCHENS,
   PLATFORM_NAMES,
   brandPhone,
@@ -26,7 +24,6 @@ import {
   orderLinkUrl,
   type Brand,
 } from "@/config/brands";
-import { directoryBrand, directoryKitchens } from "@/lib/brand/directory";
 import { itemForClover, kitchenAddress } from "@/lib/brand/facts";
 import { brandMarkSvg } from "@/components/brand/brand-mark";
 import {
@@ -60,8 +57,8 @@ function thumbOf(src: string): string {
 export interface MobileItem {
   id: string;
   categoryId: string;
-  name: { en: string; fr: string; es?: string };
-  description: { en: string; fr: string; es?: string };
+  name: { en: string; fr: string };
+  description: { en: string; fr: string };
   /** CAD dollars, as on the website menu (the server prices the order again from Clover). */
   price: number | null;
   compareAtPrice: number | null;
@@ -75,23 +72,21 @@ export interface MobileItem {
 }
 
 function toMobileItem(item: MenuItem, origin: string): MobileItem {
+  // The mobile contract requires an absolute URL even while a dish photo is withheld.
+  const image = item.image || "/brand/pipita-logo.webp";
   return {
     id: item.id,
     categoryId: item.categoryId,
-    name: { en: item.nameEn, fr: item.nameFr, ...(item.nameEs ? { es: item.nameEs } : {}) },
-    description: {
-      en: item.descriptionEn,
-      fr: item.descriptionFr,
-      ...(item.descriptionEs ? { es: item.descriptionEs } : {}),
-    },
+    name: { en: item.nameEn, fr: item.nameFr },
+    description: { en: item.descriptionEn, fr: item.descriptionFr },
     price: item.price,
     compareAtPrice: item.compareAtPrice ?? null,
-    image: abs(origin, item.image),
-    thumb: abs(origin, thumbOf(item.image)),
+    image: abs(origin, image),
+    thumb: abs(origin, thumbOf(image)),
     badges: item.badges,
     orderable: item.isAvailable && item.price !== null && item.cloverItemId !== null,
     modifierGroups: item.modifierGroups ?? [],
-    search: [item.nameEn, item.nameFr, item.nameEs ?? "", ...item.aliasesEn, ...item.aliasesFr]
+    search: [item.nameEn, item.nameFr, ...item.aliasesEn, ...item.aliasesFr]
       .join(" ")
       .toLowerCase(),
   };
@@ -103,11 +98,11 @@ function brandView(brand: Brand, origin: string) {
     id: brand.id,
     name: brand.name,
     domain: brand.domain,
-    url: brand.publicListingUrl ?? `https://${brand.domain}`,
+    url: `https://${brand.domain}`,
     icon: brand.icon,
-    // PPP keeps its own artwork; the other brands use their text-logo mark (the same SVG the website shows).
-    logo: brand.id === "ppp" ? abs(origin, "/brand/ppp-pizzeria-logo.png") : null,
-    markSvg: brand.id === "ppp" ? null : brandMarkSvg(brand),
+    // Pi Pita keeps its own artwork; the other brands use their text-logo mark (the same SVG the website shows).
+    logo: brand.id === "pipita" ? abs(origin, "/brand/pipita-logo.png") : null,
+    markSvg: brand.id === "pipita" ? null : brandMarkSvg(brand),
     colors: {
       primary: brand.primary || "#d61f1f",
       accent: brand.accent || "#ffc93c",
@@ -115,7 +110,7 @@ function brandView(brand: Brand, origin: string) {
     },
     cuisine: brand.cuisine,
     hook: brand.hook,
-    description: mobileBrandDescription(brand),
+    description: brand.description,
     phone,
     heroItemIds: brand.heroItems
       .map((id) => itemForClover(id)?.id)
@@ -149,7 +144,6 @@ export function mobileCatalog(
   origin: string,
   flags: { onlineOrdering: boolean; interac: boolean },
 ) {
-  const directory = getBrand("ppp");
   const items = menuRepository
     .getItems(null)
     .filter((i) => i.isAvailable)
@@ -160,12 +154,8 @@ export function mobileCatalog(
     .map((c) => ({
       id: c.id,
       slug: c.slug,
-      name: { en: c.nameEn, fr: c.nameFr, ...(c.nameEs ? { es: c.nameEs } : {}) },
-      description: {
-        en: c.descriptionEn,
-        fr: c.descriptionFr,
-        ...(c.descriptionEs ? { es: c.descriptionEs } : {}),
-      },
+      name: { en: c.nameEn, fr: c.nameFr },
+      description: { en: c.descriptionEn, fr: c.descriptionFr },
       image: abs(origin, c.image),
       sortOrder: c.sortOrder,
       count: items.filter((i) => i.categoryId === c.id).length,
@@ -213,20 +203,18 @@ export function mobileCatalog(
       compareAtPrice: o.compareAtPrice ?? null,
     })),
     locations,
-    kitchens: directoryKitchens(directory)
-      .map((id) => KITCHENS[id])
-      .map((k) => ({
-        id: k.id,
-        label: { en: k.labelEn, fr: k.labelFr },
-        area: k.area,
-        address: kitchenAddress(k),
-        hours: k.hours,
-      })),
+    kitchens: Object.values(KITCHENS).map((k) => ({
+      id: k.id,
+      label: { en: k.labelEn, fr: k.labelFr },
+      area: k.area,
+      address: kitchenAddress(k),
+      hours: k.hours,
+    })),
     brands: [...BRANDS]
       .sort((a, b) =>
-        a.id === "ppp" ? -1 : b.id === "ppp" ? 1 : a.name.localeCompare(b.name, "fr"),
+        a.id === "pipita" ? -1 : b.id === "pipita" ? 1 : a.name.localeCompare(b.name, "fr"),
       )
-      .map((b) => brandView(directoryBrand(directory, b), origin))
+      .map((b) => brandView(b, origin))
       .map((b) => ({
         ...b,
         heroItemIds: b.heroItemIds.filter((id) => known.has(id)),
@@ -316,7 +304,7 @@ export function requestOrigin(request: Request): string {
     const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
     return `${proto === "http" && !/^(localhost|127\.)/.test(host) ? "https" : proto}://${host}`;
   } catch {
-    return "https://pppmtl.com";
+    return "https://pipita.ca";
   }
 }
 

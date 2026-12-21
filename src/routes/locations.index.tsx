@@ -1,133 +1,67 @@
-import { locationHoursText, locationLabel } from "@/lib/location-hours";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, Phone } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { MapPin } from "lucide-react";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { usePPP } from "@/context/ppp-store";
-import { openLocations, restaurantLocations, type LocationLifecycle } from "@/config/locations";
+import { usePita } from "@/context/pita-store";
+import { canOrder, comingSoonLocations, openLocations, pastLocations } from "@/config/locations";
+import { formatLocationHours } from "@/config/location-hours";
 import { canonicalUrl } from "@/config/site";
-import { Locations72Section } from "@/components/locations/locations-72-section";
-import { FranchiseShell } from "@/components/franchise/franchise-shell";
-import { PIPITA_LOCATIONS, PIPITA_LOCATION_HOURS } from "@/config/pipita-locations";
-import { useBrand } from "@/context/brand";
-import { currentBrand } from "@/lib/brand/current";
-
-const neighborhoods = new Intl.ListFormat("en-CA").format(openLocations.map((l) => l.neighborhood));
-const description = neighborhoods
-  ? `Find PPP Pizzeria addresses, hours, phone numbers and ordering options in ${neighborhoods}. Check planned openings and closures across Greater Montréal.`
-  : "Check PPP Pizzeria locations, planned openings and closures across Greater Montréal.";
 
 export const Route = createFileRoute("/locations/")({
-  head: () => {
-    const isPiPita = currentBrand().id === "pipita";
-    const name = isPiPita ? "Pi Pita" : "PPP Pizzeria";
-    const pageDescription = isPiPita
-      ? "See the addresses and hours for Pi Pita in Notre-Dame-de-Grâce and Saint-Léonard."
-      : description;
-
-    return {
-      meta: [
-        { title: name + " Locations | Montréal & Area" },
-        { name: "description", content: pageDescription },
-        { property: "og:title", content: name + " Locations" },
-        { property: "og:description", content: pageDescription },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl("/locations") },
-        { name: "twitter:card", content: "summary" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/locations") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Pi Pita Locations | Montréal & Area" },
+      {
+        name: "description",
+        content:
+          "See Pi Pita addresses, hours and phone numbers in Montréal. Call to confirm pickup in NDG. Saint-Léonard offers counter service only.",
+      },
+      { property: "og:title", content: "Pi Pita Locations" },
+      {
+        property: "og:description",
+        content:
+          "Check Pi Pita hours and directions in NDG and Saint-Léonard. Saint-Léonard offers counter service only.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/locations") },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/locations") }],
+  }),
   component: LocationsPage,
 });
 
 function LocationsPage() {
-  const brand = useBrand();
-  return brand.id === "pipita" ? <PiPitaLocationsPage /> : <SharedLocationsPage />;
-}
-
-function PiPitaLocationsPage() {
-  const { lang, t } = usePPP();
-  const hours = PIPITA_LOCATION_HOURS.opens + "–" + PIPITA_LOCATION_HOURS.closes;
-
-  return (
-    <FranchiseShell>
-      <div className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
-        <h1 className="font-display text-5xl uppercase sm:text-7xl">
-          {t("Pi Pita locations", "Emplacements Pi Pita", "Sucursales de Pi Pita")}
-        </h1>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {PIPITA_LOCATIONS.map((location) => (
-            <li key={location.slug} className="space-y-2 border border-border bg-card p-5">
-              <h2 className="font-display text-2xl uppercase">{location.name}</h2>
-              <p>
-                {location.address}, Montréal, QC {location.postalCode}
-              </p>
-              <p>
-                {hours} · {t("Daily", "Tous les jours", "Todos los días")}
-              </p>
-              <p className="text-sm text-muted-foreground">{location.detail[lang]}</p>
-              <Link
-                to="/locations/$slug"
-                params={{ slug: location.slug }}
-                className="inline-block font-semibold text-primary underline"
-              >
-                {t("Location details", "Détails de l’emplacement", "Detalles de la sucursal")}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Locations72Section />
-      </div>
-    </FranchiseShell>
-  );
-}
-
-function SharedLocationsPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <h1 className="font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
-          {t("Our locations", "Nos restaurants", "Nuestros restaurantes")}
+          {t("Our locations", "Nos emplacements", "Nuestras sucursales")}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          {t(
-            "Choose a restaurant to see ordering options. Call before you visit to confirm today’s hours.",
-            "Sélectionnez un restaurant pour voir les options de commande. Avant de vous déplacer, appelez pour confirmer l’horaire du jour.",
-            "Elige un restaurante para ver cómo hacer tu pedido. Antes de ir, llama para confirmar el horario de hoy.",
-          )}
-        </p>
-
         <Section
-          title={t("Operating restaurants", "Restaurants en activité", "Restaurantes en actividad")}
-          status="open"
-          badgeClass="border-primary text-foreground"
+          title={t("Addresses and hours", "Adresses et horaires", "Direcciones y horarios")}
+          locations={openLocations}
+          badgeClass="border-primary text-primary"
         />
         <Section
-          title={t("Temporary closures", "Fermetures temporaires", "Cierres temporales")}
-          status="temporarily_closed"
-          badgeClass="border-border text-muted-foreground"
-        />
-        <Section
-          title={t("Planned openings", "Ouvertures prévues", "Próximas aperturas")}
-          status="coming_soon"
+          title={t("Coming soon", "Bientôt ouvert", "Próxima apertura")}
+          locations={comingSoonLocations}
           badgeClass="border-accent text-accent"
         />
         <Section
-          title={t("Former locations", "Anciens restaurants", "Antiguos locales")}
-          status="closed"
+          title={t("Past locations", "Anciens emplacements", "Antiguas sucursales")}
+          locations={pastLocations}
           badgeClass="border-border text-muted-foreground"
         />
-        <Locations72Section />
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />
@@ -138,15 +72,14 @@ function SharedLocationsPage() {
 
 function Section({
   title,
-  status,
+  locations,
   badgeClass,
 }: {
   title: string;
-  status: LocationLifecycle;
+  locations: typeof openLocations;
   badgeClass: string;
 }) {
-  const { t, lang } = usePPP();
-  const locations = restaurantLocations.filter((l) => l.lifecycleStatus === status);
+  const { t, lang } = usePita();
   if (locations.length === 0) return null;
 
   return (
@@ -156,44 +89,36 @@ function Section({
         {locations.map((l) => (
           <li key={l.id} className="border border-border bg-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-display text-xl uppercase leading-tight">{l.neighborhood}</h3>
-              <span
-                className={`border px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${badgeClass}`}
-              >
-                {locationLabel(l, lang)}
+              <p className="font-display text-xl uppercase leading-tight">{l.neighborhood}</p>
+              <span className={`border px-2 py-1 text-xs font-semibold ${badgeClass}`}>
+                {l.lifecycleStatus === "open"
+                  ? formatLocationHours(l.openingHours, lang) ||
+                    t("Hours unavailable", "Horaire non disponible", "Horario no disponible")
+                  : l.lifecycleStatus === "coming_soon"
+                    ? t("Coming soon", "Bientôt", "Próximamente")
+                    : t("Closed", "Fermé", "Cerrado")}
               </span>
             </div>
             <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
-              <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>
-                {l.address}, {l.city} ({l.province}) {l.postalCode}
+                {l.address}, {l.city} ({l.province}) {l.postalCode ?? ""}
               </span>
             </p>
-            {status === "open" && (
-              <p className="mt-2 text-sm font-semibold">{locationHoursText(l, lang)}</p>
+            {l.lifecycleStatus === "open" && (
+              <p className="mt-3 text-sm leading-relaxed">
+                {t(l.seo.descriptionEn, l.seo.descriptionFr, l.seo.descriptionEs)}
+              </p>
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Link
-                to="/locations/$slug"
-                params={{ slug: l.slug }}
-                className="inline-flex min-h-11 items-center border border-border px-4 py-2 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
-              >
-                {t("View details", "Voir les détails", "Ver detalles")}
-                <span className="sr-only"> — {l.neighborhood}</span>
-              </Link>
-              {status === "open" && l.phone && (
-                <a
-                  href={`tel:${l.phone.e164}`}
-                  className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold underline underline-offset-4 focus-ppp"
-                >
-                  <Phone aria-hidden="true" className="h-4 w-4 text-primary" />
-                  <span className="sr-only">
-                    {t("Call", "Appeler", "Llamar a")} {l.neighborhood}{" "}
-                  </span>
-                  {l.phone.display}
-                </a>
-              )}
-            </div>
+            <Link
+              to="/locations/$slug"
+              params={{ slug: l.slug }}
+              className="mt-3 inline-block border border-border px-4 py-2 text-xs font-bold uppercase tracking-widest focus-pita hover:border-primary"
+            >
+              {canOrder(l)
+                ? t("Ordering options", "Options de commande", "Opciones de pedido")
+                : t("View details", "Voir les détails", "Ver detalles")}
+            </Link>
           </li>
         ))}
       </ul>

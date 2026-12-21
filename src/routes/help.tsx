@@ -10,80 +10,46 @@ import {
   Truck,
   UserCog,
 } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
-import { usePPP } from "@/context/ppp-store";
-import { pppBusiness } from "@/config/business";
+import { usePita } from "@/context/pita-store";
+import { pitaBusiness } from "@/config/business";
 import { orderingChannels } from "@/config/external-presence";
 import { factsForTopic, type KnowledgeTopic } from "@/knowledge";
 import { trackExternalOrder, trackSupportRouted } from "@/lib/analytics";
-import { backendEnabled } from "@/lib/customer/repositories";
 import { canonicalUrl } from "@/config/site";
-import { useBrand } from "@/context/brand";
-import { currentBrand } from "@/lib/brand/current";
-import { PiPitaHelp } from "@/components/support/pipita-help";
-import { FranchiseShell } from "@/components/franchise/franchise-shell";
 
 export const Route = createFileRoute("/help")({
-  head: () => {
-    if (currentBrand().id === "pipita") {
-      const title = "Pi Pita Help Centre | Orders, Contact & Locations";
-      const description =
-        "Track a Pi Pita order, find restaurant contact information or read the FAQ.";
-      const url = canonicalUrl("/help");
-      return {
-        meta: [
-          { title },
-          { name: "description", content: description },
-          { property: "og:title", content: title },
-          { property: "og:description", content: description },
-          { property: "og:url", content: url },
-        ],
-        links: [{ rel: "canonical", href: url }],
-      };
-    }
-    return {
-      meta: [
-        { title: "PPP Pizzeria Help Centre | Orders, Delivery & Locations" },
-        {
-          name: "description",
-          content:
-            "Get help with a PPP Pizzeria order, delivery on Uber Eats, DoorDash or Skip, the menu, hours and locations.",
-        },
-        { property: "og:title", content: "PPP Pizzeria Help Centre" },
-        {
-          property: "og:description",
-          content: "Find help with orders, deliveries and restaurant questions.",
-        },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl("/help") },
-        { name: "twitter:card", content: "summary" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/help") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Pi Pita Help Centre | Orders, Delivery & Account" },
+      {
+        name: "description",
+        content:
+          "Get help with a Pi Pita order, delivery on Uber Eats, DoorDash or Skip, your Pi Pita account, and questions about the menu, hours and locations.",
+      },
+      { property: "og:title", content: "Pi Pita Help Centre" },
+      {
+        property: "og:description",
+        content: "Order help, delivery help, account help and restaurant questions, in one place.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/help") },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/help") }],
+  }),
   component: HelpPage,
 });
 
 type Branch = "order" | "account" | "restaurant" | "delivery";
 
 function HelpPage() {
-  const brand = useBrand();
-  return brand.id === "pipita" ? (
-    <FranchiseShell>
-      <PiPitaHelp />
-    </FranchiseShell>
-  ) : (
-    <SharedHelpPage />
-  );
-}
-
-function SharedHelpPage() {
-  const { t, tr } = usePPP();
+  const { t, tr } = usePita();
   const [branch, setBranch] = useState<Branch | null>(null);
 
   const topics: Array<{ id: Branch; icon: typeof ShoppingBag; title: string; body: string }> = [
@@ -115,23 +81,23 @@ function SharedHelpPage() {
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <section className="border border-border bg-primary p-6 sm:p-10">
-          <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground">
-            PPP {pppBusiness.shortLocationName}
+          <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground/80">
+            Pi Pita {pitaBusiness.shortLocationName}
           </p>
           <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] text-primary-foreground sm:text-7xl">
             {tr("help.title")}
           </h1>
-          <p className="mt-3 max-w-xl text-sm text-primary-foreground">{tr("help.subtitle")}</p>
+          <p className="mt-3 max-w-xl text-sm text-primary-foreground/90">{tr("help.subtitle")}</p>
           <a
-            href={pppBusiness.phone.href}
+            href={pitaBusiness.phone.href}
             onClick={() => trackSupportRouted("phone_order")}
-            className="press-tap mt-5 inline-flex items-center gap-2 bg-background px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+            className="press-tap mt-5 inline-flex items-center gap-2 bg-background px-6 py-3.5 font-display text-xl uppercase leading-none focus-pita"
           >
             <Phone className="h-4 w-4 text-primary" />
-            {pppBusiness.phone.display}
+            {pitaBusiness.phone.display}
           </a>
         </section>
 
@@ -141,49 +107,29 @@ function SharedHelpPage() {
               {tr("help.pickTopic")}
             </h2>
             <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-              {topics.map((topic) =>
-                topic.id === "account" && !backendEnabled ? (
-                  <Link
-                    key={topic.id}
-                    to="/order"
-                    className="lift-btn border border-border bg-card p-5 text-left focus-ppp"
-                  >
-                    <ShoppingBag aria-hidden="true" className="h-5 w-5 text-primary" />
-                    <h3 className="mt-3 font-display text-2xl uppercase leading-none">
-                      {t("Order as a guest", "Commander sans compte", "Pedir sin cuenta")}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {t(
-                        "Browse the menu and build your order without signing in.",
-                        "Consultez le menu et préparez votre commande sans vous connecter.",
-                        "Consulta el menú y prepara tu pedido sin iniciar sesión.",
-                      )}
-                    </p>
-                  </Link>
-                ) : (
-                  <button
-                    key={topic.id}
-                    onClick={() => {
-                      setBranch(topic.id);
-                      trackSupportRouted("general");
-                    }}
-                    className="lift-btn border border-border bg-card p-5 text-left focus-ppp"
-                  >
-                    <topic.icon className="h-5 w-5 text-primary" />
-                    <h3 className="mt-3 font-display text-2xl uppercase leading-none">
-                      {topic.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground">{topic.body}</p>
-                  </button>
-                ),
-              )}
+              {topics.map((topic) => (
+                <button
+                  key={topic.id}
+                  onClick={() => {
+                    setBranch(topic.id);
+                    trackSupportRouted("general");
+                  }}
+                  className="lift-btn border border-border bg-card p-5 text-left focus-pita"
+                >
+                  <topic.icon className="h-5 w-5 text-primary" />
+                  <h3 className="mt-3 font-display text-2xl uppercase leading-none">
+                    {topic.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{topic.body}</p>
+                </button>
+              ))}
             </div>
           </>
         ) : (
           <section className="panel-in mt-6 border border-border bg-card p-5 sm:p-8">
             <button
               onClick={() => setBranch(null)}
-              className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground focus-ppp"
+              className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground focus-pita"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {tr("help.startOver")}
@@ -205,16 +151,16 @@ function SharedHelpPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackExternalOrder(c.id)}
-                      className="lift-btn flex items-center justify-between gap-3 border border-border p-4 focus-ppp"
+                      className="lift-btn flex items-center justify-between gap-3 border border-border p-4 focus-pita"
                     >
                       <span className="font-display text-xl uppercase leading-none">{c.name}</span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-primary" />
                     </a>
                   ))}
                   <a
-                    href={pppBusiness.phone.href}
+                    href={pitaBusiness.phone.href}
                     onClick={() => trackSupportRouted("phone_order")}
-                    className="lift-btn flex items-center justify-between gap-3 border border-primary bg-primary/10 p-4 focus-ppp"
+                    className="lift-btn flex items-center justify-between gap-3 border border-primary bg-primary/10 p-4 focus-pita"
                   >
                     <span className="font-display text-xl uppercase leading-none">
                       {tr("help.callRestaurant")}
@@ -225,7 +171,7 @@ function SharedHelpPage() {
               </>
             )}
 
-            {branch === "account" && backendEnabled && (
+            {branch === "account" && (
               <>
                 <h2 className="mt-4 font-display text-4xl uppercase leading-none">
                   {tr("help.accountHelp")}
@@ -234,13 +180,13 @@ function SharedHelpPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     to="/account"
-                    className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                    className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
                   >
-                    {t("Open My PPP", "Ouvrir Mon PPP", "Abrir Mi PPP")}
+                    {t("Open My Pi Pita", "Ouvrir Mon Pi Pita", "Abrir Mi Pi Pita")}
                   </Link>
                   <Link
                     to="/account/forgot-password"
-                    className="press-tap border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+                    className="press-tap border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-pita"
                   >
                     {t("Reset password", "Réinitialiser le mot de passe", "Restablecer contraseña")}
                   </Link>
@@ -258,13 +204,13 @@ function SharedHelpPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     to="/menu"
-                    className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                    className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
                   >
                     {tr("navigation.fullMenu")}
                   </Link>
                   <Link
                     to="/locations"
-                    className="press-tap inline-flex items-center gap-2 border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+                    className="press-tap inline-flex items-center gap-2 border border-border px-6 py-3.5 font-display text-xl uppercase leading-none focus-pita"
                   >
                     <MapPin className="h-4 w-4 text-primary" />
                     {tr("navigation.locations")}
@@ -275,8 +221,8 @@ function SharedHelpPage() {
 
             <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
               {tr("help.stillStuck")}{" "}
-              <a href={pppBusiness.phone.href} className="text-accent underline focus-ppp">
-                {pppBusiness.phone.display}
+              <a href={pitaBusiness.phone.href} className="text-accent underline focus-pita">
+                {pitaBusiness.phone.display}
               </a>
             </p>
           </section>
@@ -287,25 +233,25 @@ function SharedHelpPage() {
             {t("More answers", "Plus de réponses", "Más respuestas")}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/faq" className="press-tap border border-border px-5 py-3 text-sm focus-ppp">
+            <Link to="/faq" className="press-tap border border-border px-5 py-3 text-sm focus-pita">
               {tr("footer.faq")}
             </Link>
             <Link
               to="/support"
-              className="press-tap border border-border px-5 py-3 text-sm focus-ppp"
+              className="press-tap border border-border px-5 py-3 text-sm focus-pita"
             >
               {tr("navigation.support")}
             </Link>
             <Link
               to="/track"
-              className="press-tap border border-border px-5 py-3 text-sm focus-ppp"
+              className="press-tap border border-border px-5 py-3 text-sm focus-pita"
             >
               {tr("navigation.trackOrder")}
             </Link>
           </div>
         </section>
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />
@@ -316,7 +262,7 @@ function SharedHelpPage() {
 
 /** Renders truthful knowledge-base statements in the customer's language. */
 function KnowledgeList({ topic }: { topic: KnowledgeTopic }) {
-  const { lang } = usePPP();
+  const { lang } = usePita();
   const facts = factsForTopic(topic);
   return (
     <ul className="mt-3 grid gap-2">

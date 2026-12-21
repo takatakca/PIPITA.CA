@@ -1,10 +1,10 @@
 /**
  * IMAGE REPOSITORY
  *
- * Provider image URLs are never rendered directly by customer screens. PPP
+ * Provider image URLs are never rendered directly by customer screens. Pi Pita
  * decides what a customer sees, in this order:
  *
- *   1. PPP-owned image (our photography / art direction)   -> "ppp"
+ *   1. Pi Pita-owned image (our photography / art direction)   -> "pipita"
  *   2. cached provider image (once caching is wired)        -> "cached"
  *   3. provider image, only if the host is allow-listed     -> "provider"
  *   4. category fallback                                    -> "fallback"
@@ -13,7 +13,7 @@
  * tested and reused on both server and client.
  */
 
-export type ImageSource = "ppp" | "cached" | "provider" | "fallback";
+export type ImageSource = "pipita" | "cached" | "provider" | "fallback";
 
 export interface ResolvedImage {
   url: string;
@@ -23,8 +23,8 @@ export interface ResolvedImage {
 }
 
 export interface ImageResolutionInput {
-  /** Image PPP owns for this product/category, if any. */
-  pppUrl?: string | null;
+  /** Image Pi Pita owns for this product/category, if any. */
+  pitaUrl?: string | null;
   /** Locally cached copy of the provider image, if any. */
   cachedUrl?: string | null;
   /** Raw provider URL, treated as untrusted. */
@@ -60,7 +60,7 @@ export interface ImageRepository {
 export const imageRepository: ImageRepository = {
   resolve(input) {
     const alt = { altEn: input.altEn, altFr: input.altFr };
-    if (input.pppUrl) return { url: input.pppUrl, source: "ppp", ...alt };
+    if (input.pitaUrl) return { url: input.pitaUrl, source: "pipita", ...alt };
     if (input.cachedUrl) return { url: input.cachedUrl, source: "cached", ...alt };
     if (isAllowedProviderImage(input.providerUrl))
       return { url: input.providerUrl as string, source: "provider", ...alt };

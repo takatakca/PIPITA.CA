@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bike, Mic, Phone, Search, ShoppingBag, X } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
@@ -11,17 +11,12 @@ import { CartPanel } from "@/components/order/cart-panel";
 import { AllCategoriesSheet } from "@/components/order/all-categories-sheet";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
-import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
-import { canOrder, NDG_LOCATION_ID } from "@/config/locations";
-import { brandPhone } from "@/config/brands";
-import { useBrand } from "@/context/brand";
-import { currentBrand } from "@/lib/brand/current";
+import { usePita, useSelectedLocation } from "@/context/pita-store";
 import { menuRepository } from "@/lib/menu-repository";
-import { localizedName, localizedDescription } from "@/lib/search";
 import { cartTotals } from "@/lib/cart";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
-import { pppBusiness } from "@/config/business";
+import { pitaBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/order")({
@@ -32,47 +27,31 @@ export const Route = createFileRoute("/order")({
       typeof search[key] === "string" && search[key] ? (search[key] as string) : undefined;
     return { category: pick("category"), item: pick("item"), q: pick("q") };
   },
-  head: () => {
-    const isPiPita = currentBrand().id === "pipita";
-    const shortTitle = isPiPita ? "Order Online | Pi Pita NDG" : "Order Online | PPP Pizzeria NDG";
-    const title = shortTitle + " — Pickup & Delivery";
-    const description = isPiPita
-      ? "Build your Pi Pita order from the Notre-Dame-de-Grâce menu: shawarma, shish taouk, pitas, trios and more. Pickup or delivery from 6280 Av. Somerled."
-      : "Build your PPP order from the Notre-Dame-de-Grâce menu: fried chicken, trios, poutine, subs, pitas and pizza. Pickup or delivery from 6280 Av. Somerled.";
-    const summary = isPiPita
-      ? "Search the Pi Pita NDG menu by text or voice, build your order and continue by phone or app."
-      : "Search the PPP NDG menu by text or voice, build your order and continue by phone or app.";
-
-    return {
-      meta: [
-        { title },
-        {
-          name: "description",
-          content: description,
-        },
-        { property: "og:title", content: shortTitle },
-        {
-          property: "og:description",
-          content: summary,
-        },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl("/order") },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/order") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Order Online | Pi Pita NDG — Pickup & Delivery" },
+      {
+        name: "description",
+        content:
+          "Build your Pi Pita order from the Notre-Dame-de-Grâce menu: shawarma, shish taouk, pitas, trios and more. Pickup or delivery from 6280 Av. Somerled.",
+      },
+      { property: "og:title", content: "Order Online | Pi Pita NDG" },
+      {
+        property: "og:description",
+        content:
+          "Search the Pi Pita NDG menu by text or voice, build your order and continue by phone or app.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalUrl("/order") },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/order") }],
+  }),
   component: OrderPage,
 });
 
 function OrderPage() {
-  const { locationId, mode, setMode, lang, t, openLocationSheet, openCart, cart } = usePPP();
-  const selectedRestaurant = useSelectedRestaurantLocation();
-  const brand = useBrand();
-  const isPiPita = brand.id === "pipita";
-  const directOrderAvailable =
-    canOrder(selectedRestaurant) && (!isPiPita || selectedRestaurant.id === NDG_LOCATION_ID);
-  const phoneHref = isPiPita ? "tel:" + brandPhone(brand).e164 : pppBusiness.phone.href;
+  const { locationId, mode, setMode, lang, t, openLocationSheet, openCart, cart } = usePita();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/order" });
   const location = useSelectedLocation();
@@ -121,71 +100,16 @@ function OrderPage() {
     return base;
   }, [query, lang, locationId, activeCategory, filter]);
 
-  const popular = useMemo(() => menuRepository.getPopularItems(locationId, 10), [locationId]);
-
-  if (!directOrderAvailable) {
-    return (
-      <div className="min-h-dvh bg-background pb-28 lg:pb-0">
-        <PPPHeader />
-        <main className="mx-auto max-w-3xl px-3 pb-16 pt-24 sm:px-6">
-          <p className="font-display text-[0.65rem] uppercase tracking-[0.3em] text-accent">
-            {selectedRestaurant.neighborhood}
-          </p>
-          <h1 className="mt-2 font-display text-4xl uppercase leading-none sm:text-6xl">
-            {t(
-              "Online ordering is not available here yet",
-              "La commande en ligne n’est pas encore offerte ici",
-              "Los pedidos en línea aún no están disponibles aquí",
-            )}
-          </h1>
-          <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-            {isPiPita
-              ? t(
-                  "Pi Pita online orders are available from NDG. Contact the location for its options.",
-                  "Les commandes en ligne Pi Pita viennent de NDG. Appelez la succursale pour connaître ses options.",
-                  "Los pedidos en línea de Pi Pita se preparan en NDG. Llama a la sucursal para conocer sus opciones.",
-                )
-              : t(
-                  "This location does not currently accept PPP Direct orders on this website. View its details or choose another kitchen.",
-                  "Cette succursale n’accepte pas actuellement les commandes PPP Direct sur ce site. Consultez ses détails ou choisissez une autre cuisine.",
-                  "Esta sucursal no acepta actualmente pedidos PPP Direct en este sitio. Consulta sus detalles o elige otra cocina.",
-                )}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to="/locations/$slug"
-              params={{ slug: selectedRestaurant.slug }}
-              className="bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
-            >
-              {t("Location details", "Détails de la succursale", "Detalles de la sucursal")}
-            </Link>
-            <button
-              type="button"
-              onClick={openLocationSheet}
-              className="border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-ppp"
-            >
-              {t("Choose another location", "Choisir une autre succursale", "Elegir otra sucursal")}
-            </button>
-          </div>
-        </main>
-        <PPPFooter />
-        <LocationSheet />
-        <OrderSheet />
-        <SearchOverlay />
-        <CartPanel />
-      </div>
-    );
-  }
-
   const activeName = categories.find((c) => c.id === activeCategory);
+  const popular = useMemo(() => menuRepository.getPopularItems(locationId, 10), [locationId]);
 
   return (
     <div className="min-h-dvh bg-background pb-28 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-16 sm:px-6 lg:pt-28">
         <h1 className="font-display text-xl uppercase leading-none sm:text-4xl">
-          {t("Order", "Commander", "Pedir")}{" "}
-          <span className="text-flame">{pppBusiness.shortLocationName}</span>
+          {t("Order", "Commander")}{" "}
+          <span className="text-flame">{pitaBusiness.shortLocationName}</span>
         </h1>
 
         {/* Order terminal: mode + location + search + voice, always reachable */}
@@ -200,7 +124,7 @@ function OrderPage() {
                     if (m === "delivery") setAddressOpen(true);
                   }}
                   aria-pressed={mode === m}
-                  className={`press-tap inline-flex items-center justify-center gap-2 py-2 text-[0.65rem] font-bold uppercase tracking-widest transition-colors focus-ppp ${
+                  className={`press-tap inline-flex items-center justify-center gap-2 py-2 text-[0.65rem] font-bold uppercase tracking-widest transition-colors focus-pita ${
                     mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                   }`}
                 >
@@ -209,9 +133,7 @@ function OrderPage() {
                   ) : (
                     <Bike className="h-3.5 w-3.5" />
                   )}
-                  {m === "pickup"
-                    ? t("Pickup", "Cueillette", "Recogida")
-                    : t("Delivery", "Livraison", "Entrega")}
+                  {m === "pickup" ? t("Pickup", "Cueillette") : t("Delivery", "Livraison")}
                 </button>
               ))}
             </div>
@@ -226,19 +148,15 @@ function OrderPage() {
                   clearDeepLink();
                 }}
                 enterKeyHint="search"
-                aria-label={t("Search the menu", "Rechercher au menu", "Buscar en el menú")}
-                placeholder={t(
-                  "Search chicken, poutine, subs…",
-                  "Chercher poulet, poutine, sous-marins…",
-                  "Buscar pollo, poutine, subs…",
-                )}
+                aria-label={t("Search the menu", "Rechercher au menu")}
+                placeholder={t("Search shawarma, taouk, pita…", "Chercher shawarma, taouk, pita…")}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
               />
               {query && (
                 <button
                   onClick={() => setQuery("")}
-                  aria-label={t("Clear search", "Effacer", "Borrar búsqueda")}
-                  className="p-1 focus-ppp"
+                  aria-label={t("Clear search", "Effacer")}
+                  className="p-1 focus-pita"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -246,8 +164,8 @@ function OrderPage() {
               {voice.supported && (
                 <button
                   onClick={listening ? voice.stop : voice.start}
-                  aria-label={t("Search by voice", "Rechercher par la voix", "Buscar por voz")}
-                  className={`p-1.5 focus-ppp ${listening ? "listening-ring text-primary" : "text-primary"}`}
+                  aria-label={t("Search by voice", "Rechercher par la voix")}
+                  className={`p-1.5 focus-pita ${listening ? "listening-ring text-primary" : "text-primary"}`}
                 >
                   <Mic className="h-4 w-4" />
                 </button>
@@ -256,10 +174,9 @@ function OrderPage() {
 
             <button
               onClick={openLocationSheet}
-              className="hidden truncate border border-border px-3 py-2.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp lg:block"
+              className="hidden truncate border border-border px-3 py-2.5 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita lg:block"
             >
-              {location?.name ??
-                t("Choose a location", "Choisir un emplacement", "Elegir una sucursal")}
+              {location?.name ?? t("Choose a location", "Choisir un emplacement")}
             </button>
           </div>
 
@@ -271,7 +188,6 @@ function OrderPage() {
               {t(
                 "Voice unavailable — type your search instead.",
                 "Voix indisponible — tapez votre recherche.",
-                "La búsqueda por voz no está disponible. Escribe tu búsqueda.",
               )}
             </p>
           )}
@@ -279,15 +195,11 @@ function OrderPage() {
           {mode === "delivery" && (
             <button
               onClick={() => setAddressOpen(true)}
-              className="mt-1.5 block w-full truncate border border-dashed border-border px-3 py-1.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
+              className="mt-1.5 block w-full truncate border border-dashed border-border px-3 py-1.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-pita"
             >
               {deliveryAddress
-                ? `${t("Delivering to", "Livraison à", "Entrega en")} · ${deliveryAddress}`
-                : t(
-                    "Add a delivery address",
-                    "Ajouter une adresse de livraison",
-                    "Añadir una dirección de entrega",
-                  )}
+                ? `${t("Delivering to", "Livraison à")} · ${deliveryAddress}`
+                : t("Add a delivery address", "Ajouter une adresse de livraison")}
             </button>
           )}
 
@@ -295,9 +207,9 @@ function OrderPage() {
           <div className="no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto pb-1">
             <button
               onClick={() => setAllCategoriesOpen(true)}
-              className="sticky left-0 z-10 shrink-0 border border-primary bg-background px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-widest text-foreground focus-ppp"
+              className="sticky left-0 z-10 shrink-0 border border-primary bg-background px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-widest text-primary focus-pita"
             >
-              {t("All", "Tout", "Todos")} · {categories.length}
+              {t("All", "Tout")} · {categories.length}
             </button>
             {categories.map((c) => (
               <button
@@ -308,13 +220,13 @@ function OrderPage() {
                   clearDeepLink();
                 }}
                 aria-pressed={!query && activeCategory === c.id}
-                className={`shrink-0 border px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-widest transition-colors focus-ppp ${
+                className={`shrink-0 border px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-widest transition-colors focus-pita ${
                   !query && activeCategory === c.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {localizedName(c, lang)}
+                {lang === "fr" ? c.nameFr : c.nameEn}
               </button>
             ))}
           </div>
@@ -323,29 +235,29 @@ function OrderPage() {
         {!query && popular.length > 0 && (
           <section className="mt-4">
             <h2 className="font-display text-xl uppercase leading-none text-muted-foreground sm:text-2xl">
-              {t("Most ordered at NDG", "Les plus commandés à NDG", "Los más pedidos en NDG")}
+              {t("Most ordered at NDG", "Les plus commandés à NDG")}
             </h2>
             <ul className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
               {popular.map((item) => (
                 <li key={item.id} className="shrink-0">
                   <button
                     onClick={() => setSelected(item)}
-                    className="press-tap food-motion w-40 border border-border text-left transition-colors hover:border-primary focus-ppp sm:w-44"
+                    className="press-tap food-motion w-40 border border-border text-left transition-colors hover:border-primary focus-pita sm:w-44"
                   >
                     <MenuImage
                       src={item.image}
-                      alt={localizedName(item, lang)}
+                      alt={lang === "fr" ? item.nameFr : item.nameEn}
                       variant="hero"
                       className="h-24 w-full"
                     />
                     <span className="block px-2.5 py-2">
                       <span className="line-clamp-1 block font-display text-base uppercase leading-tight">
-                        {localizedName(item, lang)}
+                        {lang === "fr" ? item.nameFr : item.nameEn}
                       </span>
                       <span className="mt-1 block font-display text-lg leading-none text-flame">
                         {item.price !== null
                           ? `$${item.price.toFixed(2)}`
-                          : t("See price", "Voir le prix", "Ver el precio")}
+                          : t("See price", "Voir le prix")}
                       </span>
                     </span>
                   </button>
@@ -358,33 +270,31 @@ function OrderPage() {
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
           <h2 className="min-w-0 truncate font-display text-2xl uppercase leading-none text-muted-foreground">
             {query
-              ? t(
-                  `Results for “${query}”`,
-                  `Résultats pour « ${query} »`,
-                  `Resultados de «${query}»`,
-                )
+              ? t(`Results for “${query}”`, `Résultats pour « ${query} »`)
               : activeName
-                ? localizedName(activeName, lang)
-                : t("Menu", "Menu", "Menú")}
+                ? lang === "fr"
+                  ? activeName.nameFr
+                  : activeName.nameEn
+                : t("Menu", "Menu")}
           </h2>
           <p className="shrink-0 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
-            {results.length} {t("items", "articles", "artículos")}
+            {results.length} {t("items", "articles")}
           </p>
         </div>
 
         <div className="mt-2 flex gap-1.5">
           {(
             [
-              ["all", t("All", "Tout", "Todos")],
-              ["popular", t("Most ordered", "Plus commandés", "Más pedidos")],
-              ["deals", t("On sale", "En rabais", "En oferta")],
+              ["all", t("All", "Tout")],
+              ["popular", t("Most ordered", "Plus commandés")],
+              ["deals", t("On sale", "En rabais")],
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
               onClick={() => setFilter(id)}
               aria-pressed={filter === id}
-              className={`border px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-widest transition-colors focus-ppp ${
+              className={`border px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-widest transition-colors focus-pita ${
                 filter === id
                   ? "border-accent text-accent"
                   : "border-border text-muted-foreground hover:text-foreground"
@@ -400,7 +310,6 @@ function OrderPage() {
             {t(
               "Nothing matched that search. Try a category above, or call the restaurant.",
               "Aucun résultat. Essayez une catégorie ci-dessus ou appelez le restaurant.",
-              "Sin resultados. Prueba una categoría o llama al restaurante.",
             )}
           </p>
         ) : (
@@ -409,34 +318,34 @@ function OrderPage() {
               <li key={item.id}>
                 <button
                   onClick={() => setSelected(item)}
-                  className="press-tap food-motion flex w-full items-stretch gap-3 border-b border-border bg-card text-left transition-colors hover:border-primary focus-ppp sm:border"
+                  className="press-tap food-motion flex w-full items-stretch gap-3 border-b border-border bg-card text-left transition-colors hover:border-primary focus-pita sm:border"
                 >
                   <span className="order-1 min-w-0 flex-1 py-2.5 pl-3 sm:order-last sm:pl-0 sm:pr-3">
                     {item.badges && item.badges.length > 0 && (
                       <span className="mb-1 flex flex-wrap gap-1">
                         {item.badges.includes("popular") && (
                           <span className="border border-accent px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-accent">
-                            {t("Popular", "Populaire", "Popular")}
+                            {t("Popular", "Populaire")}
                           </span>
                         )}
                         {item.badges.includes("deal") && (
                           <span className="bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
-                            {t("20% off", "20 % de rabais", "20 % de descuento")}
+                            {t("20% off", "20 % de rabais")}
                           </span>
                         )}
                       </span>
                     )}
                     <span className="line-clamp-2 block font-display text-base uppercase leading-tight sm:text-lg">
-                      {localizedName(item, lang)}
+                      {lang === "fr" ? item.nameFr : item.nameEn}
                     </span>
                     <span className="mt-0.5 line-clamp-2 block text-[0.7rem] leading-snug text-muted-foreground">
-                      {localizedDescription(item, lang)}
+                      {lang === "fr" ? item.descriptionFr : item.descriptionEn}
                     </span>
                     <span className="mt-1.5 flex items-baseline gap-2">
                       <span className="font-display text-xl leading-none text-flame">
                         {item.price !== null
                           ? `$${item.price.toFixed(2)}`
-                          : t("See price", "Voir le prix", "Ver el precio")}
+                          : t("See price", "Voir le prix")}
                       </span>
                       {item.compareAtPrice != null && (
                         <span className="text-[0.7rem] text-muted-foreground line-through">
@@ -448,7 +357,7 @@ function OrderPage() {
                   {/* Image sits right on mobile so names and prices scan first */}
                   <MenuImage
                     src={item.image}
-                    alt={localizedName(item, lang)}
+                    alt={lang === "fr" ? item.nameFr : item.nameEn}
                     variant="list"
                     className="order-2 self-center sm:order-first sm:self-stretch"
                   />
@@ -463,30 +372,29 @@ function OrderPage() {
             {t(
               "Prefer to talk it through? The kitchen takes orders by phone.",
               "Vous préférez parler à quelqu'un ? La cuisine prend les commandes par téléphone.",
-              "También puedes llamar al restaurante para hacer tu pedido.",
             )}
           </p>
           <a
-            href={phoneHref}
-            className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-ppp hover:border-primary"
+            href={pitaBusiness.phone.href}
+            className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 font-display text-lg uppercase leading-none focus-pita hover:border-primary"
           >
             <Phone className="h-4 w-4 text-primary" />
-            {t("Call to order", "Appeler pour commander", "Llamar para pedir")}
+            {t("Call to order", "Appeler pour commander")}
           </a>
         </div>
       </main>
 
-      <PPPFooter />
+      <PitaFooter />
 
       {/* Contextual cart CTA replaces the home bottom bar inside the order flow */}
       <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-border bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <button
           onClick={openCart}
-          className="flex w-full items-center justify-between bg-primary px-4 py-3.5 focus-ppp"
+          className="flex w-full items-center justify-between bg-primary px-4 py-3.5 focus-pita"
           style={{ boxShadow: "var(--shadow-glow)" }}
         >
           <span className="font-display text-lg uppercase leading-none text-primary-foreground">
-            {t("View order", "Voir la commande", "Ver pedido")} · {totals.itemCount}
+            {t("View order", "Voir la commande")} · {totals.itemCount}
           </span>
           <span className="font-display text-lg leading-none text-primary-foreground">
             ${totals.knownSubtotal.toFixed(2)}
@@ -496,7 +404,7 @@ function OrderPage() {
 
       <button
         onClick={openCart}
-        className="fixed bottom-6 right-6 z-[70] hidden items-center gap-3 bg-primary px-5 py-4 focus-ppp lg:inline-flex"
+        className="fixed bottom-6 right-6 z-[70] hidden items-center gap-3 bg-primary px-5 py-4 focus-pita lg:inline-flex"
         style={{ boxShadow: "var(--shadow-glow)" }}
       >
         <ShoppingBag className="h-5 w-5 text-primary-foreground" />

@@ -1,5 +1,5 @@
 import { Star, ArrowUpRight } from "lucide-react";
-import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePita, useSelectedRestaurantLocation } from "@/context/pita-store";
 import { trackSocialLink } from "@/lib/analytics";
 import { GoogleGlyph } from "@/components/brand/social-icons";
 import { Reveal } from "@/components/motion/reveal";
@@ -10,7 +10,7 @@ import { Reveal } from "@/components/motion/reveal";
  * invented quotes — ever.
  */
 export function WhatPeopleSay() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const location = useSelectedRestaurantLocation();
   const { rating, reviewCount, listingUrl, reviewsUrl } = location.google;
   const link = reviewsUrl ?? listingUrl;
@@ -54,7 +54,7 @@ export function WhatPeopleSay() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackSocialLink("google")}
-            className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp"
+            className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-pita"
           >
             <GoogleGlyph className="h-4 w-4 text-primary" />
             {t("Read reviews on Google", "Lire les avis sur Google")}

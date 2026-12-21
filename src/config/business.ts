@@ -1,9 +1,11 @@
 /**
- * Canonical customer-facing business record for this PPP website.
+ * Canonical customer-facing business record for the Pi Pita website (pipita.ca).
  *
  * Single source of truth: no component may hardcode the address, phone,
  * Google identity or social URLs. Values marked `null` are NOT confirmed and
  * must render as a truthful fallback rather than an invented value.
+ *
+ * Company facts come from COMPANY-INFORMATION.md (fichier maître v3).
  */
 
 import { currentBrandSameAs } from "@/config/external-presence";
@@ -32,11 +34,23 @@ export interface HoursConfig {
 
 const e164 = "+14509994999";
 
-export const pppBusiness = {
-  brandName: "PPP Pizzeria Montreal",
-  locationName: "Notre Dame de Grace",
+/** 11:00–23:00, every day per Matt's Pi Pita directive (2026-12-05); the 16:00–03:00 exception is for PPP NDG, not Pi Pita. */
+const dailyHours = { opens: "11:00", closes: "23:00" };
+const weekly: Record<DayKey, { opens: string; closes: string }[]> = {
+  monday: [dailyHours],
+  tuesday: [dailyHours],
+  wednesday: [dailyHours],
+  thursday: [dailyHours],
+  friday: [dailyHours],
+  saturday: [dailyHours],
+  sunday: [dailyHours],
+};
+
+export const pitaBusiness = {
+  brandName: "Pi Pita",
+  locationName: "Notre-Dame-de-Grâce",
   shortLocationName: "NDG",
-  displayName: "PPP Pizzeria Montreal (Notre Dame de Grace)",
+  displayName: "Pi Pita (Notre-Dame-de-Grâce)",
   neighbourhood: "Notre-Dame-de-Grâce",
 
   address: {
@@ -59,95 +73,89 @@ export const pppBusiness = {
   /** Dedicated AI ordering line — null until provisioned. */
   aiOrderPhone: null as { display: string; e164: string; href: string } | null,
 
-  website: "https://pppmtl.com/",
+  website: "https://pipita.ca/",
 
   google: {
-    fid: "0x4cc917b87ac80faf:0x548f0d6034204d6b",
-    ludocid: "6093103527698124139",
-    /** Canonical Google entity for this restaurant. */
-    listingUrl: "https://www.google.com/maps?cid=6093103527698124139",
-    reviewsUrl: "https://www.google.com/maps?cid=6093103527698124139",
+    // Pi Pita NDG listing (owner-managed). The long Google ids are not published here until verified.
+    fid: null as string | null,
+    ludocid: null as string | null,
+    listingUrl:
+      "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z",
+    reviewsUrl:
+      "https://www.google.com/maps/place/Pi+Pita+Montreal+NOTRE+DAME+DE+GRACE/@45.4706363,-73.6353467,17z",
     directionsUrl:
       "https://www.google.com/maps/dir/?api=1&destination=" +
-      encodeURIComponent("PPP Pizzeria Montreal, 6280 Av. Somerled, Montréal, QC H3X 2B6"),
+      encodeURIComponent("Pi Pita, 6280 Av. Somerled, Montréal, QC H3X 2B6"),
     embedUrl:
       "https://www.google.com/maps?q=" +
-      encodeURIComponent("PPP Pizzeria Montreal, 6280 Av. Somerled, Montréal, QC H3X 2B6") +
+      encodeURIComponent("Pi Pita, 6280 Av. Somerled, Montréal, QC H3X 2B6") +
       "&output=embed",
   },
 
-  /** Owner-supplied listing snapshot. Sync from Google Business Profile later. */
+  /** No rating is published until the Google profile is synced and approved by the owner. */
   googleProfile: {
-    rating: 4.0,
-    reviewCount: 21,
+    rating: null,
+    reviewCount: null,
     priceRange: "$10–20",
-    lastSyncedAt: "2026-08-09",
-  } satisfies GoogleProfileSnapshot,
+    lastSyncedAt: null,
+  } as GoogleProfileSnapshot,
 
   hours: {
-    weekly: null,
+    weekly,
     specialHours: null,
     holidayHours: null,
     temporaryClosure: null,
     currentStatusNote: null,
   } satisfies HoursConfig,
 
-  /** Confirmed by the Google listing. */
   serviceOptions: [
     { id: "pickup", en: "Pickup", fr: "Cueillette" },
     { id: "delivery", en: "Delivery", fr: "Livraison" },
-    { id: "live-music", en: "Live music", fr: "Musique live" },
-    { id: "sports", en: "Sports", fr: "Sports" },
-    { id: "wifi", en: "Wi-Fi", fr: "Wi-Fi" },
   ],
 
+  /** Only accounts confirmed in the Pi Pita master file. null = not created / not confirmed. */
   social: {
-    instagram: "https://www.instagram.com/ppp_pizzeria/",
-    facebook: "https://www.facebook.com/pppmtl.com1",
-    x: "https://x.com/pppmtlnord",
-    pinterest: "https://ca.pinterest.com/pppmtl",
+    instagram: null as string | null,
+    facebook: null as string | null,
+    x: null as string | null,
+    pinterest: null as string | null,
+    tiktok: "https://www.tiktok.com/@pipita.ca" as string | null,
   },
-
-  /**
-   * Listed on Google but named for Montréal-Nord — kept as a legacy external
-   * link only. NOT the canonical NDG ordering menu.
-   */
-  legacyExternalMenuUrl: "https://linktr.ee/pppmontrealnord",
 } as const;
 
-/**
- * Only current PPP-brand profiles. Legacy Montréal-Nord directory records are
- * deliberately excluded so NDG structured data stays unambiguous.
- */
-export const businessSameAs = [pppBusiness.website, ...currentBrandSameAs];
+/** Only current Pi Pita profiles. */
+export const businessSameAs = [pitaBusiness.website, ...currentBrandSameAs].filter(
+  (u): u is string => Boolean(u),
+);
 
 /** Restaurant / LocalBusiness JSON-LD built only from confirmed fields. */
 export function businessJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Restaurant",
-    name: pppBusiness.displayName,
-    url: pppBusiness.website,
-    telephone: pppBusiness.phone.e164,
-    priceRange: pppBusiness.googleProfile.priceRange ?? undefined,
-    servesCuisine: ["Pizza", "Rotisserie Chicken", "Poutine"],
+    name: pitaBusiness.displayName,
+    url: pitaBusiness.website,
+    logo: new URL("/brand/pipita-logo.webp", pitaBusiness.website).href,
+    telephone: pitaBusiness.phone.e164,
+    priceRange: pitaBusiness.googleProfile.priceRange ?? undefined,
+    servesCuisine: ["Lebanese", "Shawarma", "Shish taouk", "Pita"],
     address: {
       "@type": "PostalAddress",
-      streetAddress: pppBusiness.address.line1,
-      addressLocality: pppBusiness.address.city,
-      addressRegion: pppBusiness.address.province,
-      postalCode: pppBusiness.address.postalCode,
+      streetAddress: pitaBusiness.address.line1,
+      addressLocality: pitaBusiness.address.city,
+      addressRegion: pitaBusiness.address.province,
+      postalCode: pitaBusiness.address.postalCode,
       addressCountry: "CA",
     },
-    hasMap: pppBusiness.google.listingUrl,
+    hasMap: pitaBusiness.google.listingUrl,
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: dailyHours.opens,
+        closes: dailyHours.closes,
+      },
+    ],
     sameAs: businessSameAs,
-    aggregateRating:
-      pppBusiness.googleProfile.rating && pppBusiness.googleProfile.reviewCount
-        ? {
-            "@type": "AggregateRating",
-            ratingValue: pppBusiness.googleProfile.rating,
-            reviewCount: pppBusiness.googleProfile.reviewCount,
-          }
-        : undefined,
   };
 }

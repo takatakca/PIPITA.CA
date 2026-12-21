@@ -74,7 +74,7 @@ export async function requestInteracViaBmo(
   const now = opts.now ?? new Date();
   const s = bmoSettings();
   const messageId =
-    `PPPRFP${now.getTime().toString(36)}${randomUUID().replace(/-/g, "").slice(0, 12)}`
+    `PITARFP${now.getTime().toString(36)}${randomUUID().replace(/-/g, "").slice(0, 12)}`
       .toUpperCase()
       .slice(0, 35);
   const claimed = await mutateInteracOrder(orderId, (o) => {
@@ -162,7 +162,7 @@ export async function requestInteracViaBmo(
     detail: error,
   });
   await alertStaff(
-    `PPP — BMO n'a pas envoyé la demande Interac de ${order.orderNumber} (${money(i.amount)}). ` +
+    `Pi Pita — BMO n'a pas envoyé la demande Interac de ${order.orderNumber} (${money(i.amount)}). ` +
       `Tablette : ${siteBaseUrl()}/admin/interac`,
   );
   return { ok: false, error };
@@ -188,17 +188,13 @@ export async function applyBmoStatus(status: PaymentStatus): Promise<BmoApplied>
     reason: status.reason ?? i.bmo.reason ?? null,
     ...(status.gatewayUrl ? { gatewayUrl: status.gatewayUrl } : {}),
   };
-  // A late settlement on a cancelled receipt needs reconciliation, not a paid acknowledgement.
-  if (order.status === "CANCELLED" || order.status === "FAILED" || i.status === "cancelled") {
-    return outcome === "paid" ? "held" : "unknown";
-  }
   if (!open(i)) return outcome === "paid" ? "paid" : "unknown";
   if (outcome === "paid") {
     if (status.amountCents !== null && status.amountCents !== i.amount) {
       const error = `BMO reports ${money(status.amountCents)} received, the order asks ${money(i.amount)}: check the BMO account, then tap Paid.`;
       await recordBmo(order.id, { ...known, error }, { error });
       await alertStaff(
-        `PPP — ${order.orderNumber} : montant Interac différent (${money(status.amountCents)}). Vérifiez BMO.`,
+        `Pi Pita — ${order.orderNumber} : montant Interac différent (${money(status.amountCents)}). Vérifiez BMO.`,
       );
       return "held";
     }
@@ -211,7 +207,7 @@ export async function applyBmoStatus(status: PaymentStatus): Promise<BmoApplied>
     const error = `The Interac request was ${code === "CANC" ? "cancelled or expired" : "refused"}${known.reason ? ` (${known.reason})` : ""}: send it again or cancel the order.`;
     await recordBmo(order.id, { ...known, error }, { error });
     await alertStaff(
-      `PPP — ${order.orderNumber} : demande Interac ${code === "CANC" ? "annulée/expirée" : "refusée"}. Tablette : ${siteBaseUrl()}/admin/interac`,
+      `Pi Pita — ${order.orderNumber} : demande Interac ${code === "CANC" ? "annulée/expirée" : "refusée"}. Tablette : ${siteBaseUrl()}/admin/interac`,
     );
     return "failed";
   }

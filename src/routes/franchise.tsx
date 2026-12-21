@@ -1,60 +1,39 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { Check, MapPin } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal } from "@/components/motion/reveal";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { openLocations, comingSoonLocations, pastLocations } from "@/config/locations";
 import storefront from "@/assets/storefront-night.jpg";
 import { canonicalUrl } from "@/config/site";
-import { currentBrand } from "@/lib/brand/current";
-import { useBrand } from "@/context/brand";
-import { FranchiseShell } from "@/components/franchise/franchise-shell";
 
 export const Route = createFileRoute("/franchise")({
-  head: () => {
-    if (currentBrand().id === "pipita") {
-      const title = "Franchise enquiries | Pi Pita";
-      const description =
-        "Learn about Pi Pita’s restaurant concept and find contact details for franchise enquiries.";
-      const url = canonicalUrl("/franchise");
-      return {
-        meta: [
-          { title },
-          { name: "description", content: description },
-          { property: "og:title", content: title },
-          { property: "og:description", content: description },
-          { property: "og:url", content: url },
-        ],
-        links: [{ rel: "canonical", href: url }],
-      };
-    }
-
-    return {
-      meta: [
-        { title: "Franchise With PPP Pizzeria | Bring PPP To Your City" },
-        {
-          name: "description",
-          content:
-            "Explore PPP Pizzeria franchise opportunities. Review the restaurant concept, current locations and ordering options available at each location.",
-        },
-        { property: "og:title", content: "Franchise With PPP Pizzeria" },
-        {
-          property: "og:description",
-          content:
-            "Discover the PPP Pizzeria restaurant concept, current locations and location-specific ordering options.",
-        },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { property: "og:url", content: canonicalUrl("/franchise") },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Franchise With Pi Pita | Bring Pi Pita To Your City" },
+      {
+        name: "description",
+        content:
+          "Explore franchising with Pi Pita — a proven multi-location kitchen system, loyal customer base and digital-first ordering ecosystem.",
+      },
+      { property: "og:title", content: "Franchise With Pi Pita" },
+      {
+        property: "og:description",
+        content:
+          "The brand, the food, the customer experience and the digital system behind Pi Pita.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: canonicalUrl("/franchise") },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/franchise") }],
+  }),
   component: FranchisePage,
 });
 
@@ -62,127 +41,73 @@ const pillars = [
   {
     en: {
       t: "The brand",
-      d: "A distinct red-forward identity across the PPP Pizzeria locations listed here.",
+      d: "A distinct, red-forward identity people already recognize and crave.",
     },
-    fr: {
-      t: "La marque",
-      d: "Une identité rouge et distincte dans les succursales PPP Pizzeria présentées ici.",
-    },
-    es: {
-      t: "La marca",
-      d: "Una identidad roja y distintiva en las sucursales PPP Pizzeria que se muestran aquí.",
-    },
+    fr: { t: "La marque", d: "Une identité rouge et distincte que les gens reconnaissent déjà." },
   },
   {
     en: {
       t: "The food",
-      d: "A menu featuring chicken, pizza and poutine; availability varies by location.",
+      d: "Shawarma, shish taouk and pitas with a consistent, proven recipe system.",
     },
     fr: {
       t: "La nourriture",
-      d: "Un menu de poulet, pizza et poutine; la disponibilité varie selon la succursale.",
-    },
-    es: {
-      t: "La comida",
-      d: "Un menú de pollo, pizza y poutine; la disponibilidad varía según la sucursal.",
+      d: "Shawarma, shish taouk et pitas avec un système de recettes éprouvé.",
     },
   },
   {
     en: {
       t: "The customer experience",
-      d: "Pickup and delivery options depend on the location.",
+      d: "Fast pickup, reliable delivery and a store people come back to.",
     },
     fr: {
       t: "L'expérience client",
-      d: "Les options de cueillette et de livraison varient selon la succursale.",
-    },
-    es: {
-      t: "La experiencia del cliente",
-      d: "Las opciones de recogida y entrega dependen de la sucursal.",
+      d: "Cueillette rapide, livraison fiable et un commerce où l'on revient.",
     },
   },
   {
     en: {
       t: "The digital system",
-      d: "Menu search and ordering by location. Loyalty and account services are not yet fully available.",
+      d: "Direct ordering, search, loyalty and account tools built in-house.",
     },
     fr: {
       t: "Le système numérique",
-      d: "Recherche du menu et commande par succursale. Les services de fidélité et de compte ne sont pas encore pleinement disponibles.",
-    },
-    es: {
-      t: "El sistema digital",
-      d: "Búsqueda del menú y pedidos por sucursal. Los servicios de fidelización y cuenta aún no están plenamente disponibles.",
+      d: "Commande directe, recherche, fidélité et compte bâtis à l'interne.",
     },
   },
   {
     en: {
       t: "Support",
-      d: "Restaurant and menu information for the locations listed on this site.",
+      d: "Operational playbooks and a menu system built for multi-location consistency.",
     },
     fr: {
       t: "Soutien",
-      d: "Des renseignements sur le restaurant et le menu des succursales présentées sur ce site.",
-    },
-    es: {
-      t: "Asistencia",
-      d: "Información sobre el restaurante y el menú de las sucursales que aparecen en este sitio.",
+      d: "Guides opérationnels et un système de menu pensé pour plusieurs emplacements.",
     },
   },
   {
     en: {
       t: "Expansion",
-      d: "See the locations listed as open, coming soon or part of the brand's history.",
+      d: "Already growing beyond a single neighbourhood, with more kitchens ahead.",
     },
     fr: {
       t: "Expansion",
-      d: "Consultez les succursales indiquées comme ouvertes, à venir ou faisant partie de l'historique de la marque.",
-    },
-    es: {
-      t: "Expansión",
-      d: "Consulta las sucursales indicadas como abiertas, próximas o parte de la historia de la marca.",
+      d: "Déjà en croissance au-delà d'un seul quartier, avec plus de cuisines à venir.",
     },
   },
 ];
 
 function FranchisePage() {
-  const brand = useBrand();
-  return brand.id === "pipita" ? <PiPitaFranchisePage /> : <SharedFranchisePage />;
-}
+  const { t, lang } = usePita();
+  const [submitted, setSubmitted] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [city, setCity] = useState("");
+  const [message, setMessage] = useState("");
 
-function PiPitaFranchisePage() {
-  const { t } = usePPP();
-  return (
-    <FranchiseShell>
-      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
-        <h1 className="font-display text-4xl uppercase sm:text-6xl">
-          {t("Franchise enquiries at Pi Pita", "Franchise Pi Pita", "Franquicias de Pi Pita")}
-        </h1>
-        <p>
-          {t(
-            "Pi Pita serves Lebanese street food, including shawarma and shish taouk. Visit a restaurant or contact Pi Pita about franchising.",
-            "Pi Pita sert de la cuisine de rue libanaise, dont le shawarma et le shish taouk. Visitez un restaurant ou joignez Pi Pita au sujet d’une franchise.",
-            "Pi Pita sirve comida callejera libanesa, como shawarma y shish taouk. Visite un restaurante o consulte a Pi Pita sobre franquicias.",
-          )}
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <Link to="/locations" className="font-semibold text-primary underline">
-            {t("Pi Pita locations", "Emplacements Pi Pita", "Sucursales de Pi Pita")}
-          </Link>
-          <Link to="/contact" className="font-semibold text-primary underline">
-            {t("Contact Pi Pita", "Joindre Pi Pita", "Contactar a Pi Pita")}
-          </Link>
-        </div>
-      </article>
-    </FranchiseShell>
-  );
-}
-
-function SharedFranchisePage() {
-  const { t, lang } = usePPP();
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="pt-14 lg:pt-24">
         <section className="relative isolate overflow-hidden border-b border-border">
           <img
@@ -194,18 +119,17 @@ function SharedFranchisePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-background/60" />
           <Reveal className="relative mx-auto max-w-[70rem] px-3 py-14 sm:px-6 sm:py-20">
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Franchise", "Franchise", "Franquicia")}
+              {t("Franchise", "Franchise")}
             </p>
             <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] sm:text-8xl">
-              {t("Bring PPP to", "Amenez PPP dans", "Lleva PPP a")}
+              {t("Bring Pi Pita to", "Amenez Pi Pita dans")}
               <br />
-              <span className="text-flame">{t("your city", "votre ville", "tu ciudad")}</span>
+              <span className="text-flame">{t("your city", "votre ville")}</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
               {t(
-                "Explore PPP Pizzeria's restaurant concept, menu and the ordering options currently listed for each location.",
-                "Découvrez le concept de restaurant PPP Pizzeria, son menu et les options de commande actuellement indiquées pour chaque succursale.",
-                "Explora el concepto de restaurante PPP Pizzeria, su menú y las opciones de pedido que se indican actualmente para cada sucursal.",
+                "A proven kitchen model, a brand people already crave, and an ordering ecosystem built for growth.",
+                "Un modèle de cuisine éprouvé, une marque déjà désirée et un écosystème de commande bâti pour la croissance.",
               )}
             </p>
           </Reveal>
@@ -214,7 +138,7 @@ function SharedFranchisePage() {
         <section className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {pillars.map((p, i) => {
-              const c = p[lang];
+              const c = lang === "fr" ? p.fr : p.en;
               return (
                 <Reveal key={c.t} delay={i * 60} className="border border-border bg-card p-5">
                   <Check className="h-4 w-4 text-primary" />
@@ -231,30 +155,25 @@ function SharedFranchisePage() {
           <div className="mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
             <Reveal>
               <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-                {t("Territory", "Territoire", "Territorio")}
+                {t("Territory", "Territoire")}
               </p>
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
                 {t(
                   "Open, coming soon, and where we started",
                   "Ouvert, bientôt, et là où tout a commencé",
-                  "Abierto, próximamente y donde empezó todo",
                 )}
               </h2>
             </Reveal>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
+                { label: t("Open", "Ouvert"), rows: openLocations, dot: "bg-primary" },
                 {
-                  label: t("Open", "Ouvert", "Abierto"),
-                  rows: openLocations,
-                  dot: "bg-primary",
-                },
-                {
-                  label: t("Coming soon", "Bientôt", "Próximamente"),
+                  label: t("Coming soon", "Bientôt"),
                   rows: comingSoonLocations,
                   dot: "border border-primary bg-transparent",
                 },
                 {
-                  label: t("History", "Historique", "Historia"),
+                  label: t("History", "Historique"),
                   rows: pastLocations,
                   dot: "bg-muted-foreground/50",
                 },
@@ -288,25 +207,65 @@ function SharedFranchisePage() {
         <section className="mx-auto max-w-[40rem] px-3 py-12 sm:px-6 lg:py-16">
           <Reveal>
             <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-              {t("Inquire", "Renseignements", "Información")}
+              {t("Inquire", "Renseignements")}
             </p>
             <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-5xl">
-              {t(
-                "Ask about franchising",
-                "Se renseigner sur les franchises",
-                "Consulta sobre franquicias",
-              )}
+              {t("Tell us about your market", "Parlez-nous de votre marché")}
             </h2>
           </Reveal>
-          <Link
-            to="/contact"
-            className="mt-6 inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-xl uppercase text-primary-foreground focus-ppp"
-          >
-            {t("Contact PPP", "Contacter PPP", "Contactar PPP")}
-          </Link>
+          {submitted ? (
+            <Reveal delay={80} className="mt-6 border border-border bg-card p-6">
+              <p className="font-display text-2xl uppercase">
+                {t("Thanks — we'll be in touch.", "Merci — nous vous contacterons.")}
+              </p>
+            </Reveal>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmitted(true);
+              }}
+              className="mt-6 grid gap-3"
+            >
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t("Full name", "Nom complet")}
+                className="border border-border bg-background px-3 py-3 text-sm focus-pita"
+              />
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("Email", "Courriel")}
+                className="border border-border bg-background px-3 py-3 text-sm focus-pita"
+              />
+              <input
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder={t("City / region of interest", "Ville / région d'intérêt")}
+                className="border border-border bg-background px-3 py-3 text-sm focus-pita"
+              />
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={t("Tell us about yourself", "Parlez-nous de vous")}
+                rows={4}
+                className="border border-border bg-background px-3 py-3 text-sm focus-pita"
+              />
+              <button
+                type="submit"
+                className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
+              >
+                {t("Submit inquiry", "Envoyer la demande")}
+              </button>
+            </form>
+          )}
         </section>
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />

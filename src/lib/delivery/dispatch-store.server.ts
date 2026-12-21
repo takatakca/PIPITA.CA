@@ -4,7 +4,7 @@
  * With DATABASE_URL (production) every change is ONE transaction: the order row is locked
  * (SELECT … FOR UPDATE), the change is computed, then written with jsonb_set. Two tablets pressing "Book" at
  * the same moment are serialised by that lock, so only one courier is booked. No new table, function or grant
- * is needed: the runtime role ppp_app already has SELECT/UPDATE on ppp.orders (docs/DB_ROLLOUT.md), and the
+ * is needed: the runtime role pita_app already has SELECT/UPDATE on pita.orders (docs/DB_ROLLOUT.md), and the
  * order's tenant row-level security still applies. Other writers (payment webhook, checkout link) use
  * jsonb_set / `||` on their own keys, so they never erase the dispatch key.
  *
@@ -12,11 +12,11 @@
  */
 import {
   durableOrderStoreConfigured,
-  pppDatabasePool,
-  pppTenantId,
+  pitaDatabasePool,
+  pitaTenantId,
 } from "@/lib/orders/database.server";
 import { getOrder, listAllOrders, saveOrder } from "@/lib/orders/order-store.server";
-import { withPppTenantTransaction } from "@/lib/orders/postgres-transactions.server";
+import { withPitaTenantTransaction } from "@/lib/orders/postgres-transactions.server";
 import type { InternalOrder } from "@/lib/orders/types";
 import { readDispatch, type DispatchChange, type DispatchState } from "./dispatch-state";
 
@@ -37,10 +37,10 @@ async function mutateDurable(
   orderId: string,
   mutate: DispatchMutation,
 ): Promise<MutateResult | null> {
-  return withPppTenantTransaction(await pppDatabasePool(), pppTenantId(), async (client) => {
+  return withPitaTenantTransaction(await pitaDatabasePool(), pitaTenantId(), async (client) => {
     const read = await client.query<{ order_document: DispatchOrder }>(
-      `SELECT order_document FROM ppp.orders
-        WHERE id = $1 AND tenant_id = current_setting('ppp.tenant_id', true)
+      `SELECT order_document FROM pita.orders
+        WHERE id = $1 AND tenant_id = current_setting('pita.tenant_id', true)
         FOR UPDATE`,
       [orderId],
     );
@@ -49,10 +49,10 @@ async function mutateDurable(
     const change = mutate(document, dispatchOf(document));
     if (!change.ok) return { ok: false, error: change.error, notFound: false };
     await client.query(
-      `UPDATE ppp.orders
+      `UPDATE pita.orders
           SET order_document = jsonb_set(order_document, '{dispatch}', $2::jsonb, true),
               updated_at = now()
-        WHERE id = $1 AND tenant_id = current_setting('ppp.tenant_id', true)`,
+        WHERE id = $1 AND tenant_id = current_setting('pita.tenant_id', true)`,
       [orderId, JSON.stringify(change.state)],
     );
     return { ok: true, order: { ...document, dispatch: change.state }, state: change.state };
@@ -98,13 +98,13 @@ export async function findOrderForDelivery(
   orderNumber: string | null = null,
 ): Promise<DispatchOrder | null> {
   if (durableOrderStoreConfigured()) {
-    const result = await withPppTenantTransaction(
-      await pppDatabasePool(),
-      pppTenantId(),
+    const result = await withPitaTenantTransaction(
+      await pitaDatabasePool(),
+      pitaTenantId(),
       (client) =>
         client.query<{ order_document: DispatchOrder }>(
-          `SELECT order_document FROM ppp.orders
-            WHERE tenant_id = current_setting('ppp.tenant_id', true)
+          `SELECT order_document FROM pita.orders
+            WHERE tenant_id = current_setting('pita.tenant_id', true)
               AND created_at > now() - interval '14 days'
               AND (order_document->'dispatch'->'active'->>'externalId' = $1
                    OR ($2::text IS NOT NULL AND order_document->>'orderNumber' = $2::text))

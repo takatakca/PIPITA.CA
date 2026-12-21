@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 
 export const Route = createFileRoute("/orders")({
   component: OrdersLayout,
@@ -9,9 +9,9 @@ export const Route = createFileRoute("/orders")({
 function OrdersLayout() {
   return (
     <div className="min-h-dvh bg-background">
-      <PPPHeader />
+      <PitaHeader />
       <Outlet />
-      <PPPFooter />
+      <PitaFooter />
     </div>
   );
 }

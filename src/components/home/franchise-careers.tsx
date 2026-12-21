@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import crew from "@/assets/team-crew.jpg";
 import storefront from "@/assets/storefront-night.jpg";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { Reveal } from "@/components/motion/reveal";
 
 /**
@@ -10,7 +10,7 @@ import { Reveal } from "@/components/motion/reveal";
  * out to its dedicated page rather than trying to hold the full pitch here.
  */
 export function FranchiseCareers() {
-  const { t } = usePPP();
+  const { t } = usePita();
 
   return (
     <>
@@ -27,7 +27,7 @@ export function FranchiseCareers() {
             {t("Franchise", "Franchise")}
           </p>
           <h2 className="font-display text-4xl uppercase leading-[0.86] sm:text-6xl lg:text-7xl">
-            {t("Bring PPP to", "Amenez PPP dans")}
+            {t("Bring Pi Pita to", "Amenez Pi Pita dans")}
             <br />
             <span className="text-flame">{t("your city", "votre ville")}</span>
           </h2>
@@ -39,7 +39,7 @@ export function FranchiseCareers() {
           </p>
           <Link
             to="/franchise"
-            className="cta-motion press-tap mt-1 inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+            className="cta-motion press-tap mt-1 inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
           >
             {t("Explore franchising", "Explorer la franchise")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
@@ -62,7 +62,7 @@ export function FranchiseCareers() {
                 {t("Careers", "Carrières")}
               </p>
               <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
-                {t("Work with PPP", "Travaillez chez PPP")}
+                {t("Work with Pi Pita", "Travaillez chez Pi Pita")}
               </h2>
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                 {t(
@@ -73,7 +73,7 @@ export function FranchiseCareers() {
             </div>
             <Link
               to="/careers"
-              className="cta-motion press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="cta-motion press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               {t("See open roles", "Voir les postes")}
               <ArrowUpRight className="cta-arrow h-4 w-4" />

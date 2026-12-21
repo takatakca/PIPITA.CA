@@ -10,7 +10,7 @@
  * the /around-the-web components consume these records unchanged.
  */
 
-import { pppBusiness } from "@/config/business";
+import { pitaBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
 import { NDG_LOCATION_ID } from "@/config/locations";
 import type {
@@ -40,14 +40,14 @@ export const providerAdapters = {
  * is why its rating and count are `null` rather than a guess.
  */
 export function getSummariesSync(locationId?: string): ReviewSourceSummary[] {
-  const snapshot = pppBusiness.googleProfile;
+  const snapshot = pitaBusiness.googleProfile;
   const all: ReviewSourceSummary[] = [
     {
       provider: "google",
       locationId: NDG_LOCATION_ID,
       rating: snapshot.rating ?? null,
       reviewCount: snapshot.reviewCount ?? null,
-      externalUrl: pppBusiness.google.reviewsUrl,
+      externalUrl: pitaBusiness.google.reviewsUrl,
       fetchedAt: snapshot.lastSyncedAt ?? null,
       dataMode: "snapshot",
     },

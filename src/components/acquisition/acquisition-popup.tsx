@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Clock, Heart, MapPin, Star, X } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
-import { PPPLogo } from "@/components/brand/ppp-logo";
+import { usePita } from "@/context/pita-store";
+import { PitaLogo } from "@/components/brand/pita-logo";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { LANGUAGES } from "@/i18n/types";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
@@ -14,13 +14,13 @@ import popupFood from "@/assets/menu-rotisserie.jpg";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * The single PPP acquisition experience: language first (only when the customer
+ * The single Pi Pita acquisition experience: language first (only when the customer
  * has never chosen one), then the join stage. No coupon, no reward promise, no
  * fake account creation — email simply carries into the real sign-up route.
  */
 export function AcquisitionPopup() {
   const { open, dismiss, returning } = useAcquisitionPopup();
-  const { lang, preferredLanguage, setPreferredLanguage, tr } = usePPP();
+  const { lang, preferredLanguage, setPreferredLanguage, tr } = usePita();
   const navigate = useNavigate();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -92,16 +92,16 @@ export function AcquisitionPopup() {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="ppp-welcome-title"
+        aria-labelledby="pita-welcome-title"
         onClick={(e) => e.stopPropagation()}
         className="panel-in relative flex max-h-[92dvh] w-full flex-col overflow-y-auto border border-border bg-card shadow-[0_40px_120px_-40px_oklch(0_0_0/0.9)] sm:max-h-[88vh] sm:w-[min(62rem,94vw)] sm:flex-row"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {/* Food panel — real PPP catalog photography, cropped and vignetted */}
+        {/* Food panel — real Pi Pita catalog photography, cropped and vignetted */}
         <div className="relative h-[180px] shrink-0 overflow-hidden sm:h-auto sm:w-[44%]">
           <img
             src={popupFood}
-            alt="PPP Pizzeria rotisserie plate"
+            alt="Pi Pita rotisserie plate"
             className="image-in h-full w-full object-cover object-center"
             loading="lazy"
             decoding="async"
@@ -110,7 +110,7 @@ export function AcquisitionPopup() {
           <div className="absolute inset-y-0 right-0 hidden w-px bg-primary/60 sm:block" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-primary/60 sm:hidden" />
           <p className="absolute bottom-3 left-4 font-display text-sm uppercase tracking-[0.35em] text-foreground/80">
-            PPP Pizzeria
+            Pi Pita
           </p>
         </div>
 
@@ -119,16 +119,16 @@ export function AcquisitionPopup() {
             ref={closeRef}
             onClick={dismiss}
             aria-label={tr("common.close")}
-            className="press-tap absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center border border-border bg-background/90 focus-ppp"
+            className="press-tap absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center border border-border bg-background/90 focus-pita"
           >
             <X className="h-5 w-5" />
           </button>
 
           {step === "language" ? (
             <div className="step-in stagger flex flex-col">
-              <PPPLogo variant="account" />
+              <PitaLogo variant="account" />
               <h2
-                id="ppp-welcome-title"
+                id="pita-welcome-title"
                 className="mt-3 font-display text-3xl uppercase leading-none sm:text-5xl"
               >
                 {tr("popup.welcome")}
@@ -147,7 +147,7 @@ export function AcquisitionPopup() {
                       track("acquisition_language_selected", { lang: l.code });
                       window.setTimeout(() => setStep("account"), 220);
                     }}
-                    className={`lift-btn press-tap flex items-center gap-3 border px-4 py-3.5 text-left font-display text-xl uppercase leading-none focus-ppp ${
+                    className={`lift-btn press-tap flex items-center gap-3 border px-4 py-3.5 text-left font-display text-xl uppercase leading-none focus-pita ${
                       l.code === lang
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border hover:border-primary"
@@ -164,14 +164,14 @@ export function AcquisitionPopup() {
           ) : (
             <div className="step-in stagger flex flex-col">
               <div className="flex items-center gap-3 pr-12">
-                <PPPLogo variant="account" />
+                <PitaLogo variant="account" />
                 <span className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
                   {returning ? tr("popup.welcomeBack") : tr("popup.welcome")}
                 </span>
               </div>
 
               <h2
-                id="ppp-welcome-title"
+                id="pita-welcome-title"
                 className="mt-3 font-display text-3xl uppercase leading-[0.9] sm:text-[2.75rem]"
               >
                 {returning ? tr("common.signIn") : tr("popup.join")}
@@ -201,20 +201,20 @@ export function AcquisitionPopup() {
               )}
 
               <label
-                htmlFor="ppp-welcome-email"
+                htmlFor="pita-welcome-email"
                 className="mt-5 block text-[0.6rem] font-bold uppercase tracking-[0.3em] text-muted-foreground"
               >
                 {tr("popup.emailAddress")}
               </label>
               <input
-                id="ppp-welcome-email"
+                id="pita-welcome-email"
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 placeholder={tr("popup.emailPlaceholder")}
                 value={email}
                 aria-invalid={error}
-                aria-describedby={error ? "ppp-welcome-email-error" : undefined}
+                aria-describedby={error ? "pita-welcome-email-error" : undefined}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (error) setError(false);
@@ -222,13 +222,13 @@ export function AcquisitionPopup() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") submitEmail();
                 }}
-                className={`mt-1.5 w-full border bg-background px-4 py-3.5 text-base transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus-ppp ${
+                className={`mt-1.5 w-full border bg-background px-4 py-3.5 text-base transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus-pita ${
                   error ? "border-destructive" : "border-border"
                 }`}
               />
               {error && (
                 <p
-                  id="ppp-welcome-email-error"
+                  id="pita-welcome-email-error"
                   role="alert"
                   className="mt-1.5 text-xs text-destructive"
                 >
@@ -239,7 +239,7 @@ export function AcquisitionPopup() {
               <button
                 onClick={submitEmail}
                 disabled={submitting}
-                className="lift-btn press-tap mt-3 w-full bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp disabled:opacity-70"
+                className="lift-btn press-tap mt-3 w-full bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita disabled:opacity-70"
               >
                 {tr("popup.continue")}
               </button>
@@ -252,7 +252,7 @@ export function AcquisitionPopup() {
                     dismiss();
                     void navigate({ to: "/account/sign-in" });
                   }}
-                  className="text-foreground underline underline-offset-4 focus-ppp"
+                  className="text-foreground underline underline-offset-4 focus-pita"
                 >
                   {tr("popup.signIn")}
                 </button>
@@ -263,7 +263,7 @@ export function AcquisitionPopup() {
                   track("acquisition_guest_clicked");
                   dismiss();
                 }}
-                className="press-tap mt-2 w-full border border-border py-3 text-[0.7rem] font-bold uppercase tracking-[0.25em] text-muted-foreground focus-ppp"
+                className="press-tap mt-2 w-full border border-border py-3 text-[0.7rem] font-bold uppercase tracking-[0.25em] text-muted-foreground focus-pita"
               >
                 {tr("popup.guest")}
               </button>

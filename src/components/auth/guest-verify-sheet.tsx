@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 
 /**
  * Guest phone verification UI. Not wired up to a live SMS service yet, so
@@ -41,7 +41,7 @@ export function GuestVerifySheet({
   onCancel?: () => void;
   className?: string;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [step, setStep] = useState<Step>("phone");
   const [phoneDisplay, setPhoneDisplay] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
@@ -176,7 +176,7 @@ export function GuestVerifySheet({
                 placeholder="(514) 555-0123"
                 value={phoneDisplay}
                 onChange={(e) => setPhoneDisplay(formatCanadianPhone(e.target.value))}
-                className="w-full bg-transparent py-3 pr-3 text-lg outline-none focus-ppp"
+                className="w-full bg-transparent py-3 pr-3 text-lg outline-none focus-pita"
               />
             </span>
             {phoneError && (
@@ -194,7 +194,7 @@ export function GuestVerifySheet({
               type="button"
               onClick={sendCode}
               disabled={sending}
-              className="press-tap inline-flex items-center justify-center gap-2 bg-primary py-3.5 font-display text-lg uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
+              className="press-tap inline-flex items-center justify-center gap-2 bg-primary py-3.5 font-display text-lg uppercase leading-none text-primary-foreground disabled:opacity-60 focus-pita"
             >
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("Send code", "Envoyer le code")}
@@ -203,7 +203,7 @@ export function GuestVerifySheet({
               <button
                 type="button"
                 onClick={onCancel}
-                className="press-tap py-2 text-center text-[0.7rem] uppercase tracking-widest text-muted-foreground underline focus-ppp"
+                className="press-tap py-2 text-center text-[0.7rem] uppercase tracking-widest text-muted-foreground underline focus-pita"
               >
                 {t("Cancel", "Annuler")}
               </button>
@@ -225,7 +225,7 @@ export function GuestVerifySheet({
             <button
               type="button"
               onClick={() => setStep("phone")}
-              className="text-accent underline focus-ppp"
+              className="text-accent underline focus-pita"
             >
               {t("Edit number", "Modifier le numéro")}
             </button>
@@ -246,7 +246,7 @@ export function GuestVerifySheet({
                 onChange={(e) => setDigitAt(i, e.target.value)}
                 onKeyDown={(e) => onKeyDown(i, e)}
                 aria-label={t(`Digit ${i + 1}`, `Chiffre ${i + 1}`)}
-                className="h-14 w-full max-w-12 border border-border bg-background text-center font-display text-2xl outline-none focus:border-primary focus-ppp disabled:opacity-50"
+                className="h-14 w-full max-w-12 border border-border bg-background text-center font-display text-2xl outline-none focus:border-primary focus-pita disabled:opacity-50"
               />
             ))}
           </div>
@@ -271,7 +271,7 @@ export function GuestVerifySheet({
               type="button"
               onClick={verify}
               disabled={verifying || locked}
-              className="press-tap inline-flex items-center justify-center gap-2 bg-primary py-3.5 font-display text-lg uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
+              className="press-tap inline-flex items-center justify-center gap-2 bg-primary py-3.5 font-display text-lg uppercase leading-none text-primary-foreground disabled:opacity-60 focus-pita"
             >
               {verifying ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -284,7 +284,7 @@ export function GuestVerifySheet({
               type="button"
               onClick={resend}
               disabled={cooldown > 0 || sending || locked}
-              className="press-tap py-2 text-center text-[0.7rem] uppercase tracking-widest text-muted-foreground underline focus-ppp disabled:opacity-50 disabled:no-underline"
+              className="press-tap py-2 text-center text-[0.7rem] uppercase tracking-widest text-muted-foreground underline focus-pita disabled:opacity-50 disabled:no-underline"
             >
               {cooldown > 0
                 ? t(`Resend code in ${cooldown}s`, `Renvoyer le code dans ${cooldown}s`)

@@ -4,7 +4,7 @@ import { AuthShell } from "@/components/account/auth-shell";
 import { GoogleButton } from "@/components/auth/google-button";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
 import { Field, PasswordField } from "@/components/account/field";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { authRepository, backendEnabled } from "@/lib/customer/repositories";
 import { emailError, safeReturnTo } from "@/lib/customer/validation";
 import { canonicalUrl } from "@/config/site";
@@ -15,13 +15,13 @@ export const Route = createFileRoute("/account_/sign-in")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in to PPP | PPP Pizzeria NDG" },
+      { title: "Sign in to Pi Pita | Pi Pita NDG" },
       {
         name: "description",
-        content: "Sign in to your PPP account to reorder faster from PPP Pizzeria Montreal in NDG.",
+        content: "Sign in to your Pi Pita account to reorder faster from Pi Pita in NDG.",
       },
-      { property: "og:title", content: "Sign in to PPP" },
-      { property: "og:description", content: "Reorder faster with your PPP account." },
+      { property: "og:title", content: "Sign in to Pi Pita" },
+      { property: "og:description", content: "Reorder faster with your Pi Pita account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/account_/sign-in")({
 });
 
 function SignInPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const search = Route.useSearch();
   const returnTo = safeReturnTo(search.returnTo);
   const [email, setEmail] = useState("");
@@ -58,7 +58,7 @@ function SignInPage() {
   if (!backendEnabled) {
     return (
       <AuthShell
-        eyebrow={t("PPP customer account", "Compte client PPP")}
+        eyebrow={t("Pi Pita customer account", "Compte client Pi Pita")}
         title={t("Accounts open soon", "Comptes bientôt ouverts")}
       >
         <div className="rise-in border border-border bg-card p-5">
@@ -70,7 +70,7 @@ function SignInPage() {
           </p>
           <Link
             to="/order"
-            className="press-tap mt-4 inline-flex bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+            className="press-tap mt-4 inline-flex bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
           >
             {t("Order now", "Commander")}
           </Link>
@@ -86,7 +86,7 @@ function SignInPage() {
         <>
           {t("Sign in to", "Connectez-vous à")}
           <br />
-          <span className="text-flame">PPP</span>
+          <span className="text-flame">Pi Pita</span>
         </>
       }
       intro={t(
@@ -128,15 +128,15 @@ function SignInPage() {
         <button
           type="submit"
           disabled={pending}
-          className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
+          className="press-tap mt-1 bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-pita"
         >
           {t("Sign in", "Se connecter")}
         </button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-          <Link to="/account/forgot-password" className="text-accent underline focus-ppp">
+          <Link to="/account/forgot-password" className="text-accent underline focus-pita">
             {t("Forgot password?", "Mot de passe oublié ?")}
           </Link>
-          <Link to="/account/sign-up" className="text-accent underline focus-ppp">
+          <Link to="/account/sign-up" className="text-accent underline focus-pita">
             {t("Create an account", "Créer un compte")}
           </Link>
         </div>

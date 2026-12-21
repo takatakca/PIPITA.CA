@@ -8,8 +8,8 @@ import {
 } from "@/lib/integration/core/images";
 import {
   mappingCoverage,
-  pppCategoryForProviderRef,
-  pppProductForProviderRef,
+  pitaCategoryForProviderRef,
+  pitaProductForProviderRef,
   categoryMappings,
 } from "@/config/integration-menu-map";
 import type { UniversalMenu, UniversalProduct } from "@/lib/integration/core/contracts";
@@ -150,17 +150,17 @@ describe("menu validation", () => {
 describe("normalisation and mapping", () => {
   it("retains the provider product id for future order submission", () => {
     const menu = menuOf([product()]);
-    const n = normalizeMenu(menu, validateProviderMenu(menu), "ppp-ndg");
+    const n = normalizeMenu(menu, validateProviderMenu(menu), "pita-ndg");
     expect(n.products[0]?.providerProductId).toBe("itm-1");
-    expect(n.products[0]?.pppProductId).toBe("itm-1");
+    expect(n.products[0]?.pitaProductId).toBe("itm-1");
   });
 
-  it("falls back to the provider ref when no PPP mapping exists", () => {
-    expect(pppCategoryForProviderRef("fast-food")).toBeNull();
-    expect(pppProductForProviderRef("itm-1", "ppp-ndg")).toBeNull();
+  it("falls back to the provider ref when no Pi Pita mapping exists", () => {
+    expect(pitaCategoryForProviderRef("fast-food")).toBeNull();
+    expect(pitaProductForProviderRef("itm-1", "pita-ndg")).toBeNull();
   });
 
-  it("starts with every PPP category unmapped and none invented", () => {
+  it("starts with every Pi Pita category unmapped and none invented", () => {
     const coverage = mappingCoverage();
     expect(coverage.categoriesTotal).toBe(categoryMappings.length);
     expect(coverage.categoriesMapped).toBe(0);
@@ -175,11 +175,11 @@ describe("image strategy", () => {
     expect(isAllowedProviderImage(null)).toBe(false);
   });
 
-  it("prefers PPP art direction, then cache, then fallback", () => {
+  it("prefers Pi Pita art direction, then cache, then fallback", () => {
     expect(
-      imageRepository.resolve({ pppUrl: "/ppp.jpg", cachedUrl: "/c.jpg", altEn: "a", altFr: "a" })
+      imageRepository.resolve({ pitaUrl: "/pita.jpg", cachedUrl: "/c.jpg", altEn: "a", altFr: "a" })
         .source,
-    ).toBe("ppp");
+    ).toBe("pipita");
     expect(imageRepository.resolve({ cachedUrl: "/c.jpg", altEn: "a", altFr: "a" }).source).toBe(
       "cached",
     );

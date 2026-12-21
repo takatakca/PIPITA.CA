@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import { Field } from "@/components/account/field";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { useCustomerSession } from "@/lib/customer/session";
 import { preferredNameError } from "@/lib/customer/validation";
 
 /**
  * Onboarding step between "authenticated" and "member": the customer chooses
- * what PPP calls them. Confirmed once, then locked — every receipt, greeting
+ * what Pi Pita calls them. Confirmed once, then locked — every receipt, greeting
  * and order uses the same name from then on.
  */
 export function PreferredNameStep() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const { customer, lockPreferredName } = useCustomerSession();
   const [name, setName] = useState(customer?.firstName ?? "");
   const [touched, setTouched] = useState(false);
@@ -43,8 +43,8 @@ export function PreferredNameStep() {
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {t(
-          "This is the name on your PPP greetings, receipts and pickup orders.",
-          "C'est le nom utilisé pour vos accueils PPP, vos reçus et vos commandes à emporter.",
+          "This is the name on your Pi Pita greetings, receipts and pickup orders.",
+          "C'est le nom utilisé pour vos accueils Pi Pita, vos reçus et vos commandes à emporter.",
         )}
       </p>
 
@@ -57,8 +57,8 @@ export function PreferredNameStep() {
           <p className="mt-1 font-display text-4xl uppercase leading-none">{clean}</p>
           <p className="mt-3 text-[0.75rem] text-muted-foreground">
             {t(
-              "This name is set once. After you confirm it, PPP support has to change it for you.",
-              "Ce nom est défini une seule fois. Après confirmation, le soutien PPP doit le modifier pour vous.",
+              "This name is set once. After you confirm it, Pi Pita support has to change it for you.",
+              "Ce nom est défini une seule fois. Après confirmation, le soutien Pi Pita doit le modifier pour vous.",
             )}
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -66,7 +66,7 @@ export function PreferredNameStep() {
               type="button"
               disabled={pending}
               onClick={confirm}
-              className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-ppp"
+              className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-60 focus-pita"
             >
               {t("Confirm this name", "Confirmer ce nom")}
             </button>
@@ -74,7 +74,7 @@ export function PreferredNameStep() {
               type="button"
               disabled={pending}
               onClick={() => setConfirming(false)}
-              className="press-tap border border-border py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+              className="press-tap border border-border py-3.5 font-display text-xl uppercase leading-none focus-pita"
             >
               {t("Change it", "Modifier")}
             </button>
@@ -109,7 +109,7 @@ export function PreferredNameStep() {
           )}
           <button
             type="submit"
-            className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+            className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
           >
             {t("Continue", "Continuer")}
           </button>

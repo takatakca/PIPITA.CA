@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { MenuImage } from "@/components/menu/menu-item-image";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { getDiscountedItems } from "@/lib/promotions";
 import { localizedDescription, localizedName } from "@/lib/search";
 import { orderSearch } from "@/lib/order-links";
@@ -15,16 +15,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/offers")({
   head: () => ({
     meta: [
-      { title: "Offers & Deals | PPP Pizzeria NDG Montréal" },
+      { title: "Offers & Deals | Pi Pita Montréal" },
       {
         name: "description",
         content:
-          "Every current PPP NDG discount in one place — reduced fried chicken combos, pizza promos and more, for pickup or delivery from 6280 Av. Somerled.",
+          "Browse current Pi Pita discounts at the selected location — reduced combos and more, with pickup and delivery options.",
       },
-      { property: "og:title", content: "Offers & Deals | PPP Pizzeria NDG" },
+      { property: "og:title", content: "Offers & Deals | Pi Pita Montréal" },
       {
         property: "og:description",
-        content: "All current PPP Notre-Dame-de-Grâce discounts, straight from the menu.",
+        content: "Current Pi Pita discounts at the selected restaurant location.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/offers") },
@@ -36,12 +36,12 @@ export const Route = createFileRoute("/offers")({
 });
 
 function OffersPage() {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const deals = getDiscountedItems(locationId);
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <h1 className="font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
           {t("Deals on now", "Rabais en cours")}
@@ -51,8 +51,8 @@ function OffersPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
           {t(
-            "Every price below is a real reduction published on our Notre-Dame-de-Grâce menu.",
-            "Chaque prix ci-dessous est une réduction réelle publiée sur notre menu de Notre-Dame-de-Grâce.",
+            "Every price below is a real reduction currently available at the selected Pi Pita location.",
+            "Chaque prix ci-dessous correspond à une réduction actuellement offerte à l’emplacement Pi Pita sélectionné.",
           )}
         </p>
 
@@ -70,7 +70,7 @@ function OffersPage() {
                 <Link
                   to="/order"
                   search={orderSearch({ item: item.id })}
-                  className="press-tap flex h-full items-stretch gap-3 border border-border bg-card transition-colors hover:border-primary focus-ppp"
+                  className="press-tap flex h-full items-stretch gap-3 border border-border bg-card transition-colors hover:border-primary focus-pita"
                 >
                   <MenuImage src={item.image} alt={localizedName(item, lang)} variant="list" />
                   <span className="min-w-0 flex-1 py-3 pr-3">
@@ -98,7 +98,7 @@ function OffersPage() {
           </ul>
         )}
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />

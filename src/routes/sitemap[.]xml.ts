@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { BRANDS } from "@/config/brands";
 import { restaurantLocations } from "@/config/locations";
-import { PIPITA_LOCATIONS } from "@/config/pipita-locations";
 import { currentBrand, currentOrigin } from "@/lib/brand/current";
 
 interface SitemapEntry {
@@ -24,44 +22,15 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/order", changefreq: "daily", priority: "0.6" },
           { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
         ];
-        const brand = currentBrand();
-        if (brand.id === "pipita") {
-          franchise.push(
-            { path: "/about" },
-            { path: "/locations" },
-            ...PIPITA_LOCATIONS.map((location) => ({ path: "/locations/" + location.slug })),
-            { path: "/connect" },
-            { path: "/around-the-web" },
-            { path: "/contact" },
-            { path: "/faq" },
-            { path: "/help" },
-            { path: "/support" },
-            { path: "/track" },
-            { path: "/phone-order" },
-          );
-        }
         const entries: SitemapEntry[] =
-          brand.id !== "ppp"
+          currentBrand().id !== "pipita"
             ? franchise
             : [
                 { path: "/marques", changefreq: "weekly", priority: "0.8" },
-                ...BRANDS.flatMap<SitemapEntry>((brand) =>
-                  brand.publicListingUrl
-                    ? [
-                        {
-                          path: new URL(brand.publicListingUrl).pathname,
-                          changefreq: "weekly",
-                          priority: "0.8",
-                        },
-                      ]
-                    : [],
-                ),
                 { path: "/", changefreq: "weekly", priority: "1.0" },
                 { path: "/order", changefreq: "daily", priority: "0.9" },
                 { path: "/menu", changefreq: "daily", priority: "0.9" },
                 { path: "/offers", changefreq: "daily", priority: "0.8" },
-                { path: "/rewards", changefreq: "monthly", priority: "0.5" },
-                { path: "/help", changefreq: "monthly", priority: "0.5" },
                 { path: "/gift-cards", changefreq: "monthly", priority: "0.6" },
                 { path: "/track", changefreq: "weekly", priority: "0.6" },
                 { path: "/phone-order", changefreq: "monthly", priority: "0.5" },
@@ -79,8 +48,6 @@ export const Route = createFileRoute("/sitemap.xml")({
                 { path: "/support", changefreq: "monthly", priority: "0.5" },
                 { path: "/faq", changefreq: "monthly", priority: "0.5" },
                 { path: "/contact", changefreq: "monthly", priority: "0.5" },
-                { path: "/privacy.html", changefreq: "monthly", priority: "0.3" },
-                { path: "/data-deletion.html", changefreq: "monthly", priority: "0.3" },
               ];
 
         const urls = entries.map((e) =>

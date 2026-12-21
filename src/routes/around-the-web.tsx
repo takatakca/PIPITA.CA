@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { Reveal } from "@/components/motion/reveal";
 import { legacyPresence, livePresence, type PresenceRecord } from "@/config/presence-directory";
 import { AroundHero } from "@/components/presence/around-hero";
@@ -18,69 +18,47 @@ import {
 import { getSummariesSync } from "@/lib/reputation/repositories";
 import { NDG_LOCATION_ID, restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
-import { currentBrand } from "@/lib/brand/current";
-import { useBrand } from "@/context/brand";
-import { FranchiseShell } from "@/components/franchise/franchise-shell";
-import { PiPitaOnlineLinks } from "@/components/presence/pipita-online-links";
+
+const CANONICAL = canonicalUrl("/around-the-web");
 
 export const Route = createFileRoute("/around-the-web")({
-  head: () => {
-    if (currentBrand().id === "pipita") {
-      const title = "Around the Web | Pi Pita";
-      const description =
-        "Find Pi Pita’s confirmed online profiles and restaurant contact details.";
-      const url = canonicalUrl("/around-the-web");
-      return {
-        meta: [
-          { title },
-          { name: "description", content: description },
-          { property: "og:title", content: title },
-          { property: "og:description", content: description },
-          { property: "og:url", content: url },
-        ],
-        links: [{ rel: "canonical", href: url }],
-      };
-    }
-
-    return {
-      meta: [
-        { title: "Talking About PPP — Around the Web | PPP Pizzeria Montréal" },
-        {
-          name: "description",
-          content:
-            "Every place PPP Pizzeria shows up online: Google, review platforms, directories, social accounts, delivery marketplaces, and a history section for the original Montréal-Nord identity.",
-        },
-        { property: "og:title", content: "Talking About PPP — Around the Web" },
-        {
-          property: "og:description",
-          content:
-            "A single directory of PPP Pizzeria's real online presence, current and historic.",
-        },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl("/around-the-web") },
-        { name: "twitter:card", content: "summary" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/around-the-web") }],
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Around the Web",
-                item: canonicalUrl("/around-the-web"),
-              },
-            ],
-          }),
-        },
-      ],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Talking About Pi Pita — Around the Web | Pi Pita" },
+      {
+        name: "description",
+        content:
+          "Every place Pi Pita shows up online: Google, review platforms, directories, social accounts, delivery marketplaces.",
+      },
+      { property: "og:title", content: "Talking About Pi Pita — Around the Web" },
+      {
+        property: "og:description",
+        content: "A single directory of Pi Pita's real online presence, current and historic.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: CANONICAL },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: CANONICAL }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Around the Web",
+              item: CANONICAL,
+            },
+          ],
+        }),
+      },
+    ],
+  }),
   component: AroundTheWebPage,
 });
 
@@ -121,29 +99,7 @@ function PresenceBand({
 }
 
 function AroundTheWebPage() {
-  const brand = useBrand();
-  return brand.id === "pipita" ? <PiPitaAroundTheWebPage /> : <SharedAroundTheWebPage />;
-}
-
-function PiPitaAroundTheWebPage() {
-  const { t } = usePPP();
-  return (
-    <FranchiseShell>
-      <article className="mx-auto max-w-3xl space-y-6 px-4 py-24 sm:px-6">
-        <h1 className="font-display text-4xl uppercase sm:text-6xl">
-          {t("Pi Pita around the web", "Pi Pita sur le Web", "Pi Pita en Internet")}
-        </h1>
-        <PiPitaOnlineLinks />
-        <Link className="font-semibold text-primary underline" to="/contact">
-          {t("Contact Pi Pita", "Joindre Pi Pita", "Contactar a Pi Pita")}
-        </Link>
-      </article>
-    </FranchiseShell>
-  );
-}
-
-function SharedAroundTheWebPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
 
   const social = livePresence("social");
   const reviews = livePresence("review").filter((r) => r.iconKey !== "google");
@@ -157,7 +113,7 @@ function SharedAroundTheWebPage() {
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         <AroundHero />
 
@@ -171,8 +127,8 @@ function SharedAroundTheWebPage() {
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
               {t(
-                "PPP doesn't republish customer reviews here. Read them where they were written, on the platforms customers trust.",
-                "PPP ne republie pas les avis ici. Lisez-les là où ils ont été écrits, sur les plateformes de confiance.",
+                "Pi Pita doesn't republish customer reviews here. Read them where they were written, on the platforms customers trust.",
+                "Pi Pita ne republie pas les avis ici. Lisez-les là où ils ont été écrits, sur les plateformes de confiance.",
               )}
             </p>
             <div className="mt-6">
@@ -194,10 +150,10 @@ function SharedAroundTheWebPage() {
 
         <PresenceBand
           eyebrow={t("Follow the kitchen", "Suivez la cuisine")}
-          title={t("PPP, day to day", "PPP, au quotidien")}
+          title={t("Pi Pita, day to day", "Pi Pita, au quotidien")}
           intro={t(
-            "New drops, specials and what's coming out of the fryer — posted by the PPP team on the accounts below.",
-            "Nouveautés, spéciaux et ce qui sort de la friteuse — publiés par l'équipe PPP sur les comptes ci-dessous.",
+            "New drops, specials and what's coming out of the fryer — posted by the Pi Pita team on the accounts below.",
+            "Nouveautés, spéciaux et ce qui sort de la friteuse — publiés par l'équipe Pi Pita sur les comptes ci-dessous.",
           )}
           records={social}
           actionLabel={t("Follow", "Suivre")}
@@ -205,10 +161,10 @@ function SharedAroundTheWebPage() {
 
         <PresenceBand
           eyebrow={t("Order your way", "Commandez à votre façon")}
-          title={t("Where you can order PPP", "Où commander PPP")}
+          title={t("Where you can order Pi Pita", "Où commander Pi Pita")}
           intro={t(
-            "Delivery marketplaces carry the PPP menu too. Prices and fees are set by each platform.",
-            "Les plateformes de livraison proposent aussi le menu PPP. Les prix et frais sont fixés par chaque plateforme.",
+            "Delivery marketplaces carry the Pi Pita menu too. Prices and fees are set by each platform.",
+            "Les plateformes de livraison proposent aussi le menu Pi Pita. Les prix et frais sont fixés par chaque plateforme.",
           )}
           records={ordering}
           actionLabel={t("Order here", "Commander ici")}
@@ -224,8 +180,8 @@ function SharedAroundTheWebPage() {
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
               {t(
-                "PPP began on Rue Léger in Montréal-Nord. Those pages still exist online, so we point at them honestly — they belong to that first kitchen, not to the Somerled restaurant serving you today.",
-                "PPP a commencé rue Léger, à Montréal-Nord. Ces pages existent toujours en ligne, alors nous les indiquons honnêtement — elles appartiennent à cette première cuisine, pas au restaurant de Somerled qui vous sert aujourd'hui.",
+                "Pi Pita began on Rue Léger in Montréal-Nord. Those pages still exist online, so we point at them honestly — they belong to that first kitchen, not to the Somerled restaurant serving you today.",
+                "Pi Pita a commencé rue Léger, à Montréal-Nord. Ces pages existent toujours en ligne, alors nous les indiquons honnêtement — elles appartiennent à cette première cuisine, pas au restaurant de Somerled qui vous sert aujourd'hui.",
               )}
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -244,7 +200,7 @@ function SharedAroundTheWebPage() {
 
         <Reveal as="section" className="mt-16">
           <h2 className="font-display text-2xl uppercase leading-none">
-            {t("Every PPP link, in one place", "Tous les liens PPP, au même endroit")}
+            {t("Every Pi Pita link, in one place", "Tous les liens Pi Pita, au même endroit")}
           </h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {everything.map((r) => (
@@ -261,29 +217,29 @@ function SharedAroundTheWebPage() {
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
-                  "Ordering straight from PPP keeps the menu, the prices and the crew all in one place.",
-                  "Commander directement chez PPP garde le menu, les prix et l'équipe au même endroit.",
+                  "Ordering straight from Pi Pita keeps the menu, the prices and the crew all in one place.",
+                  "Commander directement chez Pi Pita garde le menu, les prix et l'équipe au même endroit.",
                 )}
               </p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:w-[26rem]">
               <Link
                 to="/order"
-                className="press-tap inline-flex items-center justify-center bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+                className="press-tap inline-flex items-center justify-center bg-primary px-5 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
               >
                 {t("Start an order", "Commander")}
               </Link>
               <Link
                 to="/locations"
-                className="press-tap inline-flex items-center justify-center border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-ppp"
+                className="press-tap inline-flex items-center justify-center border border-border px-5 py-3.5 font-display text-lg uppercase leading-none focus-pita"
               >
-                {t("Find a PPP", "Trouver un PPP")}
+                {t("Find a Pi Pita", "Trouver un Pi Pita")}
               </Link>
             </div>
           </div>
         </Reveal>
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <OrderSheet />
       <SearchOverlay />

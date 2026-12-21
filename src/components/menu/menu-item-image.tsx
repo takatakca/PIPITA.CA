@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useBrand } from "@/context/brand";
 import {
   imageSourceKey,
   markImageStatus,
@@ -48,20 +47,8 @@ const BOX: Record<MenuImageVariant, string> = {
   standard: "h-[7.5rem] w-full sm:h-40",
 };
 
-// Pi Pita’s approved catalogue withholds the four combo and two taco photos.
-const PIPITA_HELD_CLOVER_PHOTOS = new Set([
-  "F2GA9J2HCS7K6",
-  "AAY56YXMZ1S3E",
-  "B3R76CK0PVCJP",
-  "6Y93X2BBAFSY8",
-  "JDE3K8K9ETDB2",
-  "CC2JG7EYN9QTG",
-]);
-
 /** Branded fallback — never a broken icon, never an empty grey box. */
-function BrandFallback({ loading }: { loading: boolean }) {
-  const { id, name } = useBrand();
-
+function PitaFallback({ loading }: { loading: boolean }) {
   return (
     <span
       aria-hidden
@@ -72,9 +59,9 @@ function BrandFallback({ loading }: { loading: boolean }) {
           loading ? "animate-pulse" : ""
         }`}
       >
-        {id === "ppp" ? "PPP" : name}
+        Pi Pita
       </span>
-      {!loading && (id === "ppp" || id === "pipita") && (
+      {!loading && (
         <span className="font-display text-[0.5rem] uppercase tracking-[0.3em] text-muted-foreground">
           NDG
         </span>
@@ -84,14 +71,13 @@ function BrandFallback({ loading }: { loading: boolean }) {
 }
 
 export function MenuItemImage({
-  src: requestedSource,
+  src,
   alt,
   size = "list",
   variant,
   fit = "cover",
   className = "",
   priority = false,
-  sizes,
 }: {
   src: string | null | undefined;
   alt: string;
@@ -101,13 +87,7 @@ export function MenuItemImage({
   fit?: "cover" | "contain";
   className?: string;
   priority?: boolean;
-  sizes?: string;
 }) {
-  const brand = useBrand();
-  const photo = /^\/menu\/clover\/([A-Z0-9]+)-(?:400|1200)\.webp$/.exec(requestedSource ?? "")?.[1];
-  const src =
-    brand.id === "pipita" && photo && PIPITA_HELD_CLOVER_PHOTOS.has(photo) ? null : requestedSource;
-
   const [loadState, setLoadState] = useState(() => ({
     source: imageSourceKey(src),
     status: (src ? "loading" : "broken") as MenuImageLoadStatus,
@@ -119,35 +99,27 @@ export function MenuItemImage({
     setLoadState((previous) => markImageStatus(previous, src, next));
   };
   const box = BOX[variant ?? size];
-  // The Clover exporter produces both widths for each managed photograph.
-  const srcSet =
-    sizes && src && /^\/menu\/clover\/[A-Z0-9]+-1200\.webp$/.test(src)
-      ? `${src.replace("-1200.webp", "-400.webp")} 400w, ${src} 1200w`
-      : undefined;
 
   return (
     <div className={`relative shrink-0 overflow-hidden bg-[oklch(0.16_0_0)] ${box} ${className}`}>
-      {/* The browser can paint the photo above the fallback before React hydrates. */}
-      {status !== "loaded" && <BrandFallback loading={status === "loading"} />}
       {src && status !== "broken" && (
         <img
           ref={(el) => {
             if (el?.complete && el.naturalWidth > 0) markStatus("loaded");
           }}
           src={src}
-          srcSet={srcSet}
-          sizes={srcSet ? sizes : undefined}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           onLoad={() => markStatus("loaded")}
           onError={() => markStatus("broken")}
-          className={`relative h-full w-full ${
+          className={`h-full w-full transition-opacity duration-300 ${
             fit === "contain" ? "object-contain p-1.5" : "object-cover"
-          }`}
+          } ${status === "loaded" ? "opacity-100" : "opacity-0"}`}
         />
       )}
+      {status !== "loaded" && <PitaFallback loading={status === "loading"} />}
     </div>
   );
 }

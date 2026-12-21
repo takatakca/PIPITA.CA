@@ -2,8 +2,8 @@
  * BMO OAuth 2.0 (authorization code, as BMO's spec defines it). SERVER ONLY.
  *
  *   1. An admin on the tablet taps "Connect BMO" → GET /admin/bmo/connect → BMO's login page, where the restaurant's
- *      BMO business user authorizes PPP once.
- *   2. BMO → GET /auth/bmo/callback?code&state → tokens stored sealed (AES-256-GCM) in ppp.integration_tokens
+ *      BMO business user authorizes Pi Pita once.
+ *   2. BMO → GET /auth/bmo/callback?code&state → tokens stored sealed (AES-256-GCM) in pita.integration_tokens
  *      (migration 0004), or in memory when that table is missing (then a restart asks to connect again).
  *   3. Access tokens last 15 min and are refreshed with the refresh token (1 month, renewed on every refresh).
  * Register this redirect URI with BMO:  <PUBLIC_SITE_URL>/auth/bmo/callback
@@ -13,17 +13,17 @@ import { adminRequestAuthorized } from "@/lib/security/admin.server";
 import { cookieFrom, setCookieHeader, signValue, verifyValue } from "@/lib/security/signed-cookie";
 import {
   durableOrderStoreConfigured,
-  pppDatabasePool,
-  pppTenantId,
+  pitaDatabasePool,
+  pitaTenantId,
 } from "@/lib/orders/database.server";
-import { withPppTenantTransaction } from "@/lib/orders/postgres-transactions.server";
+import { withPitaTenantTransaction } from "@/lib/orders/postgres-transactions.server";
 import { bmoOAuthBaseUrl, bmoSettings } from "./config.server";
 
 const SCOPES = [
   "bmo.tppinterac.payment-initiation.create",
   "bmo.tppinterac.payment-initiation.read",
 ];
-const FLOW_COOKIE = "ppp_bmo_oauth";
+const FLOW_COOKIE = "pita_bmo_oauth";
 const FLOW_SECONDS = 10 * 60;
 const TIMEOUT_MS = 12_000;
 
@@ -37,17 +37,17 @@ export interface BmoTokens {
 }
 
 const env = (k: string) => process.env[k]?.trim() || "";
-const siteUrl = () => (env("PUBLIC_SITE_URL") || "https://pppmtl.com").replace(/\/+$/, "");
+const siteUrl = () => (env("PUBLIC_SITE_URL") || "https://pipita.ca").replace(/\/+$/, "");
 export const bmoRedirectUri = () => `${siteUrl()}/auth/bmo/callback`;
 
 function derivedKey(purpose: string): Buffer | null {
-  const base = env("PPP_ORDER_ACCESS_SECRET");
+  const base = env("PIPITA_ORDER_ACCESS_SECRET");
   return base.length >= 32 ? createHmac("sha256", base).update(purpose).digest() : null;
 }
 
 /** Tokens at rest: base64url(iv ‖ ciphertext ‖ tag). */
-export function sealTokens(tokens: BmoTokens, key = derivedKey("ppp-bmo-token-store-v1")): string {
-  if (!key) throw new Error("PPP_ORDER_ACCESS_SECRET is required to store BMO tokens");
+export function sealTokens(tokens: BmoTokens, key = derivedKey("pita-bmo-token-store-v1")): string {
+  if (!key) throw new Error("PIPITA_ORDER_ACCESS_SECRET is required to store BMO tokens");
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv);
   const body = Buffer.concat([c.update(JSON.stringify(tokens), "utf8"), c.final(), c.getAuthTag()]);
@@ -56,7 +56,7 @@ export function sealTokens(tokens: BmoTokens, key = derivedKey("ppp-bmo-token-st
 
 export function openTokens(
   sealed: string,
-  key = derivedKey("ppp-bmo-token-store-v1"),
+  key = derivedKey("pita-bmo-token-store-v1"),
 ): BmoTokens | null {
   if (!key) return null;
   try {
@@ -82,11 +82,14 @@ let tableMissingLogged = false;
 async function loadTokens(): Promise<BmoTokens | null> {
   if (!durableOrderStoreConfigured()) return memory;
   try {
-    const row = await withPppTenantTransaction(await pppDatabasePool(), pppTenantId(), (client) =>
-      client.query<{ sealed_document: string }>(
-        `SELECT sealed_document FROM ppp.integration_tokens
-          WHERE tenant_id = current_setting('ppp.tenant_id', true) AND provider = 'bmo'`,
-      ),
+    const row = await withPitaTenantTransaction(
+      await pitaDatabasePool(),
+      pitaTenantId(),
+      (client) =>
+        client.query<{ sealed_document: string }>(
+          `SELECT sealed_document FROM pita.integration_tokens
+          WHERE tenant_id = current_setting('pita.tenant_id', true) AND provider = 'bmo'`,
+        ),
     );
     const sealed = row.rows[0]?.sealed_document;
     return sealed ? openTokens(sealed) : memory;
@@ -106,10 +109,10 @@ async function saveTokens(tokens: BmoTokens | null): Promise<void> {
   memory = tokens;
   if (!durableOrderStoreConfigured() || !tokens) return;
   try {
-    await withPppTenantTransaction(await pppDatabasePool(), pppTenantId(), (client) =>
+    await withPitaTenantTransaction(await pitaDatabasePool(), pitaTenantId(), (client) =>
       client.query(
-        `INSERT INTO ppp.integration_tokens (tenant_id, provider, sealed_document)
-         VALUES (current_setting('ppp.tenant_id', true), 'bmo', $1)
+        `INSERT INTO pita.integration_tokens (tenant_id, provider, sealed_document)
+         VALUES (current_setting('pita.tenant_id', true), 'bmo', $1)
          ON CONFLICT (tenant_id, provider)
          DO UPDATE SET sealed_document = EXCLUDED.sealed_document, updated_at = now()`,
         [sealTokens(tokens)],
@@ -208,7 +211,7 @@ function redirect(location: string, cookies: string[] = []): Response {
   return new Response(null, { status: 302, headers });
 }
 
-const flowKey = () => derivedKey("ppp-bmo-oauth-flow-v1")?.toString("hex") ?? null;
+const flowKey = () => derivedKey("pita-bmo-oauth-flow-v1")?.toString("hex") ?? null;
 
 /** GET /admin/bmo/connect (admin session required) → BMO's authorization page. */
 export function startBmoConnect(request: Request): Response {

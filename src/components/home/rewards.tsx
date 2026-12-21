@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Gift, Smartphone, Star } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { Reveal, usePrefersReducedMotion } from "@/components/motion/reveal";
 
 /** Animated tier dial: purely decorative, never a fake points balance. */
@@ -54,20 +54,20 @@ function TierDial() {
 
 /** Membership-pass loyalty block — QSR, not SaaS pricing cards. */
 export function Rewards() {
-  const { t, openOrderSheet } = usePPP();
+  const { t, openOrderSheet } = usePita();
 
   return (
     <section id="rewards" className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
       <div className="grid gap-2 lg:grid-cols-[1.4fr_1fr]">
-        <Reveal className="relative overflow-hidden border border-border bg-red-800 p-6 lg:p-10">
+        <Reveal className="relative overflow-hidden border border-border bg-primary p-6 lg:p-10">
           <div className="flex flex-wrap items-center gap-6">
             <TierDial />
             <div>
-              <p className="font-display text-xs uppercase tracking-[0.35em] text-primary-foreground">
-                PPP Rewards
+              <p className="font-display text-xs uppercase tracking-[0.35em] text-primary-foreground/80">
+                Pi Pita Rewards
               </p>
               <h2 className="mt-2 font-display text-5xl uppercase leading-[0.9] text-primary-foreground lg:text-7xl">
-                {t("PPP", "Les", "Las")}
+                {t("Pi Pita", "Les", "Las")}
                 <br />
                 {t("rewards", "récompenses", "recompensas")}
                 <br />
@@ -75,23 +75,23 @@ export function Rewards() {
               </h2>
             </div>
           </div>
-          <p className="mt-4 max-w-md text-sm text-primary-foreground">
+          <p className="mt-4 max-w-md text-sm text-primary-foreground/85">
             {t(
-              "PPP Rewards is in preparation. Points are not being earned or tracked yet, and registration is not available.",
-              "Les récompenses PPP sont en préparation. Aucun point n'est actuellement accumulé ou comptabilisé et l'inscription n'est pas disponible.",
-              "PPP Rewards está en preparación. Todavía no se acumulan ni registran puntos y la inscripción no está disponible.",
+              "Pi Pita Rewards is in preparation. Points are not being earned or tracked yet, and registration is not available.",
+              "Les récompenses Pi Pita sont en préparation. Aucun point n'est actuellement accumulé ou comptabilisé et l'inscription n'est pas disponible.",
+              "Pi Pita Rewards está en preparación. Todavía no se acumulan ni registran puntos y la inscripción no está disponible.",
             )}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <a
               href="/rewards"
-              className="press-tap cta-glow bg-background px-6 py-3 font-display text-lg uppercase leading-none focus-ppp"
+              className="press-tap cta-glow bg-background px-6 py-3 font-display text-lg uppercase leading-none focus-pita"
             >
               {t("Learn more", "En savoir plus", "Más información")}
             </a>
             <button
               onClick={openOrderSheet}
-              className="press-tap border border-primary-foreground/40 px-6 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="press-tap border border-primary-foreground/40 px-6 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               {t("Order food", "Commander", "Pedir comida")}
             </button>
@@ -107,13 +107,13 @@ export function Rewards() {
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
-                "Preview PPP gift cards; online purchase is not available yet.",
-                "Découvrez les cartes-cadeaux PPP; l'achat en ligne n'est pas encore disponible.",
+                "Preview Pi Pita gift cards; online purchase is not available yet.",
+                "Découvrez les cartes-cadeaux Pi Pita; l'achat en ligne n'est pas encore disponible.",
               )}
             </p>
             <Link
               to="/gift-cards"
-              className="mt-3 inline-block text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
+              className="mt-3 inline-block text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-pita"
             >
               {t("View gift cards", "Voir les cartes-cadeaux")}
             </Link>
@@ -121,20 +121,19 @@ export function Rewards() {
           <Reveal delay={140} className="border border-border bg-card p-5">
             <Smartphone className="h-5 w-5 text-accent" />
             <h3 className="mt-3 font-display text-3xl uppercase leading-none">
-              {t("Mobile menu", "Menu mobile", "Menú móvil")}
+              {t("We have an app", "Nous avons une app")}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               {t(
-                "Browse dishes and customize your selection on your phone.",
-                "Consultez les plats et personnalisez votre sélection sur votre téléphone.",
-                "Consulta los platos y personaliza tu selección desde tu teléfono.",
+                "Order ahead for pickup and skip the line.",
+                "Commandez à l'avance pour la cueillette et évitez la file.",
               )}
             </p>
             <a
-              href="#app"
-              className="mt-3 inline-block text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
+              href="/order"
+              className="mt-3 inline-block text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-pita"
             >
-              {t("Explore the menu", "Explorer le menu", "Explorar el menú")}
+              {t("Order online", "Commander en ligne", "Pedir en línea")}
             </a>
           </Reveal>
         </div>

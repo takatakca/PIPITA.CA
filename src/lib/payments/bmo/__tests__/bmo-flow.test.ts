@@ -43,7 +43,7 @@ const ADMIN_SIGNING = "s".repeat(40);
 function adminCookie(): string {
   const until = Math.floor(Date.now() / 1000) + 3600;
   const payload = `${until}.${randomBytes(16).toString("hex")}`;
-  return `ppp_admin_session=${payload}.${createHmac("sha256", ADMIN_SIGNING).update(payload).digest("hex")}`;
+  return `pita_admin_session=${payload}.${createHmac("sha256", ADMIN_SIGNING).update(payload).digest("hex")}`;
 }
 
 type Call = { url: string; body: string | null; headers: Record<string, string> };
@@ -98,7 +98,7 @@ describe("Interac through BMO Instant Payments (request money)", () => {
   const sealedForUs = (message: unknown) => {
     const { cryptoKey, body } = encryptForBmo(message, {
       publicKeyPem: ourKeys.publicKey,
-      keyId: "ppp-key",
+      keyId: "pita-key",
     });
     return new Response(JSON.stringify(body), {
       status: 200,
@@ -126,9 +126,9 @@ describe("Interac through BMO Instant Payments (request money)", () => {
       TWILIO_ACCOUNT_SID: "AC123",
       TWILIO_AUTH_TOKEN: "tw-token",
       TWILIO_FROM_NUMBER: "+15145550000",
-      PPP_ORDER_ACCESS_SECRET: "o".repeat(40),
-      PPP_ADMIN_ACCESS_TOKEN: "a".repeat(40),
-      PPP_ADMIN_SESSION_SECRET: ADMIN_SIGNING,
+      PIPITA_ORDER_ACCESS_SECRET: "o".repeat(40),
+      PIPITA_ADMIN_ACCESS_TOKEN: "a".repeat(40),
+      PIPITA_ADMIN_SESSION_SECRET: ADMIN_SIGNING,
       BMO_CLIENT_ID: "bmo-client",
       BMO_CLIENT_SECRET: "bmo-secret",
       BMO_CREDITOR_ACCOUNT: "00012-1234567",
@@ -190,13 +190,13 @@ describe("Interac through BMO Instant Payments (request money)", () => {
 
   async function connectBmo() {
     const start = startBmoConnect(
-      new Request("https://pppmtl.com/auth/bmo/connect", { headers: { cookie: adminCookie() } }),
+      new Request("https://pipita.ca/auth/bmo/connect", { headers: { cookie: adminCookie() } }),
     );
     const location = new URL(start.headers.get("location")!);
     const flow = start.headers.get("set-cookie")!.split(";")[0]!;
     const back = await finishBmoConnect(
       new Request(
-        `https://pppmtl.com/auth/bmo/callback?code=CODE1&state=${location.searchParams.get("state")}`,
+        `https://pipita.ca/auth/bmo/callback?code=CODE1&state=${location.searchParams.get("state")}`,
         {
           headers: { cookie: flow },
         },
@@ -233,10 +233,10 @@ describe("Interac through BMO Instant Payments (request money)", () => {
   function push(message: unknown, secret = "push-secret-value") {
     const { cryptoKey, body } = encryptForBmo(message, {
       publicKeyPem: ourKeys.publicKey,
-      keyId: "ppp-key",
+      keyId: "pita-key",
     });
     return handleBmoPush(
-      new Request("https://pppmtl.com/api/public/webhooks/bmo", {
+      new Request("https://pipita.ca/api/public/webhooks/bmo", {
         method: "POST",
         headers: {
           "x-api-key": secret,
@@ -249,21 +249,21 @@ describe("Interac through BMO Instant Payments (request money)", () => {
   }
 
   it("Connect BMO needs an admin session and a matching state, then keeps the tokens", async () => {
-    const anonymous = startBmoConnect(new Request("https://pppmtl.com/auth/bmo/connect"));
+    const anonymous = startBmoConnect(new Request("https://pipita.ca/auth/bmo/connect"));
     expect(anonymous.headers.get("location")).toBe("/admin/sign-in?next=/admin/interac");
     const start = startBmoConnect(
-      new Request("https://pppmtl.com/auth/bmo/connect", { headers: { cookie: adminCookie() } }),
+      new Request("https://pipita.ca/auth/bmo/connect", { headers: { cookie: adminCookie() } }),
     );
     const to = new URL(start.headers.get("location")!);
     expect(to.origin + to.pathname).toBe(
       "https://open-api.bmofg.com/open-banking/commercial-sb/oauth20/authorize",
     );
     expect(to.searchParams.get("client_id")).toBe("bmo-client");
-    expect(to.searchParams.get("redirect_uri")).toBe("https://pppmtl.com/auth/bmo/callback");
+    expect(to.searchParams.get("redirect_uri")).toBe("https://pipita.ca/auth/bmo/callback");
     expect(to.searchParams.get("scope")).toContain("bmo.tppinterac.payment-initiation.create");
     const flow = start.headers.get("set-cookie")!.split(";")[0]!;
     const wrong = await finishBmoConnect(
-      new Request("https://pppmtl.com/auth/bmo/callback?code=C&state=forged", {
+      new Request("https://pipita.ca/auth/bmo/callback?code=C&state=forged", {
         headers: { cookie: flow },
       }),
     );

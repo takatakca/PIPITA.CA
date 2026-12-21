@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Clock, Crosshair, Loader2, Navigation } from "lucide-react";
 import { RESTAURANT_COORDS, distanceKm } from "@/config/delivery";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import type { Location } from "@/data/menu";
 import { currentPosition } from "./address-search";
 import { CheckoutMap } from "./checkout-map";
@@ -16,7 +16,7 @@ export function PickupDetails({
   location: Location | null;
   onChangeLocation: () => void;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [away, setAway] = useState<{ km: number } | "unavailable" | null>(null);
   const [locating, setLocating] = useState(false);
 
@@ -25,7 +25,7 @@ export function PickupDetails({
       <button
         type="button"
         onClick={onChangeLocation}
-        className="w-full border border-dashed border-border px-4 py-4 text-left text-sm focus-ppp hover:border-primary"
+        className="w-full border border-dashed border-border px-4 py-4 text-left text-sm focus-pita hover:border-primary"
       >
         {t("Choose a restaurant", "Choisir un restaurant", "Elegir un restaurante")}
       </button>
@@ -81,7 +81,7 @@ export function PickupDetails({
             type="button"
             onClick={() => void locate()}
             disabled={locating}
-            className="flex h-11 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary disabled:opacity-60"
+            className="flex h-11 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-pita hover:border-primary disabled:opacity-60"
           >
             {locating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -94,7 +94,7 @@ export function PickupDetails({
             href={directions}
             target="_blank"
             rel="noreferrer"
-            className="flex h-11 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary"
+            className="flex h-11 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-pita hover:border-primary"
           >
             <Navigation className="h-4 w-4 text-primary" />
             {t("Directions", "Itinéraire", "Cómo llegar")}
@@ -104,7 +104,7 @@ export function PickupDetails({
       <button
         type="button"
         onClick={onChangeLocation}
-        className="justify-self-start text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-ppp"
+        className="justify-self-start text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-pita"
       >
         {t("Change restaurant", "Changer de restaurant", "Cambiar de restaurante")}
       </button>

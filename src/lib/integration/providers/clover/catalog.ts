@@ -1,5 +1,5 @@
 /**
- * Clover inventory, normalised for the PPP site. PURE: no imports, no I/O, no credentials.
+ * Clover inventory, normalised for the Pi Pita site. PURE: no imports, no I/O, no credentials.
  *
  * Used in three places with the same rules:
  *   - `scripts/clover/snapshot.ts` writes `src/data/clover/inventory.snapshot.json` from a Clover export or the API;
@@ -63,7 +63,7 @@ export interface CloverInventory {
 export const INTERNAL_CATEGORY =
   /^\s*(archive\b|menu\s+employ|instore\s+promo|in-store\s+promo|menu\s+promotionnel|test\b)/i;
 
-/** The slug rule of the PPP site ids (`sous-marin-steak`, `quesadillas-buf`), capped like the site's ids. */
+/** The slug rule of the Pi Pita site ids (`sous-marin-steak`, `quesadillas-buf`), capped like the site's ids. */
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -235,6 +235,10 @@ export function displayGroupName(name: string): string {
   // ALL-CAPS names read as a sentence ("BOISSON EXTRA" -> "Boisson extra").
   if (s === s.toUpperCase()) s = s.charAt(0) + s.slice(1).toLowerCase();
   s = s.replace(/\binclus\b/gi, "incluse").replace(/\s*\/\s*/g, " / ");
+  // Brand rule: "breuvage", never "boisson".
+  s = s
+    .replace(/\bboissons\b/gi, (m) => (m[0] === "B" ? "Breuvages" : "breuvages"))
+    .replace(/\bboisson\b/gi, (m) => (m[0] === "B" ? "Breuvage" : "breuvage"));
   // A few Clover names are plain English; the customer reads the French label.
   if (/^pizza choice$/i.test(s)) s = "Choix de pizza";
   if (/^medium poutine choice$/i.test(s)) s = "Choix de poutine moyenne";
@@ -244,10 +248,10 @@ export function displayGroupName(name: string): string {
 /** English for the group names customers see most; anything else keeps its French name. */
 const GROUP_EN: Array<[RegExp, string]> = [
   [/^accompagnements sugg/i, "Suggested sides"],
-  [/^boissons sugg/i, "Suggested drinks"],
+  [/^(boissons|breuvages) sugg/i, "Suggested drinks"],
   [/^desserts sugg/i, "Suggested desserts"],
-  [/^boisson extra/i, "Extra drink"],
-  [/^boisson incluse/i, "Included drink"],
+  [/^(boisson|breuvage) extra/i, "Extra drink"],
+  [/^(boisson|breuvage) incluse/i, "Included drink"],
   [/^breuvage incluse/i, "Included drink"],
   [/^duo\b.*breuvage/i, "Add a drink"],
   [/^trio\b/i, "Make it a combo — fries + drink"],

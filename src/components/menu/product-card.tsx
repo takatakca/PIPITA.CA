@@ -1,6 +1,6 @@
 import { Heart, Plus } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import { localizedName } from "@/lib/search";
 
@@ -22,7 +22,7 @@ export function ProductCard({
   index?: number;
   fluid?: boolean;
 }) {
-  const { lang, t, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const { lang, t, isFavourite, addFavourite, removeFavourite } = usePita();
   const name = localizedName(item, lang);
   const favourited = isFavourite(item.id);
   const discount =
@@ -38,7 +38,7 @@ export function ProductCard({
       <button
         type="button"
         onClick={() => onOpen(item)}
-        className="press-tap flex h-full w-full flex-col border border-border bg-card text-left transition-[transform,box-shadow,border-color] duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-primary group-hover:shadow-[0_18px_40px_-18px_hsl(0_0%_0%/0.9)] focus-ppp"
+        className="press-tap flex h-full w-full flex-col border border-border bg-card text-left transition-[transform,box-shadow,border-color] duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-primary group-hover:shadow-[0_18px_40px_-18px_hsl(0_0%_0%/0.9)] focus-pita"
       >
         <span className="relative block overflow-hidden">
           <span
@@ -49,18 +49,13 @@ export function ProductCard({
             src={item.image}
             alt={name}
             variant="hero"
-            sizes={
-              fluid
-                ? "(min-width: 110rem) 22rem, (min-width: 80rem) 20vw, (min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw"
-                : "(min-width: 40rem) 15rem, 13.5rem"
-            }
             className="h-32 w-full transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.10] sm:h-36"
           />
           {(discount ?? badge) && (
             <span className="absolute left-0 top-0 flex flex-col items-start gap-0.5">
               {discount && (
                 <span className="sale-pop bg-primary px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-widest text-primary-foreground">
-                  {discount}% {t("off", "rabais", "de descuento")}
+                  {discount}% {t("off", "rabais")}
                 </span>
               )}
               {badge && (
@@ -78,9 +73,7 @@ export function ProductCard({
           </span>
           <span className="mt-1 flex items-baseline gap-1.5">
             <span className="font-display text-lg leading-none text-flame">
-              {item.price !== null
-                ? `$${item.price.toFixed(2)}`
-                : t("See price", "Voir le prix", "Ver precio")}
+              {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
             </span>
             {item.compareAtPrice != null && (
               <span className="text-[0.65rem] text-muted-foreground line-through">
@@ -90,7 +83,7 @@ export function ProductCard({
           </span>
           <span className="mt-2 inline-flex items-center justify-center gap-1 bg-primary py-1.5 font-display text-xs uppercase leading-none text-primary-foreground transition-all duration-200 group-hover:brightness-110 group-hover:shadow-[0_0_18px_-2px_hsl(var(--primary)/0.7)]">
             <Plus className="h-3 w-3" />
-            {t("Add", "Ajouter", "Añadir")}
+            {t("Add", "Ajouter")}
           </span>
         </span>
       </button>
@@ -100,14 +93,14 @@ export function ProductCard({
         type="button"
         aria-label={
           favourited
-            ? t("Remove from favourites", "Retirer des favoris", "Quitar de favoritos")
-            : t("Add to favourites", "Ajouter aux favoris", "Añadir a favoritos")
+            ? t("Remove from favourites", "Retirer des favoris")
+            : t("Add to favourites", "Ajouter aux favoris")
         }
         onClick={() => {
           if (favourited) removeFavourite(item.id);
           else addFavourite(item.id);
         }}
-        className="absolute right-[calc(0.5rem+1px)] top-[calc(0.5rem+1px)] z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white backdrop-blur-sm transition-all duration-300 ease-out group-hover:-translate-y-1.5 hover:scale-110 focus-ppp active:scale-95"
+        className="absolute right-[calc(0.5rem+1px)] top-[calc(0.5rem+1px)] z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white backdrop-blur-sm transition-all duration-300 ease-out group-hover:-translate-y-1.5 hover:scale-110 focus-pita active:scale-95"
       >
         <Heart
           className={`h-3.5 w-3.5 transition-all duration-200 ${

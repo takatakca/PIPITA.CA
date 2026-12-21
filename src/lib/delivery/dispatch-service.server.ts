@@ -227,7 +227,7 @@ function boardRow(order: DispatchOrder): DispatchBoardRow {
   };
 }
 
-/** Saved drivers from PPP_OWN_DRIVERS first, then drivers used on recent orders. */
+/** Saved drivers from PIPITA_OWN_DRIVERS first, then drivers used on recent orders. */
 export function knownDrivers(orders: DispatchOrder[]): SavedDriver[] {
   const out = [...configuredDrivers()];
   for (const order of orders) {

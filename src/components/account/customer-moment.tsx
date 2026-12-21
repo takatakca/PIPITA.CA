@@ -1,11 +1,11 @@
 import { PartyPopper, Sparkles, UserCheck } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 
 /**
  * Presentation-only greeting banner for lifecycle moments. Nothing here decides
  * when a moment happens — a caller passes the moment once a real signal exists
  * (signup completed, first order placed, returning member). Never rendered on
- * speculation, so PPP never congratulates a customer for something they
+ * speculation, so Pi Pita never congratulates a customer for something they
  * haven't done.
  */
 export type CustomerMoment = "welcome" | "firstOrder" | "returning";
@@ -17,7 +17,7 @@ const ICONS = {
 } as const;
 
 export function CustomerMomentBanner({ moment, name }: { moment: CustomerMoment; name?: string }) {
-  const { tr } = usePPP();
+  const { tr } = usePita();
   const Icon = ICONS[moment];
   const headline = tr(`moments.${moment}` as "moments.welcome");
 

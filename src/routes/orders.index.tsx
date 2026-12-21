@@ -1,24 +1,23 @@
-import { useOrderHistory } from "@/components/order/use-order-history";
-import { OrderLoadState } from "@/components/order/order-load-state";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Receipt } from "lucide-react";
 import { OrderCard } from "@/components/order/order-card";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { useCustomerSession } from "@/lib/customer/session";
-import type { OrderView } from "@/lib/orders/orders.functions";
+import { listMyOrders, type OrderView } from "@/lib/orders/orders.functions";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/orders/")({
   head: () => ({
     meta: [
-      { title: "My Orders | PPP Pizzeria" },
+      { title: "My Orders | Pi Pita" },
       {
         name: "description",
         content:
-          "Follow your PPP Pizzeria orders — received, preparing, ready and completed — from the Notre-Dame-de-Grâce kitchen.",
+          "Follow your Pi Pita orders — received, preparing, ready and completed — from the Notre-Dame-de-Grâce kitchen.",
       },
-      { property: "og:title", content: "My Orders | PPP Pizzeria" },
-      { property: "og:description", content: "Follow your PPP Pizzeria orders." },
+      { property: "og:title", content: "My Orders | Pi Pita" },
+      { property: "og:description", content: "Follow your Pi Pita orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: canonicalUrl("/orders") },
@@ -29,9 +28,23 @@ export const Route = createFileRoute("/orders/")({
 });
 
 function OrdersIndexPage() {
-  const { tr, reorderToCart } = usePPP();
+  const { tr, reorderToCart } = usePita();
   const { customer } = useCustomerSession();
-  const { orders, retry } = useOrderHistory(customer?.id ?? null, null);
+  const [orders, setOrders] = useState<OrderView[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    listMyOrders({ data: { customerId: customer?.id ?? null, phone: null } })
+      .then((result) => {
+        if (alive) setOrders(result.orders);
+      })
+      .catch(() => {
+        if (alive) setOrders([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [customer?.id]);
 
   const handleReorder = (order: OrderView) => {
     reorderToCart(
@@ -50,9 +63,7 @@ function OrdersIndexPage() {
         {tr("navigation.myOrders")}
       </h1>
 
-      {orders === undefined || orders === "error" ? (
-        <OrderLoadState failed={orders === "error"} retry={retry} />
-      ) : orders.length > 0 ? (
+      {orders && orders.length > 0 ? (
         <ul className="stagger mt-8 space-y-4">
           {orders.map((order) => (
             <li key={order.id}>
@@ -71,7 +82,7 @@ function OrdersIndexPage() {
           </p>
           <Link
             to="/order"
-            className="mt-5 inline-block bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+            className="mt-5 inline-block bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
           >
             {tr("orders.startOrder")}
           </Link>

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
-import { pppBusiness } from "@/config/business";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
+import { pitaBusiness } from "@/config/business";
 
 /**
  * Split auth experience: food/lifestyle panel on desktop, compact focused
@@ -23,7 +23,7 @@ export function AuthShell({
   intro?: string;
   children: ReactNode;
 }) {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const showcase = menuRepository.getPopularItems(locationId, 3);
 
   const benefits = [
@@ -37,15 +37,15 @@ export function AuthShell({
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto grid max-w-[110rem] gap-0 px-0 pt-14 lg:grid-cols-[1fr_1fr] lg:pt-24">
         {/* Desktop brand panel */}
         <aside className="relative hidden overflow-hidden bg-primary p-10 lg:block">
           <p className="font-display text-[0.65rem] uppercase tracking-[0.35em] text-primary-foreground/80">
-            PPP {pppBusiness.shortLocationName}
+            Pi Pita {pitaBusiness.shortLocationName}
           </p>
           <h2 className="mt-2 font-display text-6xl uppercase leading-[0.85] text-primary-foreground">
-            {t("Your PPP.", "Votre PPP.")}
+            {t("Your Pi Pita.", "Votre Pi Pita.")}
             <br />
             {t("Ready when you are.", "Prêt quand vous l'êtes.")}
           </h2>
@@ -82,13 +82,13 @@ export function AuthShell({
           {intro && <p className="mt-2 max-w-md text-sm text-muted-foreground">{intro}</p>}
           <div className="mt-5 max-w-md">{children}</div>
           <p className="mt-6 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-            <Link to="/" className="focus-ppp underline">
-              {t("Back to PPP", "Retour à PPP")}
+            <Link to="/" className="focus-pita underline">
+              {t("Back to Pi Pita", "Retour à Pi Pita")}
             </Link>
           </p>
         </section>
       </main>
-      <PPPFooter />
+      <PitaFooter />
     </div>
   );
 }

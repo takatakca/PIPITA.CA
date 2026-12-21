@@ -9,7 +9,7 @@ export const Route = createFileRoute("/llms.txt")({
     handlers: {
       GET: async () => {
         const brand = currentBrand();
-        const body = brand.id === "ppp" ? hubLlmsTxt() : llmsTxt(brand);
+        const body = brand.id === "pipita" ? hubLlmsTxt() : llmsTxt(brand);
         return new Response(body, {
           headers: {
             "Content-Type": "text/plain; charset=utf-8",

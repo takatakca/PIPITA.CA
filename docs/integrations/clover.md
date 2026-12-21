@@ -35,7 +35,7 @@ tip chosen on the site. Clover receives the food lines, then "Livraison / Delive
    `itemRefUuid`: Clover answers HTTP 400 "Please provide either itemRefUuid or name, price." when a line has both.
    The session lasts 15 minutes.
 3. The webhook gives a payment id and the checkout session id; Clover has no API to read a session. After the
-   APPROVED webhook the site finds the Clover order of that payment, titles it **`🌐 Site web · PPP-AB12C · Marie`**
+   APPROVED webhook the site finds the Clover order of that payment, titles it **`🌐 Site web · PITA-AB12C · Marie`**
    with a pickup / paid note, then fires **one** print (`print_event`: the order printer, and the KDS when it is set
    as order printer). An order already titled is never printed again. The Food Hub kitchen tablet recognises website
    orders by that title (Food Hub task 10, branch `clover-website-menu`).
@@ -68,7 +68,7 @@ server to keep the keys and receive Clover's webhook.
 
 Run it on:
 - **Coolify on the owner's VPS** (fits the migration plan, same server as Food Hub): Node 22, `npm ci && npm run
-  build`, start `node .output/server/index.mjs`, one instance, HTTPS on `pppmtl.com`. Set the variables below in
+  build`, start `node .output/server/index.mjs`, one instance, HTTPS on `pipita.ca`. Set the variables below in
   the app's environment in Coolify.
 
 (Lovable hosting is NOT an option: the owner refused Lovable categorically on 2026-10-26. GitHub → Coolify is the
@@ -82,13 +82,13 @@ Production checkout stays off without `DATABASE_URL` or without `CLOVER_API_TOKE
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | `postgres://ppp_app:…@<db>:5432/pppmtl`, the limited role (docs/DB_ROLLOUT.md). Required for real cards. |
+| `DATABASE_URL` | `postgres://pita_app:…@<db>:5432/pipita`, the limited role (docs/DB_ROLLOUT.md). Required for real cards. |
 | `CLOVER_MERCHANT_ID` | the restaurant's Clover merchant id |
 | `CLOVER_ECOMM_PRIVATE_KEY` | private key of the Ecommerce token of type **Hosted checkout** |
 | `CLOVER_WEBHOOK_SECRET` | the Hosted Checkout webhook **signing secret** |
 | `CLOVER_API_TOKEN` | REST token with Inventory read, Orders read + write, Payments read, Merchant read (live menu, then title + print of each paid order). See the note in section 5. |
 | `CLOVER_ENV` | `sandbox` while testing on a Clover test merchant; leave empty for production |
-| `PUBLIC_SITE_URL` | optional, default `https://pppmtl.com` (Clover's return links) |
+| `PUBLIC_SITE_URL` | optional, default `https://pipita.ca` (Clover's return links) |
 | `CLOVER_TAX_RATES` | optional, e.g. `[{"name":"TPS","rate":500000},{"name":"TVQ","rate":997500}]` (names as in Clover → Taxes) |
 | `CLOVER_PRINT_WEB_ORDERS` | `off` only if Clover already prints these orders by itself (then you would see two tickets) |
 
@@ -100,10 +100,10 @@ Production checkout stays off without `DATABASE_URL` or without `CLOVER_API_TOKE
    [docs](https://docs.clover.com/dev/docs/create-ecommerce-api-tokens)) Your login needs the permission
    *Access Authorizations → Initiate a Token Request*.
 2. **Hosted Checkout page** — Settings → *View all settings* → **Ecommerce** → **Hosted Checkout**:
-   - *Webhook URL*: `https://pppmtl.com/api/public/webhooks/clover` → **Generate** → copy the **Signing secret** →
+   - *Webhook URL*: `https://pipita.ca/api/public/webhooks/clover` → **Generate** → copy the **Signing secret** →
      `CLOVER_WEBHOOK_SECRET` → Save. (`…/webhooks/provider?provider=clover` works too.)
    - *Redirect URLs*: **leave empty** (the dashboard values override the site's own return links).
-   - Logo / colours: PPP's, as you like. Tips: off (pickup).
+   - Logo / colours: Pi Pita's, as you like. Tips: off (pickup).
 3. **Taxes** — Settings → Taxes: TPS 5 % and TVQ 9.975 % must exist (Hosted Checkout only charges rates the merchant
    has).
 4. **REST token** (`CLOVER_API_TOKEN`) — Settings → *View all settings* → **Business Operations** → *API tokens* →
@@ -114,7 +114,7 @@ Production checkout stays off without `DATABASE_URL` or without `CLOVER_API_TOKE
    merchant (auto-refreshed OAuth token). Without any REST token, payments still work and the order is in Clover's
    Orders app, but it is **not printed automatically** and not on the Food Hub tablet.
 5. **Test** (5 minutes): order one small item on the site, pay with a real card, check the ticket at the register
-   (title `🌐 Site web · PPP-…`), check the Food Hub tablet, then refund it in Clover. If two tickets print, set
+   (title `🌐 Site web · PITA-…`), check the Food Hub tablet, then refund it in Clover. If two tickets print, set
    `CLOVER_PRINT_WEB_ORDERS=off`.
 
 ## 6. Owner: change which Clover item a site slot shows
@@ -126,7 +126,7 @@ exact Clover name. Run `npx vitest run`: the test says if an id does not exist o
 **After changing items, prices or options in Clover, the snapshot MUST be refreshed.** The site shows the committed
 snapshot, but checkout re-checks every cart on the live Clover menu: when they differ, customers get "Something
 changed with your order" (2026-10-29: the Oct 7 export snapshot no longer matched 144 of 175 items). Refresh with
-`npm run clover:snapshot -- --url https://pppmtl.com/api/public/clover-menu` (no token needed; or `-- --api` with
+`npm run clover:snapshot -- --url https://pipita.ca/api/public/clover-menu` (no token needed; or `-- --api` with
 `CLOVER_API_TOKEN` and `CLOVER_MERCHANT_ID`), update any `cloverName` the test reports, run `npx vitest run`, push.
 A refused cart logs `checkout.menu_changed` with the item and options that no longer match.
 

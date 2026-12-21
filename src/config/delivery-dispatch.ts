@@ -5,17 +5,17 @@
  * Uber Direct, SkipTheDishes (manual, no public API) or the restaurant's own driver.
  * Credentials are server env vars only (docs/integrations/couriers.md).
  */
-import { pppBusiness } from "@/config/business";
+import { pitaBusiness } from "@/config/business";
 import { RESTAURANT_COORDS } from "@/config/delivery";
 
 export const dispatchPickup = {
-  businessName: "PPP Pizzeria — NDG",
-  street: pppBusiness.address.line1,
-  city: pppBusiness.address.city,
-  province: pppBusiness.address.province,
-  postalCode: pppBusiness.address.postalCode,
+  businessName: "Pi Pita — NDG",
+  street: pitaBusiness.address.line1,
+  city: pitaBusiness.address.city,
+  province: pitaBusiness.address.province,
+  postalCode: pitaBusiness.address.postalCode,
   country: "CA" as const,
-  phoneE164: pppBusiness.phone.e164,
+  phoneE164: pitaBusiness.phone.e164,
   /**
    * The checkout's RESTAURANT_COORDS (OpenStreetMap node 4368685572, 6280 Av. Somerled). Sent to Uber Direct,
    * which recommends coordinates in some regions (https://developer.uber.com/docs/deliveries/get-started), and

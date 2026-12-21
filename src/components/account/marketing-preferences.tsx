@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, Mail, MessageSquare } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import {
   defaultMarketingPreferences,
   marketingPersistenceEnabled,
@@ -13,7 +13,7 @@ import {
  * never claimed as saved unless a real backend is connected.
  */
 export function MarketingPreferencesPanel({ className = "" }: { className?: string }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [prefs, setPrefs] = useState<MarketingPreferences>(defaultMarketingPreferences);
 
   function toggle(channel: MarketingChannel) {
@@ -62,7 +62,7 @@ export function MarketingPreferencesPanel({ className = "" }: { className?: stri
   return (
     <section className={`border border-border bg-card p-5 ${className}`}>
       <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-        {t("PPP Member", "Membre PPP")}
+        {t("Pi Pita Member", "Membre Pi Pita")}
       </p>
       <h2 className="mt-1 font-display text-3xl uppercase leading-none">
         {t("Communication preferences", "Préférences de communication")}
@@ -101,7 +101,7 @@ export function MarketingPreferencesPanel({ className = "" }: { className?: stri
                 checked={granted}
                 onChange={() => toggle(r.id)}
                 disabled={!marketingPersistenceEnabled}
-                className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)] focus-ppp"
+                className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)] focus-pita"
               />
             </li>
           );

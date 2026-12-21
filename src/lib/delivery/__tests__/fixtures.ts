@@ -29,7 +29,7 @@ export const ALL_COURIER_ENV_KEYS = [
   "TWILIO_ACCOUNT_SID",
   "TWILIO_AUTH_TOKEN",
   "TWILIO_FROM_NUMBER",
-  "PPP_OWN_DRIVERS",
+  "PIPITA_OWN_DRIVERS",
   "SKIP_PORTAL_URL",
   "DATABASE_URL",
 ];
@@ -52,7 +52,7 @@ export function paidDeliveryOrder(overrides: Partial<InternalOrder> = {}): Inter
   const id = overrides.id ?? newOrderId();
   return {
     id,
-    orderNumber: "PPP-AB12C",
+    orderNumber: "PITA-AB12C",
     customerId: null,
     locationId: "loc-ndg-somerled",
     providerLocationId: null,

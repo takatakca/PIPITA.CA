@@ -21,7 +21,7 @@ const {
 const { cookieFrom, signValue, verifyValue } = await import("../signed-cookie");
 
 const ISSUER = DEFAULT_TAKATAK_ISSUER;
-const SITE = "https://pppmtl.com";
+const SITE = "https://pipita.ca";
 let key: CryptoKey;
 let jwk: JWK;
 let otherKey: CryptoKey;
@@ -34,9 +34,9 @@ beforeAll(async () => {
 });
 
 function configure() {
-  vi.stubEnv("TAKATAK_OAUTH_CLIENT_ID", "ppp-client");
-  vi.stubEnv("TAKATAK_OAUTH_CLIENT_SECRET", "ppp-secret-value");
-  vi.stubEnv("PPP_ORDER_ACCESS_SECRET", "x".repeat(40));
+  vi.stubEnv("TAKATAK_OAUTH_CLIENT_ID", "pita-client");
+  vi.stubEnv("TAKATAK_OAUTH_CLIENT_SECRET", "pita-secret-value");
+  vi.stubEnv("PIPITA_ORDER_ACCESS_SECRET", "x".repeat(40));
   vi.stubEnv("PUBLIC_SITE_URL", SITE);
 }
 
@@ -65,11 +65,11 @@ async function start(next = "/checkout") {
     new Request(`${SITE}/auth/takatak/start?next=${encodeURIComponent(next)}`),
   );
   const location = new URL(res.headers.get("location")!, SITE);
-  const flowCookie = setCookies(res).get("ppp_takatak_flow")!;
+  const flowCookie = setCookies(res).get("pita_takatak_flow")!;
   return { res, location, flowCookie };
 }
 
-function idToken(claims: Record<string, unknown>, signer = key, aud = "ppp-client") {
+function idToken(claims: Record<string, unknown>, signer = key, aud = "pita-client") {
   return new SignJWT({
     email: "marie@example.com",
     name: "Marie Tremblay",
@@ -107,7 +107,7 @@ function mockTakatak(token: () => Promise<string> | string, tokenStatus = 200) {
 async function callback(params: Record<string, string>, flowCookie: string) {
   return finishTakatakSignIn(
     new Request(`${SITE}/auth/takatak/callback?${new URLSearchParams(params)}`, {
-      headers: { cookie: `ppp_takatak_flow=${flowCookie}` },
+      headers: { cookie: `pita_takatak_flow=${flowCookie}` },
     }),
   );
 }
@@ -127,7 +127,7 @@ describe("signed cookie values", () => {
     expect(verifyValue(forged, k)).toBeNull();
     expect(verifyValue(signValue({ sub: "a", exp: exp - 120 }, k), k)).toBeNull();
     expect(verifyValue("x".repeat(5000), k)).toBeNull();
-    expect(cookieFrom("a=1; ppp_customer=abc.def; b=2", "ppp_customer")).toBe("abc.def");
+    expect(cookieFrom("a=1; pita_customer=abc.def; b=2", "pita_customer")).toBe("abc.def");
   });
 });
 
@@ -159,7 +159,7 @@ describe("Sign in with TAKATAK", () => {
     const { location, flowCookie } = await start("/checkout");
     expect(`${location.origin}${location.pathname}`).toBe(`${ISSUER}/oauth/authorize`);
     const p = location.searchParams;
-    expect(p.get("client_id")).toBe("ppp-client");
+    expect(p.get("client_id")).toBe("pita-client");
     expect(p.get("redirect_uri")).toBe(`${SITE}/auth/takatak/callback`);
     expect(p.get("response_type")).toBe("code");
     expect(p.get("scope")).toBe("openid email profile phone");
@@ -186,7 +186,7 @@ describe("Sign in with TAKATAK", () => {
 
     const token = calls.find((c) => c.url.endsWith("/oauth/token"))!;
     expect((token.init!.headers as Record<string, string>)["Authorization"]).toBe(
-      `Basic ${Buffer.from("ppp-client:ppp-secret-value").toString("base64")}`,
+      `Basic ${Buffer.from("pita-client:pita-secret-value").toString("base64")}`,
     );
     const body = new URLSearchParams(String(token.init!.body));
     expect(body.get("grant_type")).toBe("authorization_code");
@@ -201,7 +201,7 @@ describe("Sign in with TAKATAK", () => {
       phone: "+15145550100",
     });
     // The flow cookie is cleared.
-    expect(setCookies(res).get("ppp_takatak_flow")).toBe("");
+    expect(setCookies(res).get("pita_takatak_flow")).toBe("");
   });
 
   it("refuses a wrong state, a replayed nonce, a forged signature or another app's token", async () => {

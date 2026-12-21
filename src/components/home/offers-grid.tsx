@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BadgePercent } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { getDiscountedItems } from "@/lib/promotions";
 import { MenuRail } from "@/components/menu/menu-rail";
 import { ProductCard } from "@/components/menu/product-card";
@@ -10,7 +10,7 @@ import type { MenuItem } from "@/data/menu";
 
 /** Only real catalog discounts (compare-at price published) are shown. */
 export function OffersGrid() {
-  const { locationId, t } = usePPP();
+  const { locationId, t } = usePita();
   const deals = getDiscountedItems(locationId);
   const [active, setActive] = useState<MenuItem | null>(null);
   if (deals.length === 0) return null;
@@ -31,7 +31,7 @@ export function OffersGrid() {
         action={
           <Link
             to="/offers"
-            className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
+            className="text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-pita"
           >
             {t("All offers", "Toutes les offres")}
           </Link>

@@ -1,23 +1,23 @@
 /**
- * PPPMTL PostgreSQL connection. SERVER ONLY.
+ * PIPITA PostgreSQL connection. SERVER ONLY.
  *
- *   DATABASE_URL   postgres://ppp_app:…@<host>:5432/pppmtl — the limited application role (no SUPERUSER,
+ *   DATABASE_URL   postgres://pita_app:…@<host>:5432/pipita — the limited application role (no SUPERUSER,
  *                  no BYPASSRLS), never the migration/admin user. Schema: db/migrations/0001 → 0003.
- *   PPP_TENANT_ID  optional; the restaurant tenant this deployment serves (default "pppmtl").
+ *   PIPITA_TENANT_ID  optional; the restaurant tenant this deployment serves (default "pipita").
  *
  * The tenant is server configuration for this single-merchant site: one Clover merchant, one tenant. It is never
- * read from the browser. When TAKATAK entitlements serve several restaurants, they replace pppTenantId().
+ * read from the browser. When TAKATAK entitlements serve several restaurants, they replace pitaTenantId().
  *
  * `pg` is imported lazily so no driver code can reach a browser bundle.
  */
-import type { PppSqlPool } from "./postgres-transactions.server";
+import type { PitaSqlPool } from "./postgres-transactions.server";
 
 export function durableOrderStoreConfigured(): boolean {
   return Boolean(process.env["DATABASE_URL"]?.trim());
 }
 
-export function pppTenantId(): string {
-  return process.env["PPP_TENANT_ID"]?.trim() || "pppmtl";
+export function pitaTenantId(): string {
+  return process.env["PIPITA_TENANT_ID"]?.trim() || "pipita";
 }
 
 interface PgPoolLike {
@@ -40,12 +40,12 @@ async function createPool(connectionString: string): Promise<PgPoolLike> {
     statement_timeout: 10_000,
   });
   // An idle client dropped by PostgreSQL (restart, network) must not crash the web server.
-  pool.on("error", (error) => console.error("[ppp-db] idle client error:", error.message));
+  pool.on("error", (error) => console.error("[pita-db] idle client error:", error.message));
   return pool;
 }
 
 /** The shared pool, created on first use. Rejects when DATABASE_URL is not set. */
-export async function pppDatabasePool(): Promise<PppSqlPool> {
+export async function pitaDatabasePool(): Promise<PitaSqlPool> {
   const connectionString = process.env["DATABASE_URL"]?.trim();
   if (!connectionString) throw new Error("DATABASE_URL is not configured");
   if (!poolPromise) {
@@ -69,7 +69,7 @@ export async function pppDatabasePool(): Promise<PppSqlPool> {
   };
 }
 
-export async function closePppDatabaseForTests(): Promise<void> {
+export async function closePitaDatabaseForTests(): Promise<void> {
   const pending = poolPromise;
   poolPromise = null;
   if (pending) await (await pending).end();

@@ -17,7 +17,7 @@ import {
   Store,
   User,
 } from "lucide-react";
-import { usePPP, type SupportOrderChannel } from "@/context/ppp-store";
+import { usePita, type SupportOrderChannel } from "@/context/pita-store";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { orderingChannels } from "@/config/external-presence";
 import { trackSupportRouted } from "@/lib/analytics";
@@ -25,7 +25,12 @@ import { trackSupportRouted } from "@/lib/analytics";
 type Channel = SupportOrderChannel;
 
 const CHANNELS: { id: Channel; labelEn: string; labelFr: string; icon: typeof Store }[] = [
-  { id: "direct", labelEn: "PPP Direct (this site)", labelFr: "PPP Direct (ce site)", icon: Store },
+  {
+    id: "direct",
+    labelEn: "Pi Pita Direct (this site)",
+    labelFr: "Pi Pita Direct (ce site)",
+    icon: Store,
+  },
   { id: "phone", labelEn: "Called it in", labelFr: "Commandé par téléphone", icon: Phone },
   { id: "uber_eats", labelEn: "Uber Eats", labelFr: "Uber Eats", icon: Package },
   { id: "doordash", labelEn: "DoorDash", labelFr: "DoorDash", icon: Package },
@@ -114,11 +119,11 @@ const THIRD_PARTY_ISSUES: {
 /**
  * Full "Where did you order?" → issue-type decision tree.
  * Marketplace orders are always deep-linked to that marketplace's own
- * support/help destination — PPP never claims it can refund, cancel or
- * track a marketplace order. First-party issues route to PPP phone/contact.
+ * support/help destination — Pi Pita never claims it can refund, cancel or
+ * track a marketplace order. First-party issues route to Pi Pita phone/contact.
  */
 export function SupportRouter() {
-  const { t, setSupportContext, lastSupportChannel, lastSupportLocationId } = usePPP();
+  const { t, setSupportContext, lastSupportChannel, lastSupportLocationId } = usePita();
   const [channel, setChannel] = useState<Channel | null>(lastSupportChannel ?? null);
   const [issue, setIssue] = useState<Issue | "food" | "delivery" | null>(null);
   const [locSlug, setLocSlug] = useState<string>(
@@ -158,7 +163,7 @@ export function SupportRouter() {
         <button
           type="button"
           onClick={reset}
-          className="press-tap mb-3 inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground focus-ppp"
+          className="press-tap mb-3 inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground focus-pita"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {t("Start over", "Recommencer")}
@@ -184,7 +189,7 @@ export function SupportRouter() {
                 key={c.id}
                 type="button"
                 onClick={() => pickChannel(c.id)}
-                className="press-tap flex flex-col items-start gap-2 border border-border p-3 text-left transition-colors hover:border-primary focus-ppp"
+                className="press-tap flex flex-col items-start gap-2 border border-border p-3 text-left transition-colors hover:border-primary focus-pita"
               >
                 <Icon className="h-4 w-4 text-primary" />
                 <span className="font-display text-sm uppercase leading-tight">
@@ -206,7 +211,7 @@ export function SupportRouter() {
                 key={opt.id}
                 type="button"
                 onClick={() => setIssue(opt.id)}
-                className="press-tap flex flex-col items-start gap-2 border border-border p-3 text-left transition-colors hover:border-primary focus-ppp"
+                className="press-tap flex flex-col items-start gap-2 border border-border p-3 text-left transition-colors hover:border-primary focus-pita"
               >
                 <Icon className="h-4 w-4 text-primary" />
                 <span className="font-display text-xs uppercase leading-tight">
@@ -229,7 +234,7 @@ export function SupportRouter() {
           </p>
           <Link
             to="/contact"
-            className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+            className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
           >
             <Store className="h-4 w-4" />
             {t("Go to Contact", "Aller à Contact")}
@@ -243,8 +248,8 @@ export function SupportRouter() {
         <div className="mt-4 border border-border bg-background p-3 sm:p-4">
           <p className="text-sm text-muted-foreground">
             {t(
-              `This order was placed through ${marketplace.name}. Order tracking, courier issues, cancellations and marketplace refunds are handled through ${marketplace.name} — PPP cannot refund, cancel or track an order placed on another platform.`,
-              `Cette commande a été passée via ${marketplace.name}. Le suivi de commande, les problèmes de livreur, les annulations et les remboursements sont gérés par ${marketplace.name} — PPP ne peut pas rembourser, annuler ni suivre une commande passée sur une autre plateforme.`,
+              `This order was placed through ${marketplace.name}. Order tracking, courier issues, cancellations and marketplace refunds are handled through ${marketplace.name} — Pi Pita cannot refund, cancel or track an order placed on another platform.`,
+              `Cette commande a été passée via ${marketplace.name}. Le suivi de commande, les problèmes de livreur, les annulations et les remboursements sont gérés par ${marketplace.name} — Pi Pita ne peut pas rembourser, annuler ni suivre une commande passée sur une autre plateforme.`,
             )}
           </p>
           {marketplace.supportUrl ? (
@@ -253,7 +258,7 @@ export function SupportRouter() {
               target="_blank"
               rel="noreferrer"
               onClick={() => trackSupportRouted("location")}
-              className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               {t(`Open ${marketplace.name} support`, `Ouvrir le support ${marketplace.name}`)}
               <ExternalLink className="h-4 w-4" />
@@ -269,13 +274,13 @@ export function SupportRouter() {
         </div>
       )}
 
-      {/* Third-party: food quality → PPP can take feedback, but not refund the marketplace order */}
+      {/* Third-party: food quality → Pi Pita can take feedback, but not refund the marketplace order */}
       {isThirdParty && issue === "food" && marketplace && (
         <div className="mt-4 border border-border bg-background p-3 sm:p-4">
           <p className="text-sm text-muted-foreground">
             {t(
-              `Because this order was placed through ${marketplace.name}, delivery, payment and refunds stay with ${marketplace.name}. PPP can still hear about a food quality issue so the kitchen can fix it going forward.`,
-              `Comme cette commande a été passée via ${marketplace.name}, la livraison, le paiement et les remboursements restent gérés par ${marketplace.name}. PPP peut tout de même recevoir vos commentaires sur la qualité de la nourriture pour que la cuisine s'améliore.`,
+              `Because this order was placed through ${marketplace.name}, delivery, payment and refunds stay with ${marketplace.name}. Pi Pita can still hear about a food quality issue so the kitchen can fix it going forward.`,
+              `Comme cette commande a été passée via ${marketplace.name}, la livraison, le paiement et les remboursements restent gérés par ${marketplace.name}. Pi Pita peut tout de même recevoir vos commentaires sur la qualité de la nourriture pour que la cuisine s'améliore.`,
             )}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -284,7 +289,7 @@ export function SupportRouter() {
                 href={marketplace.supportUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="press-tap inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
+                className="press-tap inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-sm uppercase leading-none text-primary-foreground focus-pita"
               >
                 {t(`Open ${marketplace.name} support`, `Ouvrir le support ${marketplace.name}`)}
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -292,16 +297,16 @@ export function SupportRouter() {
             )}
             <Link
               to="/contact"
-              className="press-tap inline-flex items-center gap-2 border border-border px-4 py-3 font-display text-sm uppercase leading-none text-foreground hover:border-primary focus-ppp"
+              className="press-tap inline-flex items-center gap-2 border border-border px-4 py-3 font-display text-sm uppercase leading-none text-foreground hover:border-primary focus-pita"
             >
-              {t("Tell PPP about the food", "Parler de la nourriture à PPP")}
+              {t("Tell Pi Pita about the food", "Parler de la nourriture à Pi Pita")}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       )}
 
-      {/* First-party (direct/phone) resolved issue → PPP phone/contact/callback */}
+      {/* First-party (direct/phone) resolved issue → Pi Pita phone/contact/callback */}
       {isFirstParty && issue !== null && (
         <div className="mt-4 border border-border bg-background p-3 sm:p-4">
           <label className="block">
@@ -315,7 +320,7 @@ export function SupportRouter() {
                 const loc = restaurantLocations.find((l) => l.slug === e.target.value);
                 if (loc) setSupportContext(channel!, loc.id);
               }}
-              className="mt-1.5 w-full border border-border bg-card px-3 py-2 text-sm focus-ppp"
+              className="mt-1.5 w-full border border-border bg-card px-3 py-2 text-sm focus-pita"
             >
               {restaurantLocations.map((l) => (
                 <option key={l.slug} value={l.slug}>
@@ -333,12 +338,12 @@ export function SupportRouter() {
                 )
               : issue === "account_rewards"
                 ? t(
-                    "Account and rewards questions are best handled through Contact so PPP can look into your account.",
-                    "Les questions de compte et de récompenses sont mieux traitées via Contact afin que PPP puisse consulter votre compte.",
+                    "Account and rewards questions are best handled through Contact so Pi Pita can look into your account.",
+                    "Les questions de compte et de récompenses sont mieux traitées via Contact afin que Pi Pita puisse consulter votre compte.",
                   )
                 : t(
-                    "This order was placed directly with PPP. Call the restaurant with your order details, or send it through Contact.",
-                    "Cette commande a été passée directement chez PPP. Appelez le restaurant avec les détails de votre commande, ou envoyez-les via Contact.",
+                    "This order was placed directly with Pi Pita. Call the restaurant with your order details, or send it through Contact.",
+                    "Cette commande a été passée directement chez Pi Pita. Appelez le restaurant avec les détails de votre commande, ou envoyez-les via Contact.",
                   )}
           </p>
 
@@ -346,7 +351,7 @@ export function SupportRouter() {
             <a
               href={`tel:${activeLocation.phone.e164}`}
               onClick={() => trackSupportRouted("phone_order")}
-              className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="press-tap mt-3 inline-flex items-center gap-2 bg-primary px-4 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               <PhoneCall className="h-4 w-4" />
               {activeLocation.phone.display}
@@ -363,7 +368,7 @@ export function SupportRouter() {
             <Link
               to="/contact"
               onClick={() => trackSupportRouted("general")}
-              className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-accent underline focus-ppp"
+              className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-accent underline focus-pita"
             >
               <MapPin className="h-3.5 w-3.5" />
               {t("Full location contact info", "Coordonnées complètes de l'emplacement")}
@@ -371,7 +376,7 @@ export function SupportRouter() {
             {issue === "account_rewards" && (
               <Link
                 to="/faq"
-                className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-accent underline focus-ppp"
+                className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-accent underline focus-pita"
               >
                 <Gift className="h-3.5 w-3.5" />
                 {t("Rewards FAQ", "FAQ récompenses")}

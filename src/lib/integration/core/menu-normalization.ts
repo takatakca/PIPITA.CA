@@ -1,5 +1,5 @@
 /**
- * PPP-owned provider-neutral menu validation and normalization.
+ * Pi Pita-owned provider-neutral menu validation and normalization.
  * Food Hub can reuse these rules without adopting a third-party schema.
  * No credentials, web requests, or changes to the published Clover catalog.
  */
@@ -10,7 +10,10 @@ import type {
   UniversalProduct,
 } from "./contracts";
 import { imageRepository } from "./images";
-import { pppCategoryForProviderRef, pppProductForProviderRef } from "@/config/integration-menu-map";
+import {
+  pitaCategoryForProviderRef,
+  pitaProductForProviderRef,
+} from "@/config/integration-menu-map";
 
 export interface MenuValidationIssue {
   entity: "category" | "product" | "modifier";
@@ -118,9 +121,9 @@ export function validateProviderMenu(menu: UniversalMenu): MenuValidationResult 
 }
 
 export interface NormalizedProduct extends UniversalProduct {
-  pppProductId: string;
+  pitaProductId: string;
   providerProductId: string;
-  pppCategoryId: string;
+  pitaCategoryId: string;
   displayImageUrl: string;
   displayImageSource: string;
 }
@@ -130,7 +133,7 @@ export interface NormalizedMenu {
   provider: IntegrationProviderId;
   categories: Array<
     UniversalCategory & {
-      pppCategoryId: string;
+      pitaCategoryId: string;
       providerCategoryId: string;
     }
   >;
@@ -138,7 +141,7 @@ export interface NormalizedMenu {
   syncedAt: string;
 }
 
-/** Stable PPP IDs and approved-first imagery; no untrusted CDN hotlinking. */
+/** Stable Pi Pita IDs and approved-first imagery; no untrusted CDN hotlinking. */
 export function normalizeMenu(
   menu: UniversalMenu,
   validated: MenuValidationResult,
@@ -149,7 +152,7 @@ export function normalizeMenu(
     provider: menu.provider,
     categories: validated.categories.map((c) => ({
       ...c,
-      pppCategoryId: pppCategoryForProviderRef(c.externalId ?? c.id) ?? c.id,
+      pitaCategoryId: pitaCategoryForProviderRef(c.externalId ?? c.id) ?? c.id,
       providerCategoryId: c.externalId ?? c.id,
     })),
     products: validated.products.map((p) => {
@@ -161,9 +164,9 @@ export function normalizeMenu(
       });
       return {
         ...p,
-        pppProductId: pppProductForProviderRef(providerProductId, locationId) ?? p.id,
+        pitaProductId: pitaProductForProviderRef(providerProductId, locationId) ?? p.id,
         providerProductId,
-        pppCategoryId: pppCategoryForProviderRef(p.categoryId) ?? p.categoryId,
+        pitaCategoryId: pitaCategoryForProviderRef(p.categoryId) ?? p.categoryId,
         displayImageUrl: image.url,
         displayImageSource: image.source,
       };

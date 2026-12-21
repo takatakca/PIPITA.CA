@@ -1,1301 +1,461 @@
-## GoogleAds — 14 décembre 2026, 18 h 50
+# Pi Pita (pipita.ca) — passation / état vérifié
+
+Dernière mise à jour : 2026-12-06 — Taktak.
+
+## Méthode (ordre de Matt, 2026-12-05)
+Clone complet de la base `takatakca/pppmtl` (commit de référence `db018e1`), puis changement du logo, du nom (PPP → Pi Pita), des textes de marque, du menu et des données. Rien d'autre n'est réinventé.
+
+## Fait et vérifié (exécuté sur cette branche)
+- Copie de l'app : `src/`, `public/`, `db/`, `scripts/`, configs, CI. Marque unique `pipita`, par défaut pour tout hôte.
+- Données canoniques : 450-999-4999 ; NDG 6280 av. Somerled H3X 2B6 ; Saint-Léonard 5839 rue Jean-Talon E H1S 1M4 ; heures 11 h–23 h aux deux emplacements ; Hochelaga et Léger retirés.
+- Identifiants renommés : `pita*`, préfixe de commande `PITA-`, variables d'environnement `PIPITA_*`, secrets CI `PIPITA_*`.
+- `bun install --frozen-lockfile` ; `tsc --noEmit` : 0 erreur ; `eslint` : 0 erreur (21 avertissements hérités) ; `vitest` : 286 réussis, 14 ignorés (tests PostgreSQL sans `DATABASE_URL`) ; `vite build` (preset node-server) : réussi.
+
+## Non repris de pppmtl (volontairement)
+`QUADRO-HOLDINGS/` (factures), `mobile/` (app mobile PPP), documents marketing/SOCIO propres à PPP, `docs/agent-notes/`.
+
+## Blocages / à décider (Matt)
+1. **Logo officiel** : aucun fichier de logo Pi Pita trouvé (Drive : « logo texte, pastille P »). Le logo actuel est la marque texte générée par le système de marques (`brand-mark.ts`). Fournir le fichier officiel (Canva) pour le remplacer dans `public/brand/` et `public/icons/`.
+2. **Heures NDG** : la directive de Matt (2026-12-05) dit 11 h–23 h partout sauf PPP NDG (16 h–3 h). La fiche maître Drive (règle clone de Pierre, 2026-11-05) et Google/Apple Maps affichent 16 h–3 h pour Pi Pita NDG. Appliqué : 11 h–23 h (directive la plus récente). À confirmer.
+3. **Menu et prix v3** : le site utilise le catalogue Clover partagé (`src/data/clover/inventory.snapshot.json`, instantané du 2026-10-29) ; prix = prix en succursale Clover. Le flux Drive `flux-google-merchant-pipita.csv` (198 produits) est à rapprocher de ce catalogue ; les photos « À HÉBERGER » ne sont pas incluses.
+4. **Réseaux sociaux** : seul TikTok @pipita.ca est confirmé. Facebook, Instagram, X : masqués tant que les URL ne sont pas confirmées.
+5. **DoorDash / Skip** : non liés (statut Inactif / non vérifié en direct). Uber Eats NDG lié (visible).
+6. **Dépôt public** : `COMPANY-INFORMATION.md` contient les numéros TPS/TVQ dans un dépôt public (déjà signalé pour QUADROHOLDING par Codex, 2026-12-05). Décision de Matt requise ; rien retiré sans son accord.
+7. **Déploiement** : non fait (aucun achat, rien d'envoyé). Coolify + PostgreSQL + secrets Clover restent à configurer par Matt.
+8. **Textes de marque** : voir la PR pour ce qui est réécrit ; reste à relire les textes longs (à propos, aide, FAQ) pour le ton de la marque.
+
+## Mise à jour Taktak — 2026-12-06 (après PR #1)
+- Retiré: histoire PPP non vérifiée pour Pi Pita (Montréal-Nord, Sainte-Catherine, Hochelaga) dans story-band, about, around-the-web, locations (méta), support (FAQ), careers; « boisson » → « breuvage » (libellés Clover FR + feed).
+- Heures: Drive (FICHE MAÎTRE, addendum 2026-11-05, règle clone de Pierre) = NDG 16 h–3 h, Saint-Léonard 11 h–23 h. L'ordre de Matt du 2026-12-05/06 = 11 h–23 h pour Pi Pita (16 h–3 h = PPP NDG seulement). Le code applique l'ordre de Matt; **conflit de sources à confirmer par Matt** (Google/Apple Maps affichent 16 h–3 h).
+- Menu: la règle clone du Drive dit « même menu partout »; les termes pizza/poulet/poutine restent donc dans le menu issu du catalogue Clover maître v3 (non modifié ici). Les prix v3 doivent être vérifiés par Matt contre Clover (snapshot 2026-10-29).
+- Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. **Rien de vérifié en direct** (déploiement Coolify/PostgreSQL/Clover = infrastructure de Matt).
+— Taktak
+
+
+## Reprise de finalisation — 2026-12-08
+
+- Dépôt confirmé : `takatakca/PIPITA.CA`, branche `taktak/clone-pppmtl-pipita`, PR brouillon #1 vers `main`. La PR reste ouverte et non fusionnée.
+- Reprise exacte du HEAD précédent `bf52a0d34cba6cbac64a23df6d9b7fd43be2f11f`. CI du 2026-12-07 : job Typecheck/lint/tests/build réussi, job PostgreSQL échoué sur une seule assertion de format du titre Clover dans `durable-orders.pg.test.ts:205`; le code exécutait bien le titre, mais le test attendait `Pi Pita-` alors que le contrat et la séquence de commande utilisent `PITA-`.
+- Correctif ciblé appliqué sur la même branche : assertion attend maintenant `🌐 Site web · PITA-`. Commit `6c6b8d5a7733bdcd8a56bf89b7448e6bc2e2519f`. Aucun code de production ni secret modifié. À la dernière vérification, aucun nouveau run CI/status associé au nouveau SHA n'était visible; correctif NON encore validé par CI.
+- Google Drive n'est pas accessible dans cette session : le connecteur Google Drive est désactivé par l'administrateur (DISABLED_BY_ADMIN / NOT_AVAILABLE). Les notes Drive n'ont donc pas pu être relues ni mises à jour. Ne pas prétendre le contraire.
+- Analyse concurrent mise à jour le 2026-12-08 à partir du site officiel Boustan : commande en ligne, application de fidélité (points, récompenses, favoris, commandes planifiées, deals flash), constructeur de repas, traiteur/Party Pak, communication des options halal/végétariennes/véganes/sans gluten (FAQ en contradiction à contrôler pour le sans gluten). Références: https://www.eatboustan.com/fr et https://www.eatboustan.com/faq. Recommandations pour Pi Pita : renforcer visibilité des récompenses et des offres; envisager une page/formulaire traiteur et commandes de groupe sans inventer prix; ne publier allergènes/certifications qu'après validation cuisine.
+- Bloqueurs inchangés : confirmation Matt des heures NDG (11–23 h ordre du 05/12 contre fiche maître Google Drive et Google/Apple Maps 16–3 h); validation menu/prix v3 versus Clover; logo officiel; confirmation des profils sociaux et plateformes (TikTok seul confirmé; Uber Eats NDG lié; DoorDash/Skip non confirmés); secrets Clover et DATABASE_URL/Coolify; vérification en direct du déploiement et du flux paiement/commande/print; textes longs de marque.
+- Le workflow de déploiement GitHub Actions est opt-in et ne doit pas être activé en parallèle du déploiement natif Coolify. Aucun déploiement déclenché ici. Aucune charge réelle, aucun paiement, aucune communication externe effectuée.
+- Domaine pipita.ca est mentionné comme existant dans les notes de déploiement, mais le déploiement actif doit être confirmé dans Coolify; l'ancien état de la production ne vaut pas preuve du SHA actuel.
+
+- Contrôle de visibilité publique (index tiers, scan du 2026-11-18 retrouvé le 2026-12-08) : le site pipita.ca était lisible avec 198 prix et un lien de commande Clover, mais l'index attribue des données erronées/historiques (nom « PI-PITA Libanais », 24/7, téléphone 450-999-3999, adresse 6241 boul. Léger) et note l'absence de données structurées complètes et de llms.txt. Ne pas reprendre ces données. Actions SEO techniques proposées après validation des faits : JSON-LD LocalBusiness/Restaurant avec les deux adresses/heures/téléphone canoniques, corriger toute donnée historique exposée, ajouter llms.txt et vérifier HTTPS/canonical. Le scan tiers signale HTTPS non fonctionnel à sa date de mesure; état actuel non vérifié depuis l'origine.
+- Vérification directe de `https://pipita.ca/` le 2026-12-08 (page indexée/crawlée 3 jours auparavant) : site public répond et affiche la marque Pi Pita, menu complet, lien Clover et liens Uber Eats/DoorDash pour les deux emplacements. Écarts LIVE visibles à corriger après validation canonique : NDG affiche H4B 2V5 alors que COMPANY-INFORMATION.md v3 donne H3X 2B6; téléphone Contact affiche +1 514-458-4587 alors que la donnée groupe/restaurants canonique donne +1 450-999-4999 (le WhatsApp utilise le numéro canonique). Les heures ne sont pas affichées dans le contenu extrait. Le lien Facebook en tête ne peut pas être validé depuis la page. Ne pas éditer ces faits sans résolution selon l'ordre « lire la donnée vivante et demander à Matt en cas de conflit ».
+- Cette lecture directe contredit le rapport de scan tiers du 18 novembre concernant HTTPS non fonctionnel : le site a été ouvert en HTTPS aujourd'hui. HTTPS répond donc à l'instant de la consultation; l'ancien signal du scan est historique.
+- CI déclenchée pour HEAD `7c464b871c7c87d62b3fdda0a0ba811b37dacbf7` (run 48167533039) était en attente au dernier contrôle; aucune validation verte encore. PR #1 reste brouillon.
+
+
+## Reprise de finalisation — 2026-12-09 (Montréal)
+
+### Vérifications nouvelles
+- GitHub Actions run `48167614010` (`PIPITA CI`) terminé avec succès sur le HEAD source de la PR avant cette mise à jour documentaire. Les deux jobs sont `success` :
+  - `Typecheck, lint, tests and server build` : tous les steps terminés avec succès.
+  - `PostgreSQL schema and tenant isolation` : migrations SQL et tests d'isolation, paiements atomiques, leasing/fulfillment exécutés sur PostgreSQL 16 éphémère; tous les steps réussis.
+- Cette CI valide le code et les tests dans un environnement jetable; elle ne prouve PAS qu'une base PostgreSQL de production existe, que 0001–0003 y sont appliquées, ni que le runtime Coolify utilise `DATABASE_URL`.
+- Revue source actuelle : `database.server.ts` crée le pool à partir de `DATABASE_URL`; `durable-orders.server.ts` persiste les commandes Clover et exécute l'outbox; `src/server.ts` démarre le worker si `DATABASE_URL` est présent. `cloverCheckoutConfigured` refuse la production sans PostgreSQL configuré, token REST Clover et identifiants Hosted Checkout/webhook. Les valeurs runtime Coolify n'ont pas été lues; aucune preuve de configuration réelle.
+- `docs/DB_ROLLOUT.md` continue d'indiquer que les migrations ne sont pas confirmées appliquées sur une base LIVE. Les tests CI ne lèvent pas ce blocage.
+- Audit concurrent Boustan rafraîchi sur la page officielle FR (crawl récent consulté le 2026-12-09) : mode « humeur » qui segmente les occasions, commande en ligne, bols personnalisables, app/fidélité avec points et offres flash, créateur de traiteur. Pi Pita a déjà commande en ligne, récompenses/offres et cartes-cadeaux selon la base du projet; aucun service traiteur Pi Pita n'est confirmé. Ne pas publier de promesse traiteur ni collecter/transmettre des demandes sans validation du propriétaire. Source : https://www.eatboustan.com/fr.
+- Audit public : la page d'accueil pipita.ca est accessible via index web et présente le menu, Clover pickup et liens Uber Eats/DoorDash pour NDG et Saint-Léonard. La copie indexée indique NDG H4B 2V5 et contact +1 514-458-4587, WhatsApp +1 450-999-4999. Le fichier maître `COMPANY-INFORMATION.md` donne NDG H3X 2B6 et téléphone +1 450-999-4999. Le code maître impose l'arrêt en cas de conflit : aucune donnée publique modifiée.
+- Les endpoints `/healthz`, `/menu`, `/robots.txt` et `/llms.txt` n'ont pas pu être récupérés par les outils de vérification externes; le runtime isolé ne résout pas pipita.ca. Ce n'est pas une preuve que le site est hors ligne. Le SHA actuellement servi et le déploiement Coolify restent inconnus.
+- Google Drive : plugin `google-drive` retourné `DISABLED_BY_ADMIN`, installation `NOT_AVAILABLE`. Impossible de relire ou modifier le miroir Drive. La tentative d'accès au navigateur connecté a échoué (session indisponible). Le document maître cité dans les notes : https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit.
+- Coolify : aucun connecteur Coolify disponible; aucune session navigateur exploitable. Le site historique décrit dans les notes est associé à l'application Coolify `pipita`, mais son état actuel, les variables runtime et le SHA déployé ne sont pas vérifiables depuis cette session.
+- Les issues #5/#6/#13 citées par l'ancien runbook pointent vers `takatakca/pipita`, dépôt non accessible par l'installation GitHub connectée (seul `takatakca/PIPITA.CA` est disponible). Leur état actuel ne peut pas être affirmé.
+- PR #1 reste ouverte et brouillon. Le run CI vert autorise le contrôle qualité source, mais ne résout pas les données commerciales contradictoires, les accès infrastructure, les migrations LIVE et le test transactionnel.
+- Aucun merge, déploiement, paiement, changement de données publiques ni message externe effectué. Le paiement live doit rester fermé jusqu'à preuve du DB/runtime/merchant et aux tests de bout en bout.
+
+
+## Vérification supplémentaire — 2026-12-09
+
+- Correctif utile de contenu/SEO appliqué dans `src/routes/offers.tsx` (commit `d900042da4aff30a382952b61a80ebe1a0ce34af`) : les métadonnées et le texte de la page Offres ne prétendent plus que les rabais ne concernent que NDG/Somerled; le composant calcule déjà les rabais selon l'emplacement sélectionné. Les libellés sont maintenant génériques et cohérents avec le sélecteur.
+- CI complète du HEAD de ce correctif : run `48250188010`, conclusion `success`, les deux jobs réussis. Le job PostgreSQL a exécuté les migrations 0001–0004 et les probes tenant/payment/fulfillment plus les tests d'intégration persistante comme rôle limité. Cela reste un PostgreSQL éphémère CI, pas la DB de production.
+- Audit concurrence : `src/routes/rewards.tsx` est explicitement un écran d'attente; le texte dit qu'aucun point n'est accumulé/comptabilisé et que l'inscription n'est pas disponible. Boustan a une fidélité opérationnelle (points/récompenses). Pi Pita ne peut pas être présenté comme égal sur ce point tant que Matt n'a pas validé le programme, ses règles et son intégration au backend/point de vente.
+- Routes SEO déjà présentes dans le code source : `src/routes/llms[.]txt.ts` et `src/routes/robots[.]txt.ts`; la route par emplacement `locations.$slug.tsx` génère déjà un `Restaurant` JSON-LD. L'accès public à ces endpoints n'a pas été vérifié par les outils externes; la tâche n'est donc pas « créer llms.txt », mais confirmer le rendu du build déployé.
+- Écart de disponibilité entre source PR et page publique indexée : `src/config/locations.ts` configure Saint-Léonard avec `ordering: emptyOrdering` et `menuScope: "not-published"`, alors que le crawl public antérieur affiche Uber Eats et DoorDash pour Saint-Léonard. Confirmer les vrais liens et le menu avant de les activer dans la branche; ne pas inventer des destinations.
+- Contenu long : `about.tsx` conserve du code conditionnel pour l'histoire Montréal-Nord, mais la liste de lieux courants de cette branche ne contient que NDG et Saint-Léonard; vérifier que la section ne s'affiche pas à tort. Les récompenses inactives et le service traiteur non confirmé doivent rester transparents.
+- Blocage release inchangé : Coolify/DB production/secret runtime et SHA déployé non accessibles; Google Drive désactivé administrativement; données de contact/adresse publiques divergentes; parcours réel de paiement, webhook, cuisine, remboursement et reprise après redémarrage non testé. Aucun merge/deploy/paiement/message externe.
+
+
+## Vérification de reprise — 2026-12-09 (données publiques et accès)
+
+- Relecture de ce handoff, de WORKLOG.md, de COMPANY-INFORMATION.md v3, de src/config/locations.ts et de docs/DB_ROLLOUT.md sur la branche de la PR avant cette intervention.
+- GitHub PR #1 : toujours ouverte, brouillon, non fusionnée; HEAD observé avant ces notes : 489827b931132452d969448e4273b8c8a7525fe3. Workflow PIPITA CI run 48250368420 : completed/success sur ce HEAD (jobs Node et PostgreSQL). Cette CI reste une preuve sur PostgreSQL 16 éphémère, pas sur la DB LIVE.
+- Nouvelle vérification web des faits NDG : le Business/Places index renvoie 6280 Avenue Somerled, Montréal QC H3X 2B6, téléphone +1 450-999-4999; PagesJaunes consulté récemment donne aussi H3X 2B6, +1 450-999-4999 et 11:00–23:00. ON2GO donne H3X 2B6 mais des heures 16:30–03:15. D'autres listings indexés affichent H3X 2B6 et 16:30–03:00.
+- Écart site/fiche : les captures indexées du site pipita.ca précédemment consultées montrent H4B 2V5 et +1 514-458-4587, tandis que COMPANY-INFORMATION.md v3 et plusieurs fiches récentes concordent sur H3X 2B6 et +1 450-999-4999. Le code postal H3X est fortement corroboré; toutefois, la règle maîtresse « lire la donnée réelle de l'emplacement et, en cas de conflit, STOP et demander à Matt » empêche de modifier la source de vérité ou d'affirmer une résolution commerciale sans validation du propriétaire. Téléphone : même règle, car le site live est en désaccord.
+- Heures : conflit non résolu. COMPANY-INFORMATION.md v3 contient une exception PPP NDG 16:00–03:00; le handoff précédent documente un ordre plus récent de Matt du 2026-12-05/06 demandant 11:00–23:00 pour Pi Pita; des listings actuels sont contradictoires (11:00–23:00, 16:00–03:00, 16:30–03:15). Il faut une confirmation explicite de Matt pour NDG. La configuration de la branche suit pour l'instant l'ordre le plus récent déjà consigné; aucun changement d'heures fait dans cette reprise.
+- src/config/locations.ts sur la branche confirme NDG piloté par pitaBusiness; Saint-Léonard est ordering: emptyOrdering et menuScope: not-published. Ne pas réactiver les canaux SL à partir d'un crawl public seul.
+- docs/DB_ROLLOUT.md confirme explicitement que les migrations LIVE ne sont pas appliquées/vérifiées par cet agent. Le code/CI ne suffit pas pour déclarer la DB ou les paiements prêts.
+- Accès manquants, confirmés à cette reprise : Google Drive renvoie DISABLED_BY_ADMIN / NOT_AVAILABLE (impossible de relire/écrire les notes maîtres); aucun connecteur/session Coolify; aucun accès direct ou identifiant de connexion à la base PostgreSQL de production; aucun accès Clover merchant/sandbox/API/webhook permettant de confirmer merchant, inventaire ou commandes réelles. Aucune valeur secrète n'a été demandée ni copiée.
+- Aucune donnée commerciale changée, aucun merge/deploy, aucune transaction/paiement, aucun email envoyé. Prochaines actions bloquées : accès Coolify + DB + Clover et confirmation écrite Matt du téléphone NDG, du code postal, et surtout de l'horaire NDG. Les notes Drive restent à synchroniser dès réactivation par l'administrateur.
+
+
+## Résultat CI de la reprise — 2026-12-09
+
+- Commit code `d70693c1810b6d3fa133a2ab9445e3a64ca5ae7d` : correction du commentaire de `src/config/business.ts` pour clarifier que l'exception horaire 16:00–03:00 concerne PPP NDG et non Pi Pita. Les valeurs fonctionnelles de Pi Pita n'ont pas été modifiées : téléphone +1 450-999-4999, adresse 6280 Av. Somerled, Montréal QC H3X 2B6, heures 11:00–23:00 selon l'ordre Pi Pita du 2026-12-05.
+- CI `48316847836` / run #15 : SUCCESS sur le HEAD code ci-dessus. Les deux jobs ont réussi : TypeScript/lint/tests/build; migrations 0001–0004, isolation multi-tenant, paiements atomiques et leasing/fulfillment sur PostgreSQL 16 éphémère avec rôle applicatif limité. Cette validation n'est pas une preuve de la DB LIVE ni de Clover merchant.
+- Vérification directe de `https://pipita.ca/` (crawl du 2026-12-05 consulté le 2026-12-09) : la page publique affiche encore NDG H4B 2V5 et téléphone +1 514-458-4587, alors que la branche source contient H3X 2B6 et +1 450-999-4999. Le site public présente les liens de livraison NDG et Saint-Léonard; la branche conserve volontairement Saint-Léonard non publié côté commande jusqu'à confirmation.
+- PR #1 reste draft/open/unmerged. Aucun accès Coolify/DB LIVE/Clover et Drive toujours désactivé administrativement. Pas de merge, déploiement, paiement ou email externe.
+
 
-Docs seulement : `docs/agent-notes/2026-12-14c-googleads-relance-soir.md`. Campagne Saint-Léonard prête et en pause ; landing pages vérifiées. Blocage : compte Google Ads à créer par le propriétaire. — Claude
-
----
-
-## PPP — Angle D recheck 14 décembre 2026 — NO-GO LIVE
-
-Main `9f1b6d5c046d6e56387f2a853897f3706c01b54a`; CI [49319083110](https://github.com/takatakca/pppmtl/actions/runs/49319083110) green is source/ephemeral PostgreSQL CI only. Exact anonymous GET proof #105 [49321482335](https://github.com/takatakca/pppmtl/actions/runs/49321482335), 18 attempts × 2 hosts, HTTP 200 but both still serve runtime `f370132716fa21c76c6562586e5fc058877fc059`; `deep`/database absent; probe invalid; mutation=0/auth=0. Main contains new /healthz?deep=1 code but is not public runtime.
-
-PR #98 public hydrated attempt3 improves 48/48 and API mobile catalog 173, Noel non-orderable; however GET /menu still shows 174 and service traiteur Noel $434.88 + Add. PR #97/#98/#99/#85 remain open drafts; see angle-D note for per-head CI and exact compare results. #37 open, latest operator note still reports f370 on both hosts at 13:26 HNE. Coolify diagnostic shows fallback off/unset, fallback secrets absent, native app not exposed; deploy [49321783616](https://github.com/takatakca/pppmtl/actions/runs/49321783616) skipped. Production operations 0/6. Drive disabled by admin, no sync. Main protected=false.
-
-Next: Matt approves the candidate SHA / Noel public menu treatment and authorizes operator-only read-only snapshot of native Coolify mapping, deployed image/SHA, latest event/log, readiness/rollback. No promotion until owner/operator authorization. No email or production action.
-See `docs/agent-notes/2026-12-14-ppp-angle-d-independent-readonly-recheck.md`.
-## GoogleAds — 14 décembre 2026
-
-Docs seulement : `docs/agent-notes/2026-12-14-googleads-saint-leonard.md`. Campagne Saint-Léonard prête et importée en pause. Correction 09:05 : pas d'écart. NDG 11–23 suit les consignes du propriétaire (seul PPP NDG est à 16–03) ; voir `docs/agent-notes/2026-12-14b-googleads-correction.md`. — Claude
-
----
-
-## OOEUF NDG — relève 14 décembre 2026 — 02 h 04 HNE
-
-**NON FINALISÉ — incohérence apex/www et source, SHA LIVE du domaine OOEUF inconnu.** Dépôt `takatakca/pppmtl`, HEAD de base `6e57d7bc9731f784998944eaf94e1c7755927d3f`; CI de ce HEAD [49231981981](https://github.com/takatakca/pppmtl/actions/runs/49231981981) était PENDING au contrôle. PR #43 est fusionnée à `e286613cc65871e35b99a457d80560435e9ace7a`. Dernier workflow Coolify sur ce HEAD [49231987515](https://github.com/takatakca/pppmtl/actions/runs/49231987515) / job `151457813295` SKIPPED. SHA runtime OOEUF non prouvé.
-
-### Contradiction publique apex / www — P0
-- Apex [ooeuf.ca](https://ooeuf.ca/) crawlé aujourd'hui : 193 articles / 17 catégories, cueillette/livraison, Uber Eats/DoorDash, NDG + Saint-Léonard et heures affichées 11 h–23 h; fiches `/locations/*` titulées « Bin Molle & Bin Dure »; Rewards/points/inscription indisponibles, carte-cadeau sans achat en ligne, aperçu app marqué contenu démo.
-- [www.ooeuf.ca](https://www.ooeuf.ca/) est crawlé depuis trois jours et présente une ancienne vitrine déjeuner Montréal-Nord + Saint-Léonard : 6241 boul. Léger, H1G 6K8 et 5839 rue Jean-Talon E, H1S 1M4; téléphone +1 514-458-4587, WhatsApp +1 450-999-4999; ramassage Clover + livraison Uber/DoorDash. Aucun Somerled / NDG n'y est listé.
-- `src/config/brands.ts` associe `ooeuf.ca` à OOEUF et `resolveBrandId` retire le préfixe `www.` avant recherche du domaine : la source attend donc la même marque sur apex et www. Elle définit NDG 6280 Av Somerled H3X 2B6 / 16:00–03:00 et le menu de marque dédié (2 rails, 6 burgers, 6 hot-dogs/poutines, 10 extras déjeuner appel seulement). La route racine (`src/routes/index.tsx`) rend `BrandStorePage` pour ce domaine; public apex/www ne correspond pas à cette source dans les crawls examinés.
-- Source `src/routes/order.tsx` et registry `src/config/locations.ts` restent centrées sur PPP Pizzeria NDG, autre indice de routage partagé; `/order` apex OOEUF affiche 17 catégories généralistes et les pages `/locations/ndg` / `saint-leonard` ont le titre « Bin Molle & Bin Dure ». Cause exacte (runtime ancien, DNS/proxy, mapping Coolify ou autre) inconnue; ne rien changer à l'aveugle.
-
-### GitHub / LIVE
-- Main de base : `6e57d7bc9731f784998944eaf94e1c7755927d3f`. Compare depuis le dernier runtime prouvé `ae555f102112fd0a69e0fa07660c889e158552e5` : 18 commits ahead / 0 behind, 7 fichiers de documentation seulement; aucun delta app/config/menu/migration.
-- CI 49231981981 PENDING sur ce HEAD; dernier deploy workflow 49231987515 SKIPPED. Branch `main` non protégée (`protected=false`, rulesets `[]`). La dernière sonde runner connue 48892512200 attempt 31 / job 151239191942 a fait 10/10 GET 200 sur `pppmtl.com` et `www.pppmtl.com`, runtime `ae555f`; elle ne prouve rien sur `ooeuf.ca` et ne correspond pas au HEAD actuel.
-- `/healthz` de `ooeuf.ca` et `www.ooeuf.ca` inaccessible au lecteur Web; ce résultat n'est pas une preuve de panne. Aucun journal Coolify natif, SHA de conteneur ou digest fourni.
-
-### Marchands et garde-fous
-- Uber Eats UUID `6cbb374c-c3a2-5951-b88c-11142bd5121a` et DoorDash `34525477` restent `live:false` en source, test de garde présent. DoorDash 34525477 affiche « OOeuf n'est pas actif ». Uber O'OEUFS EXPRESS affiche H4B 2V5 / 16:30–03:15 / Big Matt 12 $ / Livraison non disponible avant saisie d'adresse; ne pas entrer d'adresse personnelle ni tester panier/pickup.
-- Clover 6280 : menu/modificateurs dynamiques non certifiés par le lecteur Web. Aucun achat, commande, paiement, modification marchand ou activation.
-- Google Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune lecture/écriture possible.
-
-### Actions externes exactes
-1. **Matt / owner** : confirmer quel contenu est la vitrine OOEUF autorisée; arbitrer adresse, heures, menu/prix NDG, présence/absence de Montréal-Nord, nom officiel des fiches et éventuelle ancienne marque déjeuner.
-2. **Opérateur Coolify/hébergement** : fournir un export expurgé, strictement read-only et horodaté du mapping `ooeuf.ca` + `www.ooeuf.ca`, ressource/app, image/digest/commit/conteneur actif, readiness, événements/logs. Alternative : GET `/healthz` autorisé sur les deux hôtes avec code HTTP, corps et SHA exact. Aucun restart/deploy/DNS.
-3. **Matt / Clover** : confirmer store 6280, menu et modificateurs publiés, prix Big Matt et rattachement OOEUF.
-4. **Matt / Uber Eats + DoorDash** : vérifier l'UUID et le store 34525477 dans les portails; DoorDash est affiché inactif, conserver `live:false` jusqu'à preuve et approbation distincte.
-5. **Workspace admin** : réactiver Google Drive; ensuite mettre à jour le journal OOEUF existant et faire read-back, sans doublon.
-
-Pas de correction code, PR, déploiement, redémarrage, secret, DNS, achat, commande, paiement, courriel ou reset. Reset refusé par Matt le 13 décembre 11:07 HNE — toujours interdit. Détail complet : `docs/agent-notes/2026-12-11-ooeuf-ndg-live-audit.md`.
-
-
----
-## GoogleAds — 13 décembre 2026 — campagne Saint-Léonard
-
-Docs seulement. Voir `docs/agent-notes/2026-12-13-googleads-saint-leonard.md` : campagne alignée sur 11:00–23:00 et (450) 999-4999, vérifiée en ligne ; reste la création du compte Google Ads par le propriétaire. Aucun changement de code. — Claude
-
----
-
-## PPP — 12 décembre 2026, 21 h 08 HNE — Contrôle des droits de la connexion
-
-Base de travail `b4739b348382f373aa20a86a5b08d054b58cb6c1`. [Contrôle public](https://github.com/takatakca/pppmtl/actions/runs/48892512200/job/150877268420) réussi sur les deux hôtes. [Mesure complémentaire](https://github.com/takatakca/BMBD.CA/actions/runs/49054470031/job/150891028846) à 21 h 05–06 HNE, catalogue mobile 174 articles, 17 catégories, commande et carte annoncées actives, Interac désactivé. Flux Clover 503 sur le domaine nu et 200 sur www à sept secondes d'intervalle. Cause non déterminée.
-
-La version 2 du contrôle de métadonnées vérifie le rôle de la session et ses droits sur les objets utilisés par PPP. Le rapport exclut les données clients, le nom de connexion et les secrets. Voir [la procédure](DB_ROLLOUT.md). [PR 87](https://github.com/takatakca/pppmtl/pull/87), source SQL `e1c228b8a72b93c3ded5561dee42045420719e52`. [PostgreSQL 16 de test](https://github.com/takatakca/pppmtl/actions/runs/49054753371/job/150891977583) confirme les 4 tables, 5 fonctions et le rôle restreint. Les 7 tests du validateur et les 34 tests de persistance ont réussi. Le premier contrôle de formatage a signalé deux retours à la ligne, corrigés. CI finale et résultats suivants dans [le ticket 37](https://github.com/takatakca/pppmtl/issues/37). Les six preuves d'exploitation restent à obtenir de sources réelles autorisées. Aucun test de restauration, paiement, remboursement, envoi ou impression en production.
-
-Signé pour le journal technique — ChatGPT pour Taktak.
-
-## PPP — 12 décembre 2026 : diagnostic PostgreSQL non-mutant pour l'opérateur
-
-**Ne pas confondre preuve technique et attestation métier.** Les fichiers de ce dépôt fournissent désormais un contrôle **lecture seule de métadonnées** : `db/ops/ppp-readonly-readiness.sql`, `scripts/check-ppp-readonly-readiness.mjs` et ses tests. Le SQL ne lit que `pg_catalog`/`pg_policies` dans une transaction `READ ONLY` ; il vérifie les 4 tables PPP, RLS forcée et clauses des politiques tenant, 5 fonctions et les privilèges non-BYPASSRLS/non-SUPERUSER du rôle. La CI exécute ce contrôle comme `ppp_ci_role` sur PostgreSQL 16 **éphémère**. Voir le mode opérateur sûr dans `docs/DB_ROLLOUT.md`.
-
-- Statut public auparavant certifié : SHA `d74c00ab5cef257cd2d192489f2420eb656dfc99` sur `pppmtl.com` et `www.pppmtl.com` selon [sonde stricte 48892512200 tentative 9](https://github.com/takatakca/pppmtl/actions/runs/48892512200/attempts/9), 10/10 GET 200, CI [49012386076](https://github.com/takatakca/pppmtl/actions/runs/49012386076) PASS 2/2. Une nouvelle fusion **impose** un contrôle SHA LIVE à nouveau ; ne jamais inférer le déploiement de la seule CI.
-- **Production 0/6 non attestée :** (1) migrations/RLS/rôle de la vraie base + sauvegarde/restauration existante, (2) paiement/commande Clover durables, (3) webhook HMAC et idempotence/rejeu réels, (4) remboursement autorisé, (5) impression physique unique et recovery, (6) livraison SMTP réelle. Le préflight de catalogues ne vérifie aucun de ces événements externes.
-- Coolify `r13hz1mmbi4eeoc6ssxbvxnv` : le Browser connecté exige encore le contexte navigateur d'origine ; aucun accès opérateur natif n'est prouvé depuis ce chat. Ne pas toucher à des secrets, comptes, DNS, Clover ou données personnelles pour contourner cela.
-- **Prochaine étape :** relire le statut de [PR #86](https://github.com/takatakca/pppmtl/pull/86), la CI exacte du HEAD et la version publique ; puis utiliser le SQL **uniquement sur une connexion à la vraie base PPP préalablement autorisée**, expurger les preuves et distinguer le résultat structurel de la certification métier. Pour backup-restore, imprimante, remboursement et SMTP, recueillir des traces déjà existantes sans lancer d'événement payant ou d'envoi. Les arbitrages de prix/photos/canaux restent à Matt.
-- **Sûreté :** RESET INTERDIT sans oui explicite pour ce compte ; aucun mail, achat, déconnexion, code d'authentification, paiement, mot de passe, secret ou signature Matt. Signé dans le journal par ChatGPT GPT-6 pour TAKATAK, sans signature légale au nom de Matt.
-
----
-
-## PPP Saint-Léonard — revalidation LIVE (11 décembre 2026 — contrôle ~13 h 15 HNE)
-
-**NON FINALISÉ** — dernier main `9f1d13ee0dd2c5eec858c9514f2efdb0bc117601`, CI [48845083102](https://github.com/takatakca/pppmtl/actions/runs/48845083102) SUCCESS 2/2; fallback Coolify [48845187268](https://github.com/takatakca/pppmtl/actions/runs/48845187268) SKIPPED, natif non attesté. Preuve runner [48720289924 attempt 17](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/17): apex/www 8/8 GET 200, /healthz status ok, SHA servi `69cc43609cc97f019706b49404b9c4889fc614f0`; compare runtime→main 5 commits docs-only / 0 behind, aucun delta applicatif. Le serveur sert le même code applicatif mais SHA Git complet ancien.
-- Fiche publique SL affiche « Online ordering unavailable here »; /order public cible NDG; Uber marketplace banner « Delivery unavailable » pré-adresse mais FAQ générique Montréal favorable; zone pickup/livraison non testée. DD 33598081 indéterminé; rester désactivé.
-- PR #79 OPEN/DRAFT/UNMERGED, 13 ahead/19 behind, parser non raccordé; #45 Po Poulet hors scope, 16 ahead/5 behind docs-only. Main non protégé / required checks off.
-- Production 0/6. Opérateur : pack Coolify/DB/RLS/backup/worker/webhook/printer/SMTP expurgé read-only pour `r13hz1mmbi4eeoc6ssxbvxnv`. Matt : trancher prix Poutine 7,56/9,00 $, cheesecake 60/66,58 $, quatre photos, heures/canaux et ID DD. Workspace admin : Drive encore DISABLED_BY_ADMIN; réactiver puis copie/read-back. Aucun changement ou communication sortante.
-
-Détails : [réaudit PPP Saint-Léonard](agent-notes/2026-12-11-ppp-saint-leonard-recheck-1315.md).
-
----
-
-## PPP / Pizza Montréal — conformité Loi 25 de la politique publique (12 décembre 2026 — ~04 h 40 HNE)
-
-**Branche `claude/ppp-loi25-confidentialite-20261211`, [PR #85](https://github.com/takatakca/pppmtl/pull/85) en brouillon, CI [48957263543](https://github.com/takatakca/pppmtl/actions/runs/48957263543) SUCCESS 2/2. Aucune fusion, aucun déploiement, aucun courriel. Signé : Claude (Écran 3 · Chat), pour Taktak.**
-- Constat sur `main` `d937aae` : `public/privacy.html` ne nommait aucune personne responsable (directive de l'écosystème : Pierre Lévesque, déjà appliquée sur BMBD et takatak.ca), n'avait pas de version espagnole, n'était lié ni depuis le pied de page ni depuis le plan du site, et ne décrivait pas Photon, Nominatim, Google Maps, Google Fonts, les devis DoorDash/Uber ni l'adresse de livraison gardée dans le navigateur.
-- Correctif : `public/privacy.html` (FR/EN/ES, responsable nommé, divulgations vérifiées dans le code actuel, mention des traitements hors Québec et de la CAI), `public/data-deletion.html` (FR/EN/ES, responsable, effacement des données du navigateur), `src/components/layout/ppp-footer.tsx` (lien « Confidentialité / Privacy / Privacidad », clé `footer.privacy` déjà traduite), `src/routes/sitemap[.]xml.ts` (`/privacy.html`).
-- Vérifié en production le 12 déc. vers 04 h 45 HNE (avant fusion) : sélecteur EN/FR/ES visible en haut et au pied de page, bulle « Help » en bas à droite vers /support, aucun lien Confidentialité au pied de page, aucune offre de bienvenue (aucun montant dans les notes).
-- Reste pour Matt : relire et approuver le texte, puis autoriser la fusion. Revue juridique formelle toujours ouverte (TASK_QUEUE P1 Loi 25). Polices Anton et Barlow désormais servies par le site (`@fontsource` 5.3.1, modèle BMBD) : plus aucun appel à Google Fonts; build local OK, aucune référence googleapis dans `.output`, typecheck OK. Suite recommandée sans décision de Matt : suggestions d'adresse et carte à la demande, enregistrement explicite des adresses avec retrait (modèle BMBD).
-
-- **Mise à jour du 14 décembre 2026, ~22 h 40 HNE (Claude, Écran 3) :** `main` `c7e740d` intégrée dans la branche par fusion, sans conflit ; date affichée de la politique corrigée au 14 décembre 2026 en FR/EN/ES (le texte a été précisé les 13 et 14 décembre par d'autres agents : ancres par langue, destinataires BMO et Twilio, données gardées par le navigateur, /data-deletion.html au plan du site). Reste : feu vert de Matt pour fusionner, puis contrôle en production des deux hôtes.
----
-
-## PPP Saint-Léonard — relève actualisée (11 décembre 2026 — contrôle ~12 h 56 HNE)
-
-**Statut : NON FINALISÉ — runtime applicatif équivalent à main, déploiement dernier HEAD non prouvé, opérations production 0/6, Drive admin-disabled.**
-
-- Main au contrôle : 69cc43609cc97f019706b49404b9c4889fc614f0; CI [48841371876](https://github.com/takatakca/pppmtl/actions/runs/48841371876) SUCCESS 2/2. Le fallback Coolify [48841752714](https://github.com/takatakca/pppmtl/actions/runs/48841752714) SKIPPED; les journaux/événements natifs et révision de conteneur restent à fournir par opérateur.
-- Dernier LIVE public GET-only : [48720289924 attempt 16](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/16), 8/8 HTTP 200 sur apex/www; /healthz status ok, SHA servi 14808285307fc0b8f71fc474b5dfe7b6c724db9f. Compare runtime→main : 3 commits / 0 behind, sept fichiers doc-only, aucun fichier applicatif différent; SHA complet LIVE différent du HEAD.
-- Saint-Léonard : ordering emptyOrdering, menuScope not-published; page publique affiche « Online ordering unavailable here ». DoorDash 33598081 non confirmé; ne jamais remplacer par l'ID NDG 28040070. PR #79 reste Draft/unmerged (parseur non raccordé); #45 est Po Poulet hors périmètre.
-- Main non protégé (checks requis off). Action admin : examiner la politique de protection et exiger CI avant fusion; aucun changement effectué.
-- Production : preuves 0/6. Opérateur : dossier Coolify/DB/RLS/backup/worker/webhook/printer/SMTP, redacted/read-only, ressource r13hz1mmbi4eeoc6ssxbvxnv. Matt : arbitrer les deux écarts de prix, les quatre photos et heures/canaux/IDs marchands. Workspace admin : rendre Drive installable, puis copie + read-back.
-- Drive re-vérifié : DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; aucun sync effectué. Aucun email/achat/commande/paiement/remboursement/PII/deploy/restart.
-
-Note complète : [audit PPP Saint-Léonard](agent-notes/2026-12-11-ppp-saint-leonard-recheck-1256.md).
-
----
-
-## 11 décembre 2026, 12 h 33 HNE — PPP Saint-Léonard : main CI verte, canaux réconciliés, 100 % bloqué
-
-**Verdict : NON FINALISÉ.** La CI de main est verte et le code applicatif du runtime public est équivalent au code source main. Les parcours de commande Saint-Léonard et six preuves d’exploitation de production restent ouverts.
-
-### Main / CI / PR / déploiement
-
-- HEAD `main` : `54874fc0e19c0c2d91b638d1298567c5f9574b0b`. CI exacte [48837299499](https://github.com/takatakca/pppmtl/actions/runs/48837299499) **SUCCESS 2/2** (Nitro build, TypeScript, lint, tests, PostgreSQL/schema/tenant isolation).
-- Le code applicatif public observé est au SHA `07a81de39dd5f0c28af99d144a74cd3ee569e131`, CI [48832971705](https://github.com/takatakca/pppmtl/actions/runs/48832971705) SUCCESS 2/2. Compare runtime `07a81de` → main `54874fc` : 3 commits / 0 behind, uniquement WORKLOG et notes documentaires; aucun fichier applicatif n'a changé. Le SHA Git complet du runtime reste donc plus ancien que le main, mais le code applicatif est identique.
-- Preuve publique GET-only [48720289924, tentative 15](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/15), job `150161418197`, 12:23:04–12:23:06 HNE, SUCCESS : sur `pppmtl.com` et `www.pppmtl.com`, `/healthz`, `/orders`, `/support/order`, `/locations/saint-leonard` = **8/8 HTTP 200**; status ok; SHA servi identique `07a81de...` sur les deux domaines. Page /orders contient « My Orders » sans ancien avis d’ouverture; route support marquée; SSR Saint-Léonard sans IDs DoorDash `33598081` et NDG `28040070`. Le script conserve un booléen de comparaison périmé `MAIN_RELEASE_MATCHES_BOTH=False` (constante historique `84cb2f46`); les valeurs `served=` et le compare Git sont la preuve utile.
-- Fallback Coolify pour main `54874fc` [48837469400](https://github.com/takatakca/pppmtl/actions/runs/48837469400) **SKIPPED**. Ce n'est ni une preuve d'échec ni une preuve de déploiement natif réussi. Logs/événements Coolify natifs non accessibles; aucun deploy, restart ou fallback activé.
-- PR #36 et #41 : CLOSED / UNMERGED. PR #79 : OPEN / DRAFT / UNMERGED; head `0ada14e...`, compare main→head 13 ahead / 10 behind, seulement `src/lib/voice-order.ts` et son test diffèrent; CI exacte [48827100657](https://github.com/takatakca/pppmtl/actions/runs/48827100657) SUCCESS 2/2. Parser non raccordé à /order, ItemSheet ou panier, locale ES/micro/mobile/accessibilité manquants; conserver en Draft. PR #45 concerne Po Poulet, hors périmètre.
-
-### Vérification récente des liens — faits et conflits
-
-- La fiche publique [Saint-Léonard](https://pppmtl.com/locations/saint-leonard), consultée aujourd'hui, publie 5839 Rue Jean-Talon E, H1S 1M4, (450) 999-4999, 11:00–23:00 tous les jours. Elle présente **« View the menu on Uber Eats »** et indique « Online ordering unavailable here ». Il n'y a pas de parcours PPP Direct local visible.
-- Le lien [Uber Eats Saint-Léonard](https://www.ubereats.com/ca/store/ppp-pizzeria-saint-leonard/Yn0J8I-0V_KOwWpxmErSZw) ouvre le menu de la succursale. La page consultée (indexation d'environ 6 jours) indique **« Delivery unavailable »** avant entrée d'une adresse, tout en montrant un onglet **Pickup** et une invite à saisir une adresse. La FAQ rend la disponibilité dépendante de l'adresse. Aucune adresse privée n'a été saisie; aucun pickup, panier ou checkout n'a été testé. Ne pas annoncer la livraison disponible ni le pickup fonctionnel.
-- Le parcours [PPP /order](https://pppmtl.com/order) affiche **Order NDG**, sélectionne Notre-Dame-de-Grâce et l'adresse 6280 Av. Somerled, H3X 2B6. Le lien PPP Direct dans ce parcours est celui de NDG, pas la preuve d'un canal à Saint-Léonard.
-- **DoorDash reste indéterminé.** La fiche PPP locale ne présente pas de lien DoorDash à Saint-Léonard et la configuration source exclut le lien historique. Cependant, la recherche Web remonte des fiches DoorDash indexées il y a 1–2 mois qui semblent afficher un menu et Delivery/Pickup pour le libellé PPP Pizzeria / ID `33598081`; le lecteur Web ne peut pas ouvrir ces pages directement, et l'ancien contrôle marchand du 10 décembre indiquait le store inactif. Il y a donc contradiction : ne déclarer ni « actif » ni « inactif » sur cette seule base. **Opérateur/Matt doivent confirmer dans le portail marchand le store ID canonique `33598081` et son statut avant toute activation.** Ne jamais substituer l'ID NDG `28040070`.
-- Source actuelle `src/config/locations.ts` : Saint-Léonard a `ordering: emptyOrdering`, `legacy: {}`, `menuScope: "not-published"`; aucun canal local Direct/Uber/DoorDash/Skip n'est déclaré activé.
-
-### Gates de production encore 0/6
-
-1. PostgreSQL de production : migrations, rôle limité `ppp_app`/RLS, backup et restauration vérifiée.
-2. Commande + paiement Clover réellement persistés et réconciliés.
-3. Webhook de production signé (HMAC), rejeu et idempotence durables.
-4. Remboursement dans un sandbox expressément autorisé; aucune opération réelle dans ce mandat.
-5. Worker/outbox/scheduler et impression cuisine physique exactement une fois, récupération incluse.
-6. Reçu SMTP réellement livré. Aucun email n'est permis ici; uniquement journaux existants expurgés ou sink sandbox non délivrant.
-
-Les tests CI utilisent PostgreSQL éphémère et Clover simulé, et ne remplacent aucune preuve de production.
-
-### Responsables et action précise
-
-- **Opérateur Coolify / hébergement** : dossier strictement read-only, expurgé, pour `r13hz1mmbi4eeoc6ssxbvxnv` : image/révision/conteneur/readiness/Deployment/Events/Logs; état migrations, rôle `ppp_app` et RLS; dernier backup + résultat restore-test; worker/outbox/scheduler; présence/statut webhook sans secret; queue imprimante, preuve print-once/récupération; preuve SMTP existante expurgée. Aucun secret, cookie, donnée client, restart, déploiement ou changement de config.
-- **Matt / propriétaire** : arbitrer par écrit Poutine Steak (master 7,56 $ vs Clover 9,00 $), cheesecake entier (60,00 $ vs 66,58 $), photos Pizza Tacos / Combo #5 / Combo #7 / Cheesecake Fraise; confirmer heures, canaux par succursale et statut exact de DoorDash `33598081` / disponibilité pickup et livraison Uber Eats par zone. Aucun changement tarifaire, image ou fiche marchande sans décision écrite.
-- **Administrateur Google Workspace** : réactiver/rendre installable Google Drive. État revérifié : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune lecture, écriture ou synchronisation possible. Après activation, copier ce relevé dans le journal PPP Drive existant et faire un read-back.
-- **Historique client** : exiger seulement un navigateur déjà autorisé avec cookie PPP signé préexistant; aucun historique personnel n'a été ouvert. Ne pas créer de commande ni utiliser téléphone/email en contournement.
-
-Aucun achat, commande, paiement, remboursement, mutation marchande, deploy, restart, DNS/secret change, accès/partage de donnée personnelle ni email effectué. **PPP Saint-Léonard NON FINALISÉ à 100 %.**
-
-Prochaine étape : réception par opérateur du pack Coolify/DB/worker/printer/SMTP read-only et vérification officielle des plateformes; décisions écrites de Matt; activation Drive par Workspace admin; aucune activation de lien local sans preuve. Recontrôler HEAD/CI avant prochaine mise à jour.
-
-## 11 décembre 2026, 11 h 39 HNE — PPP Saint-Léonard : sonde LIVE actualisée, 100 % bloqué
-
-**Verdict : NON FINALISÉ.** Les endpoints publics et la concordance du code applicatif sont vérifiés; les opérations de production et les canaux de commande Saint-Léonard ne sont pas certifiés.
-
-- **Main au contrôle :** `c3ae16f619436a7a34bd593b9f3c09ae863f4786`. CI exacte [48827426745](https://github.com/takatakca/pppmtl/actions/runs/48827426745) encore **PENDING** au relevé; le parent immédiat [7e919ef](https://github.com/takatakca/pppmtl/commit/7e919ef6d848710a50eb8cf2a485af3c6db7151e) avait CI [48826997414](https://github.com/takatakca/pppmtl/actions/runs/48826997414) **SUCCESS 2/2**. Ne pas présenter le CI du HEAD courant comme vert avant la fin du run exact.
-- **LIVE public, GET-only :** [run 48720289924, tentative 11](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/11), job `150130884025`, succès le 11 décembre à 11:37:27–28 HNE. Sur `pppmtl.com` et `www.pppmtl.com`, `/healthz`, `/orders`, `/support/order`, `/locations/saint-leonard` ont tous renvoyé HTTP 200; les deux health indiquent `status_ok=True` et le SHA servi `78202d4b8bbce17d3124b359603eeea0d3958dea`. `/orders` contient le marqueur « My Orders » et pas l’ancien avis d’ouverture. Le SSR Saint-Léonard ne contient ni l’ancien ID DoorDash inactif `33598081`, ni l’ID NDG `28040070`. `PROBE_VALID=True`, zéro échec.
-- **SHA et code :** SHA servi `78202d4b` différent du SHA complet de main. Le compare `78202d4b...c3ae16f619436a7a34bd593b9f3c09ae863f4786` est documentation-only (5 commits / 0 behind; seuls WORKLOG, AGENT_HANDOFF, DEPLOYMENT, PROJECT_STATUS, TASK_QUEUE et notes d’audit), sans changement de fichier applicatif. Le code applicatif servi correspond donc au code applicatif courant, mais **pas le SHA Git complet**.
-- **Déploiement :** dernier workflow fallback observé sur le précédent HEAD [48827285192](https://github.com/takatakca/pppmtl/actions/runs/48827285192) **SKIPPED**; il ne prouve ni échec ni réussite du Coolify natif. Aucun déploiement validé pour ce nouveau HEAD lors du contrôle; journaux/événements Coolify natifs non accessibles. Aucun deploy/restart/fallback activé.
-- **PR :** [#36](https://github.com/takatakca/pppmtl/pull/36) CLOSED / UNMERGED; [#41](https://github.com/takatakca/pppmtl/pull/41) CLOSED / UNMERGED. [#79](https://github.com/takatakca/pppmtl/pull/79) OPEN / DRAFT / UNMERGED, parseur vocal distinct non raccordé au parcours commande; à laisser hors de ce closeout. #45 concerne Po Poulet, hors périmètre.
-
-### Saint-Léonard — configuration et canaux
-
-La source actuelle `src/config/locations.ts` pour `loc-saint-leonard` indique l’adresse 5839 Rue Jean-Talon E, H1S 1M4, état `open`, heures configurées du lundi au dimanche 11:00–23:00, `ordering: emptyOrdering`, `legacy: {}`, `menuScope: "not-published"`. Aucun canal PPP Direct, Uber Eats, DoorDash ou Skip n’est activé dans la configuration locale. Ne jamais substituer les URL NDG. Les contrôles SSR prouvent l’absence des deux anciens ID DoorDash, pas la disponibilité d’un checkout ou d’une marketplace.
-
-### Preuves de production encore manquantes — 0/6
-
-1. PostgreSQL de production : migrations appliquées, rôle `ppp_app` à privilèges limités/RLS, backup et restauration vérifiée.
-2. Commande + paiement Clover durablement persistés et réconciliés.
-3. Webhook signé de production et rejeu durable idempotent après reprise.
-4. Preuve de remboursement dans l’environnement autorisé.
-5. Worker/outbox/scheduler et impression cuisine physique exactement une fois, y compris récupération.
-6. Reçu réellement livré par SMTP.
-
-Les tests CI PostgreSQL/Clover utilisent une base temporaire et des simulateurs; ils ne sont pas des preuves de production.
-
-### Propriétaires — action exacte
-
-- **Opérateur Coolify/hébergement :** fournir un dossier expurgé strictement read-only pour la ressource `r13hz1mmbi4eeoc6ssxbvxnv` : révision image/conteneur, readiness et Deployment/Events/Logs; état des migrations, rôle/RLS; dernier backup + résultat du restore-test; outbox/worker/scheduler; présence/statut du webhook sans valeurs; file imprimante et preuve print-once/récupération; état SMTP et preuve de livraison expurgée. Aucun secret, cookie, donnée client, restart, déploiement ou changement de configuration.
-- **Matt/propriétaire :** décision écrite sur Poutine Steak (maître 7,56 $ vs Clover 9,00 $), cheesecake entier (60,00 $ vs 66,58 $), photos Pizza Tacos / Combo #5 / Combo #7 / Cheesecake Fraise; confirmer heures 11:00–23:00 et canaux réellement actifs de Saint-Léonard. Aucun changement de prix, photo, heures, lien ou fiche marchand sans approbation documentée.
-- **Administrateur Google Workspace :** rendre Google Drive disponible; état actuel `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`. Ensuite copier la note dans le journal PPP Drive existant et relire pour confirmer. Aucune synchronisation n’est revendiquée.
-
-Aucun achat, commande, paiement, remboursement, email, partage, accès à des données personnelles, mutation marchand, déploiement, redémarrage ou changement DNS effectué.
-
-Prochaine étape immédiate : obtenir le résultat CI du SHA courant; obtenir les preuves Coolify/DB/worker/impression/SMTP read-only; demander les décisions écrites du propriétaire; demander à l’administrateur Workspace d’activer Drive. Ne pas annoncer la clôture tant que les six preuves et validations de la succursale ne sont pas obtenues.
-
-## 11 décembre 2026, 11 h 37 HNE — PPP : main CI verte, PR #79 en CI, 100 % encore bloqué
-
-Main HEAD `9133d6591c769a71824b2adf73ad9bcef7c75fa3`; CI [48826625296](https://github.com/takatakca/pppmtl/actions/runs/48826625296) SUCCESS 2/2. Le fallback de déploiement [48826766256](https://github.com/takatakca/pppmtl/actions/runs/48826766256) est SKIPPED. Cela ne prouve ni échec ni réussite du Coolify natif; ses journaux/file restent non consultés et non accessibles. Aucun deploy/restart/fallback activation.
-
-PR [#79](https://github.com/takatakca/pppmtl/pull/79) est OPEN / DRAFT / UNMERGED / mergeable=true, base actuelle `9133d65`, head courant `ce3c681a90c5387ef51126ef8c1a96396e6e7b7a`, compare main→head : 12 commits ahead / 0 behind, exactement deux chemins `src/lib/voice-order.ts` et `src/lib/voice-order.test.ts`. Le head est un merge deux parents : main courant premier parent, historique vocal antérieur second parent. PR #57 et #78 sont CLOSED / UNMERGED en doublons de snapshots base anciens; branches et commits conservés, aucune histoire réécrite.
-
-CI du head exact `ce3c681` : run [48826780041](https://github.com/takatakca/pppmtl/actions/runs/48826780041) EN COURS à 11:37 HNE; jobs build/quality et PostgreSQL démarrés. Le head précédent `677bd0b` a CI [48826520560](https://github.com/takatakca/pppmtl/actions/runs/48826520560) SUCCESS 2/2, mais ce résultat n'est pas substituable à la CI du nouveau SHA. Ne pas déclarer la nouvelle tête verte avant fin de ses deux jobs.
-
-Le parser vocal reste autonome, non raccordé à `/order`, ItemSheet ou au panier. La recherche vocale actuellement visible reste speech-to-search; le hook utilise encore `en-CA` pour l'application en espagnol. Il reste à intégrer revue/confirmation humaine ligne par ligne, locale ES, microphone physique, navigateur mobile, clavier/focus et lecteur d'écran. Aucun ordre vocal ne peut être passé avec ce port actuel.
-
-Preuve LIVE runner la plus récente : [48720289924 tentative 8](https://github.com/takatakca/pppmtl/actions/runs/48720289924), le 11 décembre 10:37:32–10:37:33 HNE : apex et www 8/8 HTTP 200 pour `/healthz`, `/orders`, `/support/order`, `/locations/saint-leonard`; health `status=ok`, SHA `e286613cc65871e35b99a457d80560435e9ace7a`. Les différences source entre ce SHA et les HEAD docs de main sont uniquement documentaires; l'application servie correspond au code applicatif main par filiation. Aucun nouveau GET runner n'a été exécuté dans cette relève. Le lecteur Web ne lit pas `/healthz` sur les deux hôtes, ce qui est une limite du vérificateur, pas preuve d'une panne.
-
-Les crawls publics actuels ouvrent l'accueil (`173 items`) et `/order` (17 catégories, panier vide à `$0.00`); aucune commande/paiement n'a été soumis. `/orders` SSR montre encore `Loading orders…`; le diagnostic Chromium anonyme antérieur [48806879435](https://github.com/takatakca/pppmtl/actions/runs/48806879435) a confirmé l'état `No orders` après hydratation avec l'unique fonction de lecture `listMyOrders`. Ceci ne prouve pas l'historique privé d'un client réel. Saint-Léonard affiche explicitement `Online ordering unavailable here`, avec téléphone et lien de consultation Uber Eats; la disponibilité par adresse et l'approbation des heures restent propriétaires.
-
-Les six contrôles opérationnels de production restent 0/6 : migrations PostgreSQL/RLS/rôle limité et backup/restore; commande/paiement Clover durables; webhook signé + anti-rejeu/idempotence durable; remboursement; impression physique kitchen exactly-once + recovery; SMTP/reçu livré. Les tests PostgreSQL CI utilisent un service temporaire, pas la production.
-
-Action opérateur : fournir un dossier expurgé, strictement read-only, pour PPP Coolify `r13hz1mmbi4eeoc6ssxbvxnv` : SHA/image/conteneur/readiness/logs natifs; historique migrations 0001–0003; rôle `ppp_app`/RLS/privilèges; dernier backup et restauration testée; outbox/worker/scheduler; statut webhook sans valeurs; queue/imprimante et preuve print-once; preuve SMTP/reçu livré. Aucune valeur secrète, aucun renseignement client; aucun restart/deploy.
-
-Action Matt/propriétaire : arbitrer Poutine Steak master 7,56 $ vs Clover 9,00 $, cheesecake entier 60,00 $ vs 66,58 $, approuver photos originales Pizza Tacos, Combo #5, Combo #7, Cheesecake Fraise, confirmer heures et canaux par succursale. Aucun changement sans décision écrite.
-
-Google Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucun accès, lecture, écriture ou sync fait/revendiqué. Administrateur doit rendre Google Drive disponible; ensuite copier la relève dans le journal maître PPP existant et vérifier le read-back.
-
-Aucun achat, commande, paiement, remboursement, écriture marchand, deployment, restart, DNS, secret, impression production, donnée personnelle approuvée/partagée ou email. Aucun email TERMINÉ envoyé. **Main CI verte; code LIVE par filiation du dernier SHA runner; PR #79 en CI; preuves prod 0/6; PPP NON FINALISÉ à 100 %.**
-## 11 décembre 2026, 11 h 35 HNE — PPP : PR #79 clean-base, CI verte, preuves production restantes
-
-Main courant `cf2880100b03c502bc53d6a2dc852ab9ee004941`; CI [48825709412](https://github.com/takatakca/pppmtl/actions/runs/48825709412) SUCCESS 2/2. Depuis le checkpoint `c08378f63fd8b76f48650ed127d0b6c55e7a9c6d`, les 6 commits main portent uniquement sur WORKLOG, AGENT_HANDOFF, PROJECT_STATUS, TASK_QUEUE, DEPLOYMENT et notes d'audit; aucun fichier applicatif n'a changé. Le SHA public servi enregistré `e286613cc65871e35b99a457d80560435e9ace7a` est l'ancêtre direct du `main` d'alors, et le code applicatif demeure inchangé à travers les deltas documentaires. Le SHA docs `cf28801` n'est pas affirmé comme runtime SHA.
-
-PR [#79](https://github.com/takatakca/pppmtl/pull/79) est OPEN / DRAFT / UNMERGED / mergeable=true, base exacte `cf28801`, head `66ad57cf2cab8b1d7de5551a082388e3994dcc96`; compare current main→head : 10 ahead / 0 behind et exactement `src/lib/voice-order.ts` + `src/lib/voice-order.test.ts`. Runs exact-head `48825872053` et `48825981723` ont tous deux SUCCESS 2/2 : build Nitro, TypeScript, lint, tests complets et PostgreSQL. PR #78 est CLOSED / UNMERGED (base metadata restée sur c08378 après les notes concurrentes); PR #57 reste CLOSED / UNMERGED. Leurs branches et commits ne sont pas supprimés; aucun historique réécrit, aucune fusion de code vers main.
-
-Le parser EN/FR/ES reste un utilitaire testé seulement, non raccordé à `/order`, ItemSheet ou au panier. La route actuelle reste speech-to-search; la locale espagnole du hook pointe encore vers `en-CA`. Il reste une intégration UI avec revue et confirmation humaine de chaque ligne, la locale de reconnaissance ES, ainsi que les tests microphone physique, mobile, clavier/focus et lecteur d'écran. Ne pas présenter voice ordering comme live.
-
-Preuve LIVE : dernière sonde runner GET-only enregistrée [48720289924, tentative 8](https://github.com/takatakca/pppmtl/actions/runs/48720289924), 11 décembre 10:37:32–10:37:33 HNE, 8/8 HTTP 200 sur apex et www pour `/healthz`, `/orders`, `/support/order`, `/locations/saint-leonard`; les deux health répondaient `status=ok`, service `pppmtl`, SHA `e286613cc65871e35b99a457d80560435e9ace7a`. Pas de nouvelle sonde runner dans ce checkpoint. Le lecteur Web actuel ne peut lire `/healthz` sur les deux hôtes — limitation de lecture, non preuve d'une panne. Le crawl public du 11 décembre ouvre la page d'accueil et `/order` : 173 items, 17 catégories, NDG, panier vide `$0.00`; aucune commande ni transaction. `/orders` affiche le marqueur SSR `Loading orders…`; le précédent test Chromium read-only [48806879435](https://github.com/takatakca/pppmtl/actions/runs/48806879435) avait résolu après hydratation vers l'état anonyme `No orders` via `listMyOrders` HTTP 200, pas vers l'historique d'un client réel. La page Saint-Léonard précise « Online ordering unavailable here » et propose appel/menu Uber Eats; ne pas lui attribuer PPP Direct disponible.
-
-Fallback GitHub→Coolify le plus récent sur main [48825926680](https://github.com/takatakca/pppmtl/actions/runs/48825926680) est SKIPPED (d'autres runs successifs sur le même SHA aussi). Journaux/file Coolify natifs restent inaccessibles. SKIPPED ne signifie ni échec ni succès du déploiement natif. Aucun restart, deploy ou activation du fallback.
-
-Six preuves de production restent 0/6 : migrations PostgreSQL/RLS/rôle limité + backup/restore; commande/paiement Clover persistés; webhook signé et anti-rejeu/idempotence durable; remboursement; impression physique cuisine exactly-once/récupération worker; reçu SMTP réellement livré. Les jobs PostgreSQL CI utilisent un serveur temporaire et ne prouvent pas la production.
-
-Opérateur (lecture seule) : fournir un relevé expurgé de la ressource PPP Coolify `r13hz1mmbi4eeoc6ssxbvxnv` : SHA/image/conteneur/état health et logs natifs; historique migrations 0001–0003; rôle `ppp_app`, RLS et privilèges; dernier backup et restauration testée; outbox/worker/scheduler; statut de présence webhook (sans valeur); queue/imprimante et preuve print-once; preuve SMTP et reçu livré. N'inclure aucun token, secret, mot de passe ou donnée client. Ne pas redémarrer ni déployer.
-
-Matt/propriétaire : arbitrer Poutine Steak (master 7,56 $ vs Clover 9,00 $), cheesecake entier (60,00 $ vs 66,58 $); approuver les photos officielles Pizza Tacos, Combo #5, Combo #7, Cheesecake Fraise; confirmer heures et canaux par succursale. Aucun changement tarifaire, catalogue ou marchand avant décision documentée.
-
-Google Drive : confirmé `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`. Aucune lecture, écriture ou synchro Drive faite ou revendiquée. Administrateur doit réactiver/rendre installable le connecteur; après cela, copier cette note dans le journal PPP existant et faire un read-back de validation.
-
-Aucun achat, commande, paiement, remboursement, changement marchand, impression de production, déploiement, restart, DNS, secret, partage/approbation de donnée personnelle ni email. Aucun courriel TERMINÉ envoyé. **Code applicatif LIVE par filiation; CI main et PR #79 vertes; PR #79 draft; production 0/6; PPP NON FINALISÉ à 100 %.**
-## 11 décembre 2026, 10 h 52 HNE — PPP Express/Voice et état LIVE (NON FINALISÉ)
-
-Main courant : e38540d6738fc7415a52988faab1dff716a485d0; CI exacte 48815480127 SUCCESS 2/2. La sonde publique GET-only [48720289924, tentative 8](https://github.com/takatakca/pppmtl/actions/runs/48720289924) a retourné 8/8 HTTP 200 sur pppmtl.com et www.pppmtl.com (/healthz, /orders, /support/order, /locations/saint-leonard). Les deux /healthz : status=ok, service=pppmtl, SHA servi e286613cc65871e35b99a457d80560435e9ace7a. Ce SHA est le parent direct de main; le delta e286613 → e38540d est documentaire seulement. Le code applicatif LIVE correspond donc au code applicatif de main; le SHA complet e38540d n'est pas celui affiché par /healthz.
-
-Le diagnostic Chromium anonyme [48806879435](https://github.com/takatakca/pppmtl/actions/runs/48806879435) n'a autorisé que listMyOrders en lecture : HTTP 200, chargement retiré, état « No orders » après hydratation, sans erreur JS. Cela ne prouve pas l'historique d'un client réel, qui exige son cookie PPP signé préexistant.
-
-PR #57 Express/Voice : OPEN/DRAFT/UNMERGED, head fdf3ba5f65be7dca9fd70972855fb24297d3e696, CI exacte 48664829335 SUCCESS 2/2. Comparaison au main actuel : DIVERGED, 6 commits ahead / 92 behind, mergeable=false. Main a depuis modifié les routes/flows de commande, item-sheet, catalogue, modifiers, commandes client et checkout. Main a une recherche vocale basique, mais n'a pas le parser voice-order.ts ni le module favoris local de la PR. Conserver la branche; ne pas fusionner/copier les fichiers d'interface en bloc. Faire un port ciblé sur main courant, puis CI exacte, micro/appareil, mobile, clavier et lecteur d'écran.
-
-Le fallback GitHub→Coolify [48815642598](https://github.com/takatakca/pppmtl/actions/runs/48815642598) est SKIPPED; le Coolify natif n'a pas été consulté. Ne pas activer le fallback ni redéployer pour compenser l'absence des logs.
-
-Les six preuves opérationnelles de production restent 0/6 : PostgreSQL migrations/RLS/rôle limité/backup-restore; commande + paiement Clover durable; webhook signé + replay/idempotence durable; remboursement; impression physique exactement une fois + récupération; reçu SMTP réellement livré. CI PostgreSQL = environnement temporaire, pas base production.
-
-Action opérateur : fournir un rapport expurgé, strictement en lecture seule, pour la ressource PPP Coolify r13hz1mmbi4eeoc6ssxbvxnv : révision/conteneur/readiness/logs, migrations 0001–0003, rôle/RLS, dernier backup + restauration, outbox/worker/scheduler, statut webhook, file/imprimante, SMTP; aucune valeur de secret. Pas de restart, deploy ou config change.
-
-Action Matt/propriétaire : arbitrer Poutine Steak maître 7,56 $ vs Clover 9,00 $, cheesecake entier 60,00 $ vs 66,58 $, approuver les photos officielles Pizza Tacos, Combo #5, Combo #7 et Cheesecake Fraise, confirmer les faits d'horaires/canaux des succursales. Ne pas modifier les prix/heures/canaux sans décision écrite.
-
-Google Drive : DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false. GitHub uniquement; aucune synchronisation Drive faite ou revendiquée. Action : administrateur rend le connecteur actif/installable, ensuite recopier la note dans le journal PPP existant et relire.
-
-Aucun achat, commande, paiement, remboursement, changement marchand, DNS, secret, déploiement, impression réelle ou email. Aucun TERMINÉ envoyé. Statut global : code LIVE confirmé; CI verte; opérations 0/6; NON FINALISÉ.
-
-## 11 décembre 2026 — OOEUF NDG, PR #43 fusionnée; runtime/merchant NON CERTIFIÉS
-
-La PR nº 43 a été synchronisée avec main, la CI exacte de sa tête `5f76b4bc41fe2c3e79d54767eb5242c39ac13e1e` a réussi (`48814663760`, deux jobs), puis fusionnée au commit `e286613cc65871e35b99a457d80560435e9ace7a`. La CI post-fusion `48815044660` a également réussi ses deux jobs. La fusion n'a pas remplacé la configuration de marque : Uber Eats et DoorDash NDG restent masqués (`live:false`), et un test de régression protège ces états.
-
-Le workflow Coolify Actions du merge commit est SKIPPED (`48815203026`). L'accès en lecture seule au Coolify natif et au SHA réellement servi est indisponible. Les pages PPP OOEUF de l'apex et du www montrent encore les trois CTA dans des crawls âgés de 5 jours / 1 jour. `/healthz` inaccessible depuis le lecteur web et DNS inaccessible au conteneur; code HTTP, corps et SHA runtime INCONNUS. L'ouverture Uber Eats du 11 décembre présente Delivery unavailable / Too far to deliver avant saisie d'une adresse, puis une FAQ générique indiquant la livraison à Montréal; son adresse/horaire H4B 2V5 / 16:30–03:15 diverge de PPP H3X 2B6 / 16:00–03:00. Clover 6280 n'affiche qu'un shell JavaScript au lecteur. DoorDash 34525477 était inactif au dernier contrôle officiel lisible du 10 décembre; sa page directe est inaccessible aujourd'hui.
-
-**Prochaine action exacte de Matt / opérateur :** transmettre un GET `/healthz` horodaté (apex et www) avec statut, corps et SHA de déploiement exact, plus confirmation en lecture seule du journal Coolify natif; ensuite confirmer par portail marchand Clover 6280, Uber Eats NDG (adresse/code postal approuvé, horaires et pickup/livraison) et DoorDash 34525477. Administrateur doit réactiver Drive, toujours `DISABLED_BY_ADMIN / NOT_AVAILABLE`. Aucune commande/paiement/écriture marchand/déploiement manuel/email. Statut NON FINALISÉ. Voir la note détaillée `docs/agent-notes/2026-12-11-ooeuf-ndg-live-audit.md`.
-## 11 décembre 2026, 10 h 25 HNE — OOEUF NDG, reprise de la PR nº 43 (NON FINALISÉ)
-
-Le dépôt takatakca/pppmtl est à main 569920ec1801d848e9746f8cebf3b4c1d3ff0599; la CI 48800915992 a réussi ses deux tâches. L'ancienne tête de la PR nº 43, dc087b220d9398caa2c6b01fda94ef748bbb1dca, était en divergence (20 commits ahead / 36 behind); son run exact 48675947947 a échoué à Prettier dans src/config/brands.ts:474, tandis que le job PostgreSQL a réussi. Surtout, cette branche conservait Uber Eats à live:true, alors que main masquait déjà Uber Eats et DoorDash à NDG (live:false). Une fusion brute aurait pu réactiver Uber Eats. L'historique est préservé par un commit à deux parents dont main est le premier parent; le nouvel arbre conserve le code main, ajoute le test de garde et les notes actualisées. Attendre la nouvelle CI exacte.
-
-Les deux hôtes publics OOEUF affichent encore les CTA Clover / Uber / DoorDash dans des crawls anciens (apex 5 jours, www hier); cela ne certifie pas le HTML actuel. /healthz n'est pas lisible avec le vérificateur et le conteneur ne résout pas le DNS des hôtes. Le SHA réellement servi demeure inconnu. Clover 6280 reste JS-only au lecteur. Uber Eats a des indications contradictoires de disponibilité et une divergence de postal / heures (H4B 2V5 / 16:30–03:15 contre H3X 2B6 / 16:00–03:00). DoorDash 34525477 était inactif au dernier contrôle fiable du 10 décembre. Ne réactiver aucun lien sans confirmation des portails marchands et validation du runtime.
-
-**Prochaine action exacte :** Matt / opérateur fournit un accès Coolify strictement en lecture seule ou une preuve GET /healthz horodatée pour les deux hôtes (status, body, SHA), puis les confirmations marchandes officielles Clover 6280, Uber Eats NDG (adresse / heures / zone) et DoorDash 34525477. Exécuter la nouvelle CI PR #43 et ne l'intégrer qu'après deux tâches vertes et diff sûr. Le connecteur Google Drive reste DISABLED_BY_ADMIN / NOT_AVAILABLE; seules les notes GitHub sont écrites. Aucun achat, commande, paiement, remboursement, DNS, secret, changement marchand, déploiement manuel ou email. Statut NON FINALISÉ. Voir docs/agent-notes/2026-12-11-ooeuf-ndg-live-audit.md.
-
-## 11 décembre 2026, 09 h 12 HNE — audit public et certification PPP
-
-Nouvelle note : [audit live public du 11 décembre](https://github.com/takatakca/pppmtl/blob/main/docs/agent-notes/2026-12-11-ppp-public-live-audit.md). Le site et le menu publics sont accessibles; `/order` affiche le catalogue et un panier à 0,00 $, mais aucun parcours transactionnel n'a été soumis. `/orders` est resté sur « Loading orders… » et `/track` expose les canaux sans reçu de test. Deux restaurants sont opérationnels; Saint-Léonard indique explicitement que la commande PPP en ligne n'y est pas disponible. Récompenses, cartes-cadeaux en ligne et offres restent inactives selon leurs pages publiques. L'aperçu des avis indique 4,0/5 et 21 avis, synchronisé le 9 août 2026.
-
-Le GET de `/healthz` n'a pas été vérifiable par le lecteur web; le conteneur d'audit ne résout pas le domaine en DNS. Ce n'est pas une preuve de panne. Le statut HTTP, le corps et le SHA actuellement servi restent inconnus. Aucune mesure Lighthouse/Core Web Vitals ni validation réelle mobile/accessibilité n'a été obtenue. Le détail et les corrections P0/P1/P2 figurent dans la note du 11 décembre.
-
-GitHub a été mis à jour en documentation seulement. Google Drive reste `DISABLED_BY_ADMIN / NOT_AVAILABLE`; aucun accès ou contournement tenté. Aucun code, PR, déploiement, commande, paiement, remboursement, secret, DNS, donnée client ou courriel n'a été modifié. **Statut : NON FINALISÉ.** Prochaine étape : preuve opérateur autorisée du runtime et des fonctions de production, résolution de `/orders`, puis validation en environnement sandbox/preview.
-
-## 10 décembre 2026, 19 h 30 HNE — PPP Direct, annulations et reprise des reçus
-
-La [PR nº 67](https://github.com/takatakca/pppmtl/pull/67) a été fusionnée à `a7d601ad` après les [deux contrôles réussis](https://github.com/takatakca/pppmtl/actions/runs/48676170672) à `7471719e`. La [nº 74](https://github.com/takatakca/pppmtl/pull/74) à `46ad3008` inclut le complément Drive de 9 382 octets. Les changements suivants se limitent aux écarts constatés depuis ce correctif. L’annulation est conditionnelle à l’état en base. Une demande bancaire en cours bloque l’annulation. La tablette libère la clé du panier après annulation enregistrée. Le reçu de secours masque les liens de paiement. La règle de lien Interac se limite aux demandes ACTC de montant concordant sur interac.ca ou ses sous-domaines, selon les exemples du dépôt. Le comportement du marchand reste à confirmer.
-
-Tests locaux sur PostgreSQL 16.16 éphémère avec rôle limité, quatre migrations et trois contrôles SQL. Vitest a réussi 34 tests PostgreSQL et 16 tests ciblés avec configuration légère et services simulés. ESLint a réussi sur les 11 fichiers. Les processus locaux de compilation et typage ont été interrompus. Vérifier les deux tâches GitHub de la nouvelle tête avant intégration.
-
-Les deux domaines servaient `3be6e3b1` du 10 décembre à 19 h 15 jusqu’au dernier contrôle de 19 h 25. Les 676 WebP correspondent à Git. Les 173 produits et 17 catégories ont des descriptions FR, EN et ES. Les deux /orders chargent l’historique sans l’ancienne annonce. Le HTML de Saint-Léonard contenait encore 33598081, sans lien actif. Relever le nouveau SHA et la disparition de cet identifiant sur les deux hôtes. La console Coolify demande une connexion. Vérifier la file et les journaux avant tout déclenchement manuel. Le [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37) reste ouvert pour les preuves d’exploitation. Aucun achat, paiement, remboursement, envoi ni changement marchand.
-
-## 10 décembre 2026, 18 h 34 HNE — PPP Direct, reçus et historique
-
-La [PR nº 66](https://github.com/takatakca/pppmtl/pull/66) part de la nº 65, `c091af6c`. La [révision fonctionnelle](https://github.com/takatakca/pppmtl/commit/796b843d2a3ed6b5af94edd3203cf7737bf1ed37) harmonise la recherche avec et sans +1 après autorisation, distingue un historique vide d’une erreur, évite d’annoncer la cuisine avant le paiement et affiche les montants enregistrés sans recalcul. Les écrans FR, EN et ES conservent la distinction entre un montant à zéro et un montant inconnu.
-
-La [CI de la révision fonctionnelle](https://github.com/takatakca/pppmtl/actions/runs/48673322940) a réussi les deux tâches, dont 331 tests généraux et 14 sur PostgreSQL isolé. Les 25 tests locaux ciblés ont réussi. La compilation et la suite générale locales ont subi des interruptions. La compilation GitHub a réussi après génération des routes. Aucun test avec une commande réelle.
-
-Les deux domaines servaient `240d64b1` le 10 décembre à 18 h 27 HNE. Le [suivi de publication](https://github.com/takatakca/pppmtl/issues/37#issuecomment-7604021444) reste ouvert. Vérifier la file et le dernier journal du déploiement natif avant de déplacer la cible en cours. Confirmer la CI de la dernière révision de la nº 66 et la version réellement servie, puis contrôler le suivi au clavier et sur mobile, les photos, les deux cuisines et les traductions. Conserver les six vérifications de production du ticket nº 37. Aucun déploiement de secours, paiement ou envoi.
-
-## 10 décembre 2026, 18 h 17 HNE — Pizza Montréal, catalogue unique et contrôles de l’API
-
-Les [PR nº 63](https://github.com/takatakca/pppmtl/pull/63) et [nº 64](https://github.com/takatakca/pppmtl/pull/64) sont fusionnées à 972c7ecd et 64a1f73c. La [CI de la nº 63](https://github.com/takatakca/pppmtl/actions/runs/48669326805), sa [CI après fusion](https://github.com/takatakca/pppmtl/actions/runs/48669694491) et la [CI corrigée de la nº 64](https://github.com/takatakca/pppmtl/actions/runs/48670595308) ont réussi. Deux PR simultanées couvraient les mêmes plats. Le [rapprochement de la nº 65](https://github.com/takatakca/pppmtl/commit/efd0d6ca54255846080c7626c75df29ec1cda69e) garde uniquement la série de la nº 64 pour les plats et les choix. Les nouvelles descriptions des 17 catégories retirent notamment les treize poutines annoncées à tort et les prix à confirmer au comptoir. Les 173 prix au cent et descriptions françaises concordaient avec le menu Clover public relevé à 18 h 01. Les prix restent inchangés. Les 77 tests locaux et ESLint ont réussi.
-
-Vérifier la CI de la [PR nº 65](https://github.com/takatakca/pppmtl/pull/65), le déploiement natif Coolify et les deux /healthz. Comparer les 173 articles, les 17 catégories et les choix de [l’API mobile](https://pppmtl.com/api/mobile/v1/catalog) avec le site en trois langues. Vérifier les parcours, les photos et les six preuves d’exploitation du [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37). Aucun changement de prix, paiement, approbation ou courriel. Avis de fin NON ENVOYÉ.
-
-## 10 décembre 2026, 18 h 13 HNE — PPP, catalogue trilingue et destinations des commandes
-
-Les PR nº 60 et 62 ont intégré le répertoire, les parcours client et les choix de succursales. Les deux contrôles après fusion de la [PR nº 62](https://github.com/takatakca/pppmtl/actions/runs/48669123989) sont verts à 7c476955. Le répertoire PPP exclut trois autres liens de commande dont deux fiches DoorDash inactives et la fiche Pizza Algérie NDG qui pointe vers Jean-Talon Est. Les 17 destinations de marques ont répondu HTTP 200. La page Skip de PPP NDG indique le 6280, avenue Somerled. Les quatre photos Skip ne respectent pas la décision nº 18.
-
-Le [complément au menu](https://github.com/takatakca/pppmtl/commit/1f9c63d76f78eb11566a614a5894c5d161e03d59) part de la PR nº 63 à 972c7ecd. Il conserve les dix traductions de poutines et complète 163 fiches par identifiant Clover, 17 catégories, 107 libellés de groupe et 303 libellés de choix. Les 173 descriptions sont disponibles en français, anglais et espagnol dans les données Web et l’API mobile. La langue de l’application native reste à vérifier séparément. Localement, 13 tests de catalogue et de reçus passent. Sur 1 147 groupes et 7 276 choix, comparaison sans écart des identifiants, contraintes et prix. Le prix de la Poutine Steak reste inchangé.
-
-Le 10 décembre à 18 h 08 HNE, les deux domaines servaient encore 240d64b1 selon la vérification de production consignée au [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37). Vérifier la CI du complément puis la révision réellement publiée avant de tester le menu et le panier trilingues. Vérifier les quatre WebP, les canaux de commande, les quatre photos manquantes et les six preuves d’exploitation. Avis de fin NON ENVOYÉ.
-
-## 10 décembre 2026, 18 h 07 HNE — Pizza Montréal, fiches de poutine et suivi de publication
-
-[PR nº 61](https://github.com/takatakca/pppmtl/pull/61) fusionnée dans 34e01ad6. Les deux contrôles de la [PR](https://github.com/takatakca/pppmtl/actions/runs/48667278699) et ceux de [main](https://github.com/takatakca/pppmtl/actions/runs/48668120076) ont réussi. La [PR nº 62](https://github.com/takatakca/pppmtl/pull/62) est intégrée à 7c476955. À 18 h 06 HNE, les deux domaines servaient encore 240d64b1. La fiche Saint-Léonard indiquait un horaire non confirmé et pointait encore vers DoorDash NDG dans son pied de page.
-
-Le [correctif des dix poutines](https://github.com/takatakca/pppmtl/commit/137bb2b77e15456d630faf7889d1bc41e26124e3) reprend les ingrédients français de Clover en anglais et en espagnol. Le steak AA5T55NBBQSCM et le bacon 0JWAY1VMJ2M2J restent distincts. Les deux tests locaux et ESLint ont réussi. Aucun prix modifié. Faire confirmer par Matt l’écart entre les 9,00 $ de Clover et les 7,56 $ du fichier maître. Vérifier la CI du dernier commit, le déploiement natif dans Coolify, les deux /healthz, les articles de /api/mobile/v1/catalog, les WebP, les parcours de commande et les six preuves du [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37). Avis de fin NON ENVOYÉ.
-
-## 10 décembre 2026, 17 h 55 HNE — Pizza Montréal, rapprochement des PR nº 60 et 61
-
-La [PR nº 61](https://github.com/takatakca/pppmtl/pull/61) reprend les modifications simultanées de la [PR nº 60](https://github.com/takatakca/pppmtl/pull/60), révision 5cafec76, et conserve son répertoire par cuisine, ses horaires réguliers, ses parcours de contact et la désactivation des formulaires sans destinataire. La boutique DoorDash 33598081 signalée inactive reste exclue de la commande. Ne pas la remplacer par NDG. La PR nº 61 ajoute le rapprochement univoque de reçus déjà autorisés sur /support/order et /track, les liens téléphoniques nommés dans l’annuaire, la séparation des quatre statuts, les descriptions de partage et la FAQ corrigée. Les horaires de la [fiche mobile](https://pppmtl.com/api/mobile/v1/catalog) et de COMPANY-INFORMATION.md correspondent aux deux restaurants. NDG affiche de 16 h à 3 h le lendemain et Saint-Léonard de 11 h à 23 h. Les horaires des plateformes restent distincts.
-
-Les tests ciblés du rapprochement initial sont passés (16). Vérifier la CI du dernier commit après extraction du filtre de reçu. À 17 h 51, les deux /healthz servaient 240d64b1. Les quatre WebP de la PR nº 59 répondaient 404 et le pied de page de Saint-Léonard pointait vers NDG. Vérifier la fusion de la nº 60 avant la nº 61, puis la version Coolify, les deux domaines et les six preuves d’exploitation. Aucun paiement, envoi ni changement de paramètres. [Ticket nº 37](https://github.com/takatakca/pppmtl/issues/37) et [journal Drive](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit).
-
-## 10 décembre 2026, 17 h 28 HNE — Deux visuels PPP vérifiés et fusionnés
-
-La [PR nº 59](https://github.com/takatakca/pppmtl/pull/59) a intégré les fichiers officiels de Végé Burger seul et Tacos Bœuf au commit 6246d3feaeb3c4cd4dc1c9d287ec2e2e69e6348e. La [CI de la PR](https://github.com/takatakca/pppmtl/actions/runs/48661685018) a réussi ses deux tâches. Les quatre WebP décodés mesurent 1200 × 900 et 400 × 300. L’API mobile bâtie depuis cette révision retourne les chemins vérifiés pour les deux produits. Le manifeste comporte 170 identifiants, dont 169 des 173 articles mobiles. Pizza Tacos, Combo nº 5, Combo nº 7 et Cheesecake Fraise restent sans paire dédiée. Le JPG historique du Combo nº 7 montre deux canettes et un fond gris. Les sources, identifiants de design et SHA-256 des JPEG approuvés de 1600 × 1200 figurent dans le [journal de vérification](https://github.com/takatakca/pppmtl/issues/37#issuecomment-7602497218).
-
-À 17 h 25 HNE, GET /healthz retournait 240d64b1613a6e1d2d87203f60e2c3089c61c797. Les quatre WebP répondaient 404 et les deux articles mobiles renvoyaient encore l’image générique du burger. Au prochain contrôle, comparer /healthz sur les deux domaines avec 6246d3f, vérifier les quatre fichiers par SHA-256 et les deux URL par article dans /api/mobile/v1/catalog. Vérifier aussi le DoorDash propre à Saint-Léonard. Les six preuves opérationnelles restent ouvertes et l’avis de fin demeure NON ENVOYÉ.
-
-La [PR nº 57](https://github.com/takatakca/pppmtl/pull/57) reprend les correctifs du message de clarification vocale et du favori en espagnol dans le commit 8d232a2be193f79f06bb626bb1e68e2f75b016d3. Les essais décrits dans le [compte rendu du parcours vocal](https://github.com/takatakca/pppmtl/pull/47#issuecomment-7602354301) utilisent un micro simulé.
-
-## 10 décembre 2026, 17 h 10 HNE — PPP, vérification publique et catalogue
-
-Les deux domaines publics ont servi le commit 240d64b1613a6e1d2d87203f60e2c3089c61c797. Les fiches de produit du menu sont actives. Les pages Carrières et Franchise proposent désormais le contact public, sans formulaire de confirmation fictif. À 17 h 10, le pied de page de Saint-Léonard renvoyait encore au DoorDash NDG. Le correctif est fusionné dans la PR nº 46 au commit 80a41382f74a82648db57a7ff421f117f20d51e1. La PR nº 49 porte les cinq derniers correctifs d’accessibilité au commit 95d745676c1f4ca848fb54acae9f6403c6c91b47. La CI de ce commit a réussi ses deux tâches (48657984133). Vérifier sa présence sur les deux domaines et le lien DoorDash 33598081 à Saint-Léonard.
-
-Les API publiques ont renvoyé 173 articles mobiles et 195 articles Clover. Les prix de base et la disponibilité correspondent pour chacun des 173 identifiants rapprochés. Six fiches de succursales ont passé les essais Chromium à 390 et 1440 px. Sur 25 pages mobiles, axe n’a détecté aucune violation des règles WCAG 2 et 2.1 A/AA testées. Des contrôles manuels restent nécessaires. Les six preuves opérationnelles de production, les deux exports Canva originaux et la validation des horaires locaux restent en attente. Relève détaillée dans le [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37) et le [journal Drive](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit). Avis de fin NON ENVOYÉ.
-
-## 2026-12-10 17:06 HNE — post-closeout branch refresh
-
-- Main is documentation commit c41f3b257250dc171f62f7825281edb0353fcd23; its CI [48658614364](https://github.com/takatakca/pppmtl/actions/runs/48658614364) completed SUCCESS 2/2. Coolify fallback runs [48658663691](https://github.com/takatakca/pppmtl/actions/runs/48658663691) and [48658757354](https://github.com/takatakca/pppmtl/actions/runs/48658757354) were SKIPPED. No runtime SHA proof after application merge #49.
-- Concurrent PR #47 (PPP Express/Voice) advanced to head 34f8d6edacb9bc451bbd23a8d4b09ee20cabe229. Compare with current main: 7 commits ahead / 1 behind; GitHub marks it dirty / not mergeable. Exact latest-head CI has no green run. Earlier green run 48657767135 belongs to an older head 16775b8649cc92d9c6caff333a7d2a275eddfd16 and is not reusable. Keep #47 draft; no merge or rebase. Browser/microphone/mobile acceptance remains unrun.
-- Concurrent PR #50 is Pita Libanais branding/location data, not PPP public work. It was not modified or merged. Its observed CI run [48658541956](https://github.com/takatakca/pppmtl/actions/runs/48658541956) failed TypeScript; this separate brand change remains outside this PPP closeout.
-- Other distinct-brand PRs #43 (OOEUF) and #45 (Po Poulet) remain untouched. Stale audit PRs #38/#40/#41 and old #36 remain open pending reconciliation. #39 is closed as superseded by merged #48.
-- PPP status remains **SOURCE CHANGES + DOCUMENTATION CI GREEN; PRODUCTION LIVE SHA NOT VERIFIED; NOT FINALIZED**. Matt's exact next step remains an approved read-only Coolify view or authorized timestamped /healthz probe returning the served SHA, plus separate production/merchant evidence.
-
-## 10 décembre 2026, 17 h 15 HNE — Photos du menu et preuves publiques
-
-Les domaines pppmtl.com et www.pppmtl.com ont servi le SHA 240d64b1613a6e1d2d87203f60e2c3089c61c797 le 10 décembre à 17 h 04 min 47 s HNE. Les deux sites dirigent Carrières et Franchise vers Contact, Connect vers les offres, et présentent 25 URL au sitemap. Les 42 pages publiques ont répondu 200. Les 67 ancres internes testées sont valides. Les sept pages contrôlées avec axe-core, en format mobile, passent les règles automatiques WCAG 2/2.1 A et AA testées. Le panier invité atteint la caisse en lecture seule. Le journal du ticket [nº 37](https://github.com/takatakca/pppmtl/issues/37#issuecomment-7602085795) a été relu dans [Drive](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit).
-
-Une mesure mobile sur la production a identifié la photo officielle du trois morceaux comme élément LCP. Elle était téléchargée à 6,2 s et affichée à 13,5 s. Le rendu serveur gardait les photos transparentes jusqu’à leur chargement dans React. Le changement de cette branche laisse le navigateur afficher la photo par-dessus le visuel de remplacement dès son décodage. Les cartes du catalogue peuvent choisir les fichiers officiels de 400 ou de 1 200 px selon la largeur et la densité d’écran. Les 168 paires existent et leurs largeurs ont été vérifiées. Confirmer le SHA déployé puis ouvrir /menu sans JavaScript sur mobile et vérifier la photo sélectionnée. Le navigateur doit continuer de proposer les grandes images aux écrans denses.
-
-Le flux Clover public contient 195 articles, 18 catégories et 226 groupes de modificateurs. L’instantané de main comporte 178 articles. Les 176 articles communs, les 18 catégories et les 226 groupes sont identiques par identifiant et contenu. Les 19 identifiants ajoutés et les 2 retirés nécessitent une décision d’assortiment par marque. Le catalogue mobile affiche 173 produits. Les deux flux ont une portée différente. Les six preuves opérationnelles et les décisions commerciales documentées restent ouvertes. Avis de fin NON ENVOYÉ.
-
-## 2026-12-10 17:03 HNE — PPP public release work completed; project NOT FINALIZED
-
-**Repository/source of truth:** takatakca/pppmtl, release branch main. Latest source main at the start of this closeout: 95d745676c1f4ca848fb54acae9f6403c6c91b47. The canonical notes were read before changes. No JOURNAL-AGENTS / RELEVE file exists in the repository tree; WORKLOG.md and this handoff are the journal equivalents. Google Drive is unavailable in the connected session (existing status DISABLED_BY_ADMIN / NOT_AVAILABLE); GitHub is the only updated record.
-
-### Code changes merged and verified
-
-- PR #42 merged at 0f21fe54f5b8f03da70d3eae76e9702c444da7c9; main CI 48655264318 SUCCESS.
-- PR #44 merged at 240d64b1613a6e1d2d87203f60e2c3089c61c797; reconciled PR head e10fe9542eed3b418d39b2d3965298cc93ca20ec, exact-head CI 48656062112 SUCCESS and main CI 48656409969 SUCCESS. Career and franchise CTAs now route to /contact, not the restaurant/kitchen phone line. **Correction to the earlier 16:49 note below:** that note describes an intermediate branch state; the final merged commit removed the phone CTA. The general/corporate inbox is still identified in code as a legacy fallback and is not a confirmed permanent corporate contact.
-- PR #46 merged at 80a41382f74a82648db57a7ff421f117f20d51e1; final PR head e2808d75950e6995da0ec57be989d2af3469c361, exact-head CI 48656847325 SUCCESS and main CI 48657091687 SUCCESS. Location detail pages now scope navigation/footer/order channels to that location; temporary/closed states and Spanish controls are clearer.
-- PR #48 merged at 256e200a2edc933e165381d05eb83928fb8c8c0d; final PR head 057cf432e7fca743fe1772ef12b110789731f07a, exact-head CI 48657459527 SUCCESS and main CI 48657663436 SUCCESS. Combo #6–#8 descriptions no longer promise a fries substitution absent from the published item names; prices, item IDs, images and modifiers were not changed. Stale duplicate PR #39 was closed with a superseding note to #48; its history was not rewritten.
-- PR #49 merged at 95d745676c1f4ca848fb54acae9f6403c6c91b47; exact-head CI 48657786223 SUCCESS and main CI 48657984133 SUCCESS. Accessibility improvements: semantic definition-list order, keyboard access to the food-photo region, accessible external channel names and contrast improvements on five routes. PR report: axe scan zero violations across 25 routes at 390 px; manual review still required.
-
-### Production / public verification — NOT PROVEN at latest main
-
-The last exact direct public health evidence recorded in issue #37 comment 7601719326 was at **16:52 HNE**, before #44/#46/#48/#49 merges: GET https://pppmtl.com/healthz returned HTTP 200 with runtime SHA 361439ca2fed9c950b1017e60bd3d77376c0675e. The later production SHA for main 95d74567 has **not** been verified. The public web verifier could open the homepage and /menu, but /healthz and /sitemap.xml were inaccessible; the connected work container cannot resolve pppmtl.com, which is an environment limitation, not evidence of an outage. The web crawl surfaced 173 items / 17 categories, but it also still showed “Web app preview · demo content” and a “Subscribe” footer that do not match the current source (AppMenu is backed by real popular menu items and the footer states email offers are not available). Treat this as a served-markup/cache discrepancy, not a passing deployment check.
-
-Main CI 48657984133 is green 2/2 on 95d74567. Coolify Actions fallback 48658131376 is **SKIPPED**. The deployment guide explicitly says native Coolify auto-deploy and Actions fallback must not both be active. Native Coolify is only documented as historically enabled (2026-10-26); there is no connected Coolify management tool or authenticated read-only session here. Do not activate the Actions fallback to work around the missing access.
-
-### Public business and competitor findings
-
-Current public PPP crawl: home/menu describe 173 products and 17 categories. Offers page lists zero live deals; Rewards explicitly says points are not being earned/tracked and registration is unavailable. Gift-card online purchase is not available. Do not claim offers, loyalty, gift cards or subscriptions are operational. Current source routes Careers/Franchise to Contact; the contact implementation's on2go.ca@gmail.com is documented as a legacy fallback and needs Matt's approval as a permanent channel.
-
-Direct NDG competitor Pizza Expresso advertises an always-on 2-for-1 on pizzas, free delivery in a declared zone, a $5 coupon on orders of $30+, and typical 30–45 minute delivery; its menu publishes family combos, hours and delivery areas (official specials: https://pizzaexpressondg.com/en/specials/, official menu: https://pizzaexpressondg.com/en/menu/). PPP's current public offers page says zero deals. This is a clear conversion/price-promise gap; do **not** copy competitor promotions without Matt's margin/eligibility approval. No Lighthouse/PageSpeed/Core Web Vitals run was available, so no LCP/INP/CLS claim is made.
-
-### Remaining owner/operator gates
-
-1. **Exact LIVE SHA:** Matt must provide an approved read-only Coolify view (or an authenticated public /healthz probe with timestamp) to prove the running SHA after 95d74567, and confirm which documented deploy mechanism is active. Preserve the no-double-deploy rule.
-2. **Production operations:** verify runtime variable-presence flags without reading values, PostgreSQL migration history and backup/restore, Clover merchant/checkout credentials presence, signed webhook/replay, durable order/worker behavior, print-once output, SMTP and per-marketplace merchant status. CI only exercises ephemeral PostgreSQL/tests; it is not production certification. No paid order/refund was run.
-3. **Catalogue owner decisions:** Poutine Steak master store price $7.56 vs Clover $9.00; whether the three Chef's Choice bowls belong on PPP Direct; 14 other master items absent from Clover/site mapping; six active product images without Clover photos and official Canva files needing visual verification. Keep disputed price and unmapped SKUs unchanged.
-4. **Corporate contact:** Matt to confirm a permanent monitored contact email/URL for Careers, Franchise, press and corporate enquiries; current legacy mailbox is only a fallback.
-5. **ON2GO / host expansion:** supply authenticated ON2GO/Contabo management access, the complete exact .on2go.ca host list, verified zero-cost terms and each official logo. Preserve MX/SPF/DKIM/DMARC; no DNS or TLS change was made.
-6. **Feature readiness:** Rewards/LOY4LTY, scheduling, group orders, coupons and email capture remain inactive or unverified; keep truthful “in preparation/not available” copy until backend, merchant, owner economics/terms and end-to-end proof exist.
-7. **Privacy:** Loi 25/legal review, FR/EN/ES disclosures, persisted consent and operational access/correction/deletion workflow remain partial/unverified.
-8. **PPP Express / Voice:** PR #47 remains DRAFT with 5 commits ahead and 2 behind current main; it requires history-safe reconciliation plus real mobile/browser/microphone and voice-order acceptance. The older #36 remains a stale draft; do not merge either automatically.
-
-Open PRs after this audit: #47 (PPP Express/Voice draft), #36 (older Express draft), #38/#40/#41 (stale documentation audits), #43 (OOEUF; separate brand—do not touch), #45 (Po Poulet; separate brand—do not touch). No changes were made to these branches in this session. Final completion email is held; **do not send** until verified production and operational completion and Matt's separate explicit go-ahead.
-
----
-
-PR #46 integrates the public contact, navigation and accessibility changes already merged by #44 (240d64b1). The prior location branch head b2b658d8 passed both CI jobs. Verify the combined head and public runtime.
-
-## 2026-12-10 — PPP storefront and location-page continuation
-
-PR #42 merged at 0f21fe54. Its final CI 48654999650 passed both jobs. The 16:49 HNE public health check still served 361439ca. HTTP audit at that baseline returned 200 for 44 first-party URLs including all 23 sitemap entries, and 324 distinct image URLs. The /around-the-web canonical, Open Graph and breadcrumb had a localhost origin; the corrected server rendered all three against the requested host in isolated tests.
-
-Follow-on: location detail headers, mobile navigation and footers now use the viewed restaurant for local information. NDG and Saint-Léonard keep their existing distinct marketplace URLs. Closed and future locations do not offer local ordering, and the Hochelaga detail follows the registry's temporary closure status. Spanish ordering controls now use explicit strings and existing product translations where available. Six locations were tested in Chromium at 390 and 1440 px, including the DoorDash links, keyboard focus target, and Spanish order title, search and pickup controls. Check the CI and public runtime after release. Remaining operational gates and photos are tracked in issue #37. Completion email held.
-
-## 10 décembre 2026, 16 h 49 HNE — PPP, reprise de la PR nº 44
-
-La fiche maître et le ticket [#37](https://github.com/takatakca/pppmtl/issues/37) rattachent Pizza Montréal et PPP au même dépôt. En début de reprise, le domaine public servait le commit `361439ca2fed9c950b1017e60bd3d77376c0675e`. Les 42 pages du contrôle HTTP répondaient en 200. Sur 41 pages, le lien Franchise pointait vers une ancre absente. Le formulaire en pied de page ignorait l'envoi. Carrières et Franchise affichaient une confirmation sans remettre la demande à PPP. Le titre espagnol de l'accueil restait en anglais.
-
-La [PR nº 42](https://github.com/takatakca/pppmtl/pull/42), publiée simultanément, a été fusionnée dans main au SHA `0f21fe54f5b8f03da70d3eae76e9702c444da7c9`. Sa version du menu mobile, du pied de page et des liens constitue la base retenue. Le premier commit de la [PR nº 44](https://github.com/takatakca/pppmtl/pull/44), `fea0f3411b9e448c70761baaf72fb95b16e3f49d`, a passé la [CI](https://github.com/takatakca/pppmtl/actions/runs/48655109202). La réconciliation conserve les deux historiques. Le complément utilise le numéro public de PPP pour les demandes d'emploi et de franchise, renvoie aux offres depuis la page Connect, traduit les titres et actions principales du menu et de l'accueil en espagnol, améliore les contrastes, les noms accessibles et la navigation clavier, puis ajoute Aide et Récompenses au sitemap.
-
-Build réconcilié testé dans Chromium à 390 × 844 et 1 366 × 900. Vérifications des destinations, de la fermeture du menu avec retour du focus, des liens téléphoniques, des titres FR/EN/ES, des fiches produit et de la largeur du document. Sur sept pages à 390 px, axe-core ne relève aucune violation des règles WCAG 2/2.1 A et AA testées. Cela couvre l'accueil, le menu, Carrières, Franchise, Contact, Saint-Léonard et la commande. La vérification ne comprend aucun appel, aucune soumission ni transaction. La production et la CI de la réconciliation sont à confirmer séparément dans le ticket nº 37.
-
-Les six certifications opérationnelles restent ouvertes : PostgreSQL et restauration, commande et paiement Clover, webhook signé, remboursement, impression cuisine et réception SMTP. Réutiliser les justificatifs existants dans les consoles autorisées. Les photos officielles et exceptions du catalogue restent dans la PR nº 39, les prérequis Express et métier dans la PR nº 36 et le statut local Saint-Léonard dans la PR nº 41. Le benchmark Pizza Pizza, 5050 rue Jean-Talon Est, montre une fiche avec horaires et services par succursale. Une validation opérationnelle de Saint-Léonard reste nécessaire. Avis de fin NON ENVOYÉ. [Journal Drive](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit).
-
----
-
-## 2026-12-10 16:47 HNE — PPP PR #36 continuation audit — NOT FINALIZED
-
-Re-read `AGENTS.md`, the top of `WORKLOG.md`, and canonical handoff/status/queue/deployment/decisions. GitHub connector is available. Google Drive remains `DISABLED_BY_ADMIN / NOT_AVAILABLE`; no Drive note was read or updated.
-
-PR #36 “PPP Express — favorites and repeat orders” is OPEN / DRAFT / UNMERGED and GitHub reports `mergeable=false`. PR head is `31862cfecce7826e3205d14517d93f5964e6f54b`; recorded base is `1d368f1499d6cfc79580dfa879ba2acb037a6e18`. Current main observed at audit start: `2784fba1d97b3f414d4cfaf4caff8c7e78ca9a98`. Main has 20 commits beyond the historical PR base; PR and current main have diverged (PR side ahead 184 and behind 20 in compare). Preserve published Lovable history. No merge/rebase or feature push.
-
-Exact PR-head CI [48170817390](https://github.com/takatakca/pppmtl/actions/runs/48170817390) SUCCESS 2/2: Nitro build, TypeScript, lint, Vitest, ephemeral PostgreSQL migrations, limited role, tenant isolation, atomic payments, worker leases, durable Clover order and courier dispatch checks. Vitest 35 files passed / 4 skipped; 326 tests passed / 14 skipped; Express tests 4/4; Voice tests 31/31. CI is not browser/mobile or production proof.
-
-Express favorites are browser-local only; TAKATAK customer repository remains disabled (`backendEnabled=false`), so no cross-device account sync. Voice code parses EN/FR/ES and requires normal item review/confirmation; voice does not trigger payment. Browser speech, mobile UX and full order E2E remain untested.
-
-Rewards R: blocked/not run; /rewards remains inactive; LOY4LTY issue #5, merchant install/webhook, Food Hub bridge, approved economics/terms and authoritative refund/idempotency contract remain open.
-Schedule H: blocked/not run; no PPP scheduledAt/slot/capacity contract. NDG Clover OLO URL does not prove enabled service or Saint-Léonard capability. Owner must choose external OLO handoff vs server-authoritative schedule.
-Group G: blocked/not run; no durable tenant-scoped groups/invitations/roles/payer/shared cart/cancellation contract. No localStorage substitute.
-Privacy/consent and coupon redemption need browser/legal validation and owner-approved terms. Production SHA, DB, backup/restore, signed webhook, print-once and real payment/refund remain unverified. Opera/browser access was previously declined; do not retry.
-
-Documentation-only audit note: `docs/agent-notes/2026-12-10-pr36-continuation-audit.md` (commit `373fd7e3af7dbe4c21b989bf98a56bdbd78689a0`). Work claim logged on main at `361439ca2fed9c950b1017e60bd3d77376c0675e`. The current documentation head must receive its own CI before certification. No source changes, merge, deploy, production/merchant mutation, payment/refund, Android signing/upload, or email.
-
-Next: reconcile 20 main-only commits without rewriting history; obtain owner contracts/approvals for Rewards, Schedule, Group, privacy and coupons; run authorized isolated-preview browser/mobile acceptance; obtain read-only production evidence and separately authorized payment/refund test. Do not send TERMINÉ email before actual completion.
-
----
-
-## 2026-12-10 — PPP public storefront, 16:37 HNE continuation
-
-Baseline verified directly on pppmtl.com/healthz and main: `361439ca2fed9c950b1017e60bd3d77376c0675e`. The public order page displayed the inactive Subscribe form and linked Franchise to a missing local anchor. Classic Poutine opened its size and modifier controls. This release candidate repairs the navigation, uses the already-reviewed footer implementation from PR #36, and replaces the simulated phone cart with three live catalogue shortcuts using the existing item sheet. It keeps the install action when supported and removes the inactive Rewards claim from the homepage social description.
-
-Check release CI and the public runtime independently. The dated outcome and continuation instructions go on issue #37 and the existing Drive PPPMTL technical log. Catalogue/photo approvals and merchant evidence are still required for whole-project certification. Completion email held.
-
-## 2026-12-09 20:16 HNE — Matt directive (c): ON2GO domain / restaurant-host expansion — BLOCKED, no changes to hosting
-
-Matt's explicit decision: create `pppmtl.com` as a domain in ON2GO (ON2GO/Contabo server), connect it to the existing PPP site at no cost, then replicate the site to the other restaurant-name `.on2go.ca` hosts, each with its own logo.
-
-**Read-before-work:** re-read `AGENTS.md`, `WORKLOG.md`, this handoff, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, and `docs/DECISIONS.md`. The repository already documents one multi-brand codebase with brand-by-host routing, individual host appearance/canonical SEO, and a historical Coolify application on Contabo vps2 (209.145.49.63), with `pppmtl.com` / `www.pppmtl.com` previously attached. That is historical configuration evidence, not proof of the present ON2GO panel, domain inventory, server assignment, or current DNS/TLS state.
-
-**Access/results:** GitHub repository access is available. Google Drive Library search for PPP/pppmtl/ON2GO project notes returned no results; the Google Drive connector reports `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, `installed=false`, so canonical Drive notes could not be read or written. The connected local browser requires user approval/login and access was declined; do not retry that path in this session. No authenticated ON2GO, Contabo, DNS-provider or Coolify management capability is available in the connected tools. Public repo reads only cannot create domains, edit DNS, attach hosts, issue TLS certificates, or inspect server configuration.
-
-**Decision:** no domain created, DNS changed, site copied, logo uploaded, deployment run, payment made, or customer-facing setting changed. No paid plan or upgrade was selected. This is a blocked preparation/audit, not completion. The latest observed PPPMTL CI run on `main` is [48411590557](https://github.com/takatakca/pppmtl/actions/runs/48411590557), SUCCESS for SHA `67914b0db2dca657aa38a17a419cb24396b231be`; the Coolify deploy workflow for that SHA was SKIPPED, so this audit has not deployed anything.
-
-**Required next access/inputs:** Matt must provide an approved, logged-in ON2GO/Contabo management session or the appropriate connector access (without sharing passwords in chat), and identify the exact complete list of restaurant-name `.on2go.ca` hosts to create. Before any write, inspect existing domain ownership/availability, DNS zone and current records, hosting/app target, free-tier/zero-cost confirmation, TLS support, and rollback path. Preserve all existing MX/SPF/DKIM/DMARC records. Confirm the authoritative logo file for each restaurant; do not reuse the multi-brand Canva banner or infer a logo from an old sheet. Then add only the approved hosts to the existing brand-by-host configuration, validate each host/logo/canonical metadata and CI, and deploy only after explicit verified release gating. No end email until production hosts are independently LIVE and certified.
-
-## 2026-12-09 — Pita Libanais continuation audit (GPT-6)
-
-**Current GitHub source HEAD at audit start:** `1d368f1499d6cfc79580dfa879ba2acb037a6e18` (`main`); CI run [47857159501](https://github.com/takatakca/pppmtl/actions/runs/47857159501) SUCCESS; no open PRs or open issues returned. Re-read AGENTS, WORKLOG, handoff, project status, task queue, deployment and decisions before action.
-
-**Verified correction:** the Pita Libanais public shared-platform page already exists at `https://www.pppmtl.com/marques/pitalibanais` (current web crawl). It shows family four-plate/four-pita bundles, two-person combos, shish taouk/shawarma subs, poutines and pizzas, NDG/SL hours, Hochelaga “call for hours”, group phone and an Order online CTA. The crawler could not open the page directly; this is indexed page evidence only, NOT a checkout or order test. This is the shared PPPMTL route, not proof `pitalibanais.ca` is purchased or hosting a standalone site.
-
-`src/config/brands.ts` has Pita Libanais at lines 633–722, with two menu rails (4+6 dishes), NDG/SL/Hochelaga shared kitchen entries, phone/email null and all listed DoorDash/Uber Eats order links `live: false` (DoorDash marked inactive POS outage; Uber Eats hidden). Do not turn links on without current platform evidence. ON2GO crawl still shows hours differing from code (NDG 16:30–03:15; SL 09:00–23:00); no external edits made.
-
-**Owner gates remain:** `pitalibanais.ca@gmail.com` mapping is unconfirmed; recorded TAKATAK OTP test 2026-10-30 rejected it as “Email address not found” and no login/workspace identity was completed. No dedicated master fact sheet found in recorded audit. Do not create/claim social or listings using this mailbox, do not merge with Pi Pita, and do not publish unverified location/hours. Standalone `pitalibanais.ca` is “à commander”; no purchase/payment/DNS action. Boustan benchmark captured (classic/SAJ/oven-baked pitas, trio combos, bowls, sides, kids, desserts and group boxes); Pita's family bundles and shawarma crossovers remain a differentiator. Details and sources: ${noteLink}
-
-**Drive blocker:** Google Drive connector was discovered but is `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, not installed. Therefore the canonical Drive journal could not be read or updated. No code change, merge, deploy, external post, account claim, payment, DNS or order was performed. Next: admin enables Drive; Pierre/Matt confirms mailbox mapping and current location facts (especially Hochelaga); then continue live-capture-first under item-specific approval. Do not claim 100% completion or live ordering verified.
-
----
-
-# PPPMTL — AGENT HANDOFF (read first)
-
-## 2026-12-05, 21:29 HE — Deals / Rewards LIVE, PR #34 / issue #35 CLOSED (owner browser evidence)
-
-**Source-of-truth closure, supersedes the earlier pre-deployment notes immediately below.** Matt personally opened `https://pppmtl.com/` in a browser **5 Dec 2026 at 21:29 HE (America/Toronto)** and confirmed the homepage nav **Deals → /offers** and **Rewards → /rewards**. Both destination pages loaded successfully.
-
-| Nav | Old target and defect | Corrected route | Owner-observed live content |
-|---|---|---|---|
-| Deals | `#deals`, no matching section (promotions rail uses optional `#offers`) | `https://pppmtl.com/offers` | Page title **Offers & Deals \| PPP Pizzeria NDG Montréal**, heading **DEALS ON NOW — 0 ITEMS**, no discounts running |
-| Rewards | `#rewards`, homepage-only anchor, not an independent route | `https://pppmtl.com/rewards` | Page title **PPP Rewards \| PPP Pizzeria Montréal**, heading **REWARDS ARE ON THE WAY**; no points earned/tracked and registration unavailable |
-
-PR [#34](https://github.com/takatakca/pppmtl/pull/34) **merged to `main` at `2e8ec2dd45663026d841d942bc5481b43a4c31e7`**. Quality and PostgreSQL source CI [47598122336](https://github.com/takatakca/pppmtl/actions/runs/47598122336) passed on PR head `ac8f4cc24b8adb3bb5db074bc5f62c4b418a632e`; post-merge CI [47598229264](https://github.com/takatakca/pppmtl/actions/runs/47598229264) passed on the merge SHA. The source changes cover desktop/mobile header links, a truthful public rewards page (FR/EN/ES), footer, homepage CTAs, promo ticker, and regression tests. No payment/secret/DB/DNS changes. Release-verification issue [#35](https://github.com/takatakca/pppmtl/issues/35) **closed as completed** with the owner's timestamped evidence.
-
-**Attribution/scope:** This is a direct **owner-confirmed live functional deployment**, not an independently captured `/healthz` response or raw Coolify running SHA. The visible link/content fixes prove the new behavior is served; **no new exact runtime SHA was read by this agent**. Do not reopen #35 solely because the earlier tool/crawler could not access the new routes. This closure does not certify a paid Clover transaction, refunds, receipt/printing, or production DB backups; track those separately.
-
-**Next:** preserve the now-working links and closed-account policy; separately validate merchant-authorized payment/refund, durable backup/restore, and operational integrations before claiming whole-platform production readiness. The full chronology is in WORKLOG.md and the existing [Google Drive project journal](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit).
-
----
-
-
-## 2026-12-05 — Current security follow-up and documentation reconciliation (GPT-6)
-
-Re-read current `main` at start: `1ce5e0d21f162bb4f0dedfe52e8e1d5162d1d651` (PR #33 merged), CI [47589551658](https://github.com/takatakca/pppmtl/actions/runs/47589551658) SUCCESS, no open PRs/issues. Full branch listing contains working/historical branches; preserve Lovable git history and other agents' code. Read `AGENTS.md`, `WORKLOG.md`, handoff, canonical docs and pre-existing project Google Doc.
-
-**Important factual correction to the older October handoffs:** `src/lib/orders/database.server.ts` now configures a runtime PostgreSQL pool when `DATABASE_URL` exists; `durable-orders.server.ts` implements transactional order persistence and Clover webhook/outbox state, while `order-store.server.ts` is a bounded *cache*. The current checkout readiness also requires Clover merchant, checkout, webhook and REST credentials. Do not repeat the October blanket claim that no durable adapter exists, or the opposite unproven claim that production credentials, paid transaction, title/print/refund and backups are fully verified.
-
-**Project Drive evidence already present before this task:** the existing [PPPMTL technical Google Doc](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit) contains a Codex entry dated **5 Dec at 19:47 Montréal**, reporting a live exact-SHA match on `https://pppmtl.com/healthz` to `1ce5e0d`, repeat network/browser check, 39 built homepage assets, `/marques/ppp` redirect, mobile guest cart/checkout in FR/EN/ES with $19.49 display, **no submitted or paid order**. This current session could read the menu from a crawl but could not independently fetch live `/healthz`; do not invent a newer Coolify running SHA.
-
-**Verification completed after the initial handoff:** exact new source SHA `b548b0dd1b6cbdf926cd6fd0cf192090e3c2ab82` passed BOTH GitHub CI jobs in [47597321884](https://github.com/takatakca/pppmtl/actions/runs/47597321884) (Nitro, TypeScript, lint, security/app tests, PostgreSQL 16). The existing PPP technical Google Doc was appended successfully. The shared central TAKATAK live journal refused append operations with HTTP 400 `FAILED_PRECONDITION` on revised and unguarded writes; did not overwrite it. **Current GitHub code/notes HEAD after this entry must be checked independently.** Prior Codex proof of deployed SHA `1ce5e0d` is not proof the new source code is deployed.
-
-**New source delta:** client receipt `OrderView.paymentUrl` previously returned an unpaid order's raw Clover URL, despite the durable DB checkout-session attach already requiring HTTPS `clover.com` host. Commit `55c32b559684b25767136fc388f9da14581918ac` introduced pure `src/lib/orders/payment-links.ts` `safeCloverCheckoutUrl` (HTTPS, exact Clover registrable domain/subdomain, no embedded userinfo, max URL length). Commit `0e345fb7c63b09aa3bf4ccf8b6c3494c369f263f` applied it to the read-only receipt projection. Commit `b548b0dd1b6cbdf926cd6fd0cf192090e3c2ab82` adds regression tests against malicious, deceptive and malformed URL destinations while allowing real Clover-hosted URLs. BMO `interac.payUrl` remains separate and unmodified. No payment request, credential, merchant data or production setting was changed. Source CI [47597321884](https://github.com/takatakca/pppmtl/actions/runs/47597321884) was running at note-authoring time; verify its conclusion before release.
-
-**Next:** verify exact new HEAD source CI; inspect authoritative deployed SHA in Coolify or `/healthz` *after* normal native deployment. Test a guest flow up to—but not through—a paid transaction unless owner approval and merchant reconciliation is available; verify production DB, HMAC, queue, outbox and controlled refund separately. Preserve latest open/closed accounts/gift card/BMO operational decisions. See `docs/DEPLOYMENT.md`.
-
----
-
-
-## 2026-12-05 — Production release identity (Codex)
-
-PR #32 merged at `389d7112` and its 39 hashed homepage assets match CI. The live storefront serves the guest copy. The checkout journey reached the Clover payment option, total $19.49. The owner requested verification up to checkout only. The newly deployed health response reported a null build SHA, so the server now checks Coolify's `SOURCE_COMMIT` at runtime when the build lacks a revision. Follow the release PR for the actual public response after merge.
-
-## 2026-12-05 — Customer storefront verification (Codex)
-
-Base main was `ebcad495`. Production returned 200 on the storefront, menu, health and mobile
-catalog. The catalog advertised 173 items in 17 categories, card enabled and Interac disabled.
-The PPP brand alias returned 404 and the homepage promoted closed accounts. This branch fixes
-both and adds the build revision to the public health response (`null` if unavailable).
-Implementation `0e2f03e` passed [PPPMTL CI 47588614878](https://github.com/takatakca/pppmtl/actions/runs/47588614878). Follow [PR #32](https://github.com/takatakca/pppmtl/pull/32) for deployment and subsequent checks.
-Check the merged SHA against `/healthz` and follow the PR for CI and live checkout evidence.
-A card-enabled catalog alone does not attest a payment, printed ticket or refund.
-
-## 2026-11-21 (later) — Native MontrealHub app in mobile/ (Claude, branch claude/montrealhub-native)
-
-Real native app (Expo SDK 57, React Native) for iOS + Android in `mobile/`, same recipe as BesoinAvocat's
-`mobile/`. Same package `com.pppmtl.montrealhub`, version 2.0.0 / versionCode 100, so it can later REPLACE the
-PWABuilder wrapper as an update. Do NOT upload it while the wrapper is in review at Google Play / Amazon.
-Site side (needs a deploy of main): `src/routes/api/mobile/v1/` (catalog GET; orders check/place/status/cancel POST),
-`src/lib/mobile/*.server.ts`, `public/app-return.html` (Clover sends the customer back to `montrealhub://order/<id>`).
-Orders go through the same `order-service` (`submitOrder(id, { returnTo: "app" })`), guest only, each one guarded by
-an HMAC token (`signOrderGrant`, `PPP_ORDER_ACCESS_SECRET`) kept in the phone's secure store. When Clover keys or the
-secret are missing, the catalog says `onlineOrdering: false` and the app offers phone / delivery apps.
-CI: `.github/workflows/mobile.yml` builds `MontrealHub-native-test.apk` + unsigned AAB + iOS simulator build (free).
-Root eslint/prettier ignore `mobile/`. Signing for the stores: owner's PC only (mobile/README.md). Apple: needs account.
-
-## 2026-11-21 — MontrealHub store app (Claude, branch claude/foodhub-android-app)
-
-Owner named the pppmtl.com store app **MontrealHub** (not "FoodHub": a UK Foodhub app already exists).
-Android package `com.pppmtl.montrealhub` generated with PWABuilder (Trusted Web Activity of https://pppmtl.com/).
-Signing keystore + passwords stay ONLY on the owner's PC (never in Git/Drive). Static files added:
-`public/.well-known/assetlinks.json` (upload key D0:06:91:…:22:88), `public/privacy.html`, `public/data-deletion.html`.
-Next: once Google Play App Signing is on, append Google's app-signing SHA-256 to `sha256_cert_fingerprints`, then
-verify https://pppmtl.com/.well-known/assetlinks.json. Store listings: Google Play + Amazon (Groupe TAKATAK accounts).
-
-## 2026-11-01 (later) — Interac through BMO Instant Payments, ready for keys (Claude, main 47f8c94)
-
-Owner: Interac replaces debit; PPP **requests** the money from its **BMO** business account via BMO's API (dev
-account applied, keys Monday 2026-11-02). Built in `src/lib/payments/bmo/` against BMO's published spec (Instant
-Payments - CA 4.3.1, Push Notifications 1.1.0): pain.013 request at order time (`requests.server.ts`), AES-256-GCM +
-RSA-OAEP payload encryption (`crypto.ts`), OAuth code flow "Connect BMO" (`/auth/bmo/connect` admin only →
-`/auth/bmo/callback`), tokens sealed in `ppp.integration_tokens` (migration **0004**, owner must apply + grant), push
-`/api/public/webhooks/bmo` (`BMO_PUSH_SECRET`) + 60 s poll from `src/server.ts`; settled ACSC/ACCC for the exact
-amount → `markInteracPaid` (one Clover order). Tablet `/admin/interac`: BMO banner, status, "Send BMO request again".
-Manual buttons unchanged. Food Hub's Interac (customer-push) is NOT used for pppmtl.com (owner, 2026-11-01).
-
-**Verified:** 262 tests incl. 14 BMO (fake BMO with real encryption both ways) and 2 BMO on real PostgreSQL as
-`ppp_app`; build, typecheck, eslint 0 errors; built server: routes answer (connect without admin → sign-in, forged
-callback → failed, push GET 405, push without secret 503), tablet shows the BMO banner. **NOT verified:** any real
-BMO call; open points listed in `docs/integrations/interac.md` › "To confirm on the sandbox".
-
-**Next:** owner follows the Monday checklist in `docs/integrations/interac.md`; first sandbox request, then fix any
-format detail BMO reports. Cash for verified accounts: plan only (`docs/integrations/cash-verified-accounts.md`).
-
-## 2026-11-01 — Interac e-Transfer (manual) + Sign in with TAKATAK, both OFF until configured (Claude, main b57381b)
-
-**Interac (b57381b):** checkout offers "Interac e-Transfer" only when `INTERAC_REQUESTS_ENABLED=true` AND the
-PostgreSQL store is set (or Clover sandbox). E-mail required. `submitInteracOrder` (order-service.ts) prices via
-`priceForInterac` (same Clover pricing as card), stores the order unpaid with `interac {status, amount, lines}`,
-texts `INTERAC_ALERT_PHONE` + the customer (Twilio, `src/lib/notifications/sms.server.ts`). Tablet
-`/admin/interac` (requireAdmin): Request sent → Paid (row-locked `mutateStoredInterac`; one open Clover order via
-`createCloverOrder` + `addCloverLineItems`, title `… · INTERAC`, one print) → `sent_to_kitchen`, or `kitchen_failed`
-with "Send to kitchen again" (resumes from the failed step). Cancel only before Paid. Owner guide:
-`docs/integrations/interac.md`.
-
-**Sign in with TAKATAK (f955887):** Continue with Google → takatak.ca (OAuth 2.1/OIDC, PKCE + nonce, JWKS-verified)
-→ signed HttpOnly session → prefilled checkout; orders keyed by TAKATAK `sub`. Off until `TAKATAK_OAUTH_CLIENT_ID` /
-`SECRET` exist (`docs/IDENTITY_INTEGRATION.md`).
-
-**Verified:** 248 tests incl. real PostgreSQL as `ppp_app` (two simultaneous Paid → one Clover order); build,
-typecheck, eslint 0 errors; built server + Chromium: e-mail required, order page shows the amount, tablet shows
-"Paid · NOT in the kitchen" + retry (Clover 401 with fake keys, expected). **NOT verified:** real Twilio text, real
-Clover order/lines/print via the REST token, how the register taxes these custom lines, anything live — Coolify has
-not deployed since 22206ee (owner: server down).
-
-**Next:** owner's server back → redeploy main → `/healthz` + checkout; then the switch-on list in
-`docs/TASK_QUEUE.md` (2026-11-01).
-
-## 2026-10-31 — Courier dispatch for website delivery orders (Claude, branch `claude/courier-dispatch`, NOT on main)
-
-Restaurant-side "Find a driver" on the kitchen tablet: `/admin/dispatch` (admin session). For a PAID website
-DELIVERY order it quotes **DoorDash Drive** and **Uber Direct** side by side (fee, courier available now, pickup and
-drop-off ETA, CHEAPEST / FASTEST badges; CLOSEST only if a provider reports a courier distance — neither quote does),
-books the chosen quote (real delivery + tracking link), cancels, refreshes, and takes status webhooks at
-`/api/public/webhooks/doordash` (Authorization header = `DOORDASH_WEBHOOK_SECRET`) and `/api/public/webhooks/uber`
-(HMAC `x-uber-signature`, `UBER_DIRECT_WEBHOOK_SECRET`). **Skip** has no public courier API: manual "book in the Skip
-portal" card. **My driver**: no fee, saved list `PPP_OWN_DRIVERS`, optional Twilio text. Code: `src/lib/delivery/`,
-guide: `docs/integrations/couriers.md`. The dispatch record lives in `ppp.orders.order_document.dispatch` (row-locked
-update, one live courier per order): **no SQL / grant for the owner to run**. Reuses `src/config/delivery.ts`
-(RESTAURANT_COORDS, postalCodeOf, distanceKm, deliveryAddressLine). Also: the customer sign-up popup no longer opens
-on `/admin/*`; admin sign-in accepts `?next=/admin/dispatch`; CI database job also runs `dispatch.pg.test.ts`.
-
-**Verified:** build, typecheck, eslint (0 errors), vitest 223 passed; CI run 41207103691 on 9b7ee1c green, including
-real PostgreSQL 16 as the limited role (dispatch survives a restart, webhook lookup, tenant isolation, two tablets
-booking at once → one courier). Built server + Chromium at 1280×800 and 800×1280: board, Find a driver, own driver
-assigned, unpaid order refused. **NOT verified:** any real DoorDash/Uber/Twilio call or webhook (no keys yet).
-
-**Next:** lead reviews and merges the branch; owner opens DoorDash Drive (sandbox first) and Uber Direct (test mode),
-sets the env vars of `docs/integrations/couriers.md` §7 in Coolify, registers both webhook URLs, then books one test
-delivery per provider from `/admin/dispatch`.
-
-## 2026-10-31 — Checkout revamp with tip and website delivery (Claude)
-
-New checkout (`src/routes/checkout.tsx` + `src/components/checkout/*`): pickup (Google embed map, directions, Locate me distance) or delivery (OpenStreetMap address search, Locate me, served-area check from `src/config/delivery.ts`, map preview), contact with email (passed to Clover), tip chips, exact totals (`src/lib/pricing.ts`), pinned mobile pay bar. Server: `CheckoutRequest.tip` (validated), `deliveryFee` set by the server ($5, taxed), Clover lines "Livraison / Delivery" (note = address) and "Pourboire / Tip" (untaxed), title "… · LIVRAISON" and note "LIVRAISON / DELIVERY: <address>". Idempotency key includes the tip. Delivery postal codes are a default list — owner to confirm. A second agent builds courier dispatch (DoorDash / Uber / Skip / own driver) on branch `claude/courier-dispatch` — review before merging. Next: Google via takatak.ca, Interac (Québec).
-
-## 2026-10-29 (latest) — Clover payment page opens on pppmtl.com (Claude)
-
-"We could not send your order to the kitchen" = Clover refused every Hosted Checkout session with HTTP 400 "Please provide either itemRefUuid or name, price." Lines now send name + price (+ note, taxes), no `itemRefUuid`; `User-Agent` sent on all Clover calls; refusals are logged as `checkout.session_refused` with Clover's masked reason (`cloverRefusalDetail`). Verified with Playwright on the live site: Clover's page opens with the right item, $14.99 + $2.25 tax = CA$17.24. NOT verified: a real payment, webhook, title + print, refund. Clover's page is branded "On2GO.CA" (merchant setting in Clover).
-
-## 2026-10-29 (later) — "Something changed with your order" fixed (Claude)
-
-Cause: the site's menu was the Oct 7 Clover **export** snapshot; production checkout re-prices every cart on the **live** Clover API menu, and the owner had reorganised Clover since (144 of 175 items: "Boisson incluse" → required "Breuvage incluse", new Duo/Trio/Combo groups, price changes). Every changed item was refused with `menu_changed`.
-
-Fix: `GET /api/public/clover-menu` (live menu, snapshot format, public menu data only); `npm run clover:snapshot -- --url https://pppmtl.com/api/public/clover-menu` refreshes the snapshot and keeps mapped items Clover removed as unavailable (`cheesecake-chocolat-chips`, `clean-water` — owner to remap or remove); 11 `cloverName` updated; refused carts now log `checkout.menu_changed` with the exact mismatch. Verified: all 173 orderable site items, built as the browser builds them, price on the downloaded live menu with site price = Clover price; 165 tests pass incl. 6 real-PostgreSQL.
-
-**Rule for every agent:** after any Clover menu edit, refresh the snapshot as above or checkout breaks for the changed items. Still NOT verified: a real paid order + refund.
-
-## 2026-10-29 — Durable Clover checkout wired (Claude, 1e57831)
-
-**What changed:** `ordersPersistAcrossRestarts` is gone. With `DATABASE_URL` set, Clover orders use PostgreSQL (`src/lib/orders/database.server.ts` pool, `durable-orders.server.ts` operations, existing `postgres-transactions.server.ts` + `clover-fulfillment-worker.server.ts`). Order stored before Clover's page opens; session linked before redirect (either failure refuses checkout); signed webhook → `ppp.record_verified_clover_payment` → 200 once stored; kitchen outbox titles then prints once; `src/server.ts` starts a 30 s retry loop. Production gate is now `DATABASE_URL` + `CLOVER_API_TOKEN` + merchant/ecomm/webhook keys.
-
-**Database (owner, 2026-10-29):** Coolify PostgreSQL 17 resource on vps2 (container `mfcs2guqflcf1o9sfgonrznd`), database `pppmtl`, migrations 0001–0003 applied, runtime role `ppp_app` (NOSUPERUSER NOBYPASSRLS, grants in DB_ROLLOUT.md), `DATABASE_URL` set on the app. Tenant id = `PPP_TENANT_ID` or `pppmtl` (server config, never the browser).
-
-**Verified:** locally on PostgreSQL 16 as the limited role: 165/165 tests incl. `durable-orders.pg.test.ts` (restart survival, one ticket across redeliveries, Clover-outage retry, unknown session ignored, unlinkable session refused, DB down refuses before Clover, retry after failure). Built Nitro server tested: `/healthz`, signed webhook stored payment as PAID, background loop retried the title. CI database job now runs the same test.
-
-**NOT verified:** a real Clover payment, the live Hosted Checkout request against production Clover, the REST token's permissions, printing on the real printer. Next: owner redeploys, places one small pickup order, checks the `🌐 Site web · PPP-…` ticket, refunds in Clover; read Coolify runtime logs for `[integration_events]`.
-## 2026-10-28 ~20:12 EDT — PPP product photo recovery / gift-card UX: CI GREEN; Tak Tak next
-
-**Scope:** Safe, reviewed source changes appended to existing draft [PR #19](https://github.com/takatakca/pppmtl/pull/19) on branch `fix/franchise-truthful-status-gifts-20261028`. No merge, production deployment, DNS, secrets, real payments, provider calls or server commands. Base `main` remained `c6aacee9f180c1bc0849cf86b3e708c8f4ed2057` with full CI [40786387653](https://github.com/takatakca/pppmtl/actions/runs/40786387653) success.
-
-**New proven UI bug + fix:** `src/components/menu/menu-item-image.tsx` previously held one persistent `broken`/`loaded` status even when a reusable product card received a new `src`. Once an old image failed, the component hid its `img`, leaving the next product's valid URL permanently blocked. New `src/components/menu/image-load-state.ts` scopes load status to the current source; three unit cases in `image-load-state.test.ts` cover failed-old/new-success, loaded-old/new-loading/null, and unchanged-source stability. A product's new photo can now load. No product art, Clover photo URLs, Canva designs or menu price data modified.
-
-**Gift-card accessibility/functionality:** `src/routes/gift-cards.tsx` had a prominent "Call PPP" button that merely set `sent=true` and revealed the phone number; it did not actually call anyone. Replaced it with an actual `tel:` link to the verified business phone from `pppBusiness.phone.href`; no gift card is sold or issued. Preview now reflects sender and note already typed in the unused fields, bounds recipient/sender to 40 chars and uses `aria-pressed` for selected denomination buttons. This is a safe visual-only/non-transactional change.
-
-**CI exact:** [PPPMTL CI 40792139824](https://github.com/takatakca/pppmtl/actions/runs/40792139824) = **completed SUCCESS for source SHA `e76326c2ba2a4ddf97b9d1b6054f4a3fff16573a`**, both quality (Nitro build, TS, ESLint, Vitest) and PostgreSQL 16 (tenant isolation/RLS, atomic payments, outbox leases) jobs green. Additional WORKLOG/handoff-only commits followed: recheck latest HEAD CI before concluding release readiness.
-
-**Image inventory evidence:** GitHub `public/menu/clover/` currently has **336 WebP files**, 168 pairs of 400px/1200px Clover item images. `src/data/clover/overlay.ts` prefers `/menu/clover/{id}-1200.webp` if a photo ID exists, otherwise falls back to `src/data/catalog.generated.ts` generic category files. This is **not** evidence that Clover files are the owner's 158 verified **yellow finished Canva JPGs**. Do not bulk overwrite. Issue [#18](https://github.com/takatakca/pppmtl/issues/18) and its manifests are authoritative; 175 public menu entries, 198 master Canva entries and reported 179 Clover menu entries must be reconciled by stable ID / exact product name before attaching new art.
-
-**Tak Tak server handoff:** [issue #20](https://github.com/takatakca/pppmtl/issues/20); review PR #19, verify exact latest CI, real FR/EN/ES/mobile/keyboard QA, approved location statuses, then read-only native Coolify running SHA and rollback on app `r13hz1mmbi4eeoc6ssxbvxnv`. Public /menu crawler currently shows 17 categories/175 products; HTTP health and private routes could not be independently read via this session's browser tools. Never infer running SHA from a public page or successful CI. Actions deploy skip remains intentional. **Live Clover checkout NO-GO**: `ordersPersistAcrossRestarts=false` and #5/#6/#13 not proven in production. Google Docs PPP project and TAKATAK journal to receive these exact CI and handoff updates in place.
-## 2026-10-28 ~20:20 EDT — Controlled source security audit / PR #21 DRAFT / CI GREEN
-
-**Owner request:** Authorized non-destructive PPP security assessment; no production exploit, brute force, traffic surge, real checkout, Clover/UrbanPiper call or DNS/server write. Public "/" and "/menu" returned readable SSR text (175 menu items / 17 categories). "/healthz", "/dev/menu-audit" and "/admin/sign-in" could not be retrieved by the web client; container DNS returned HTTP 000 for all attempted routes. Connected browser lacked originating session. These are **tool/access limitations**, NOT a production outage or live security weakness. Do not claim a verified live penetration-test result.
-
-**Finding in source only:** Main src/server.ts did not apply a central security header policy. Native Coolify/proxy might already provide headers; edge status is unverified. New independent **draft PR #21** https://github.com/takatakca/pppmtl/pull/21 applies conservative X-Frame-Options SAMEORIGIN, CSP frame-ancestors self, X-Content-Type-Options nosniff, and Referrer-Policy strict-origin-when-cross-origin. It enforces Cache-Control no-store on private/account/admin/checkout/orders/track/dev/API/write/Set-Cookie/error responses and X-Robots-Tag noindex on private paths; preserves redirects, cookies and stronger pre-existing CSP. Deliberately avoids global script/style CSP and HSTS, which require approved live browser/TLS checks. Six Vitest suites test clickjacking policies, cache behavior, URL-encoded path aliases, cookies, existing CSP and immutable redirects. No code merged, no server updated.
-
-**Exact source CI:** https://github.com/takatakca/pppmtl/actions/runs/40793223598 = completed SUCCESS on code SHA ff1024b954125d70c421074bbd0ac0d811a329e9, both jobs green (Nitro TypeScript lint tests + PostgreSQL 16 tenant/RLS atomic payments/outbox). First CI run failed on only two Prettier formatting issues, subsequently fixed. Doc-only commits follow; recheck HEAD CI before merge. Base main was c6aacee9f180c1bc0849cf86b3e708c8f4ed2057.
-
-**Coordination:** UX PR #19 remains independent; concurrent other-agent security PR #22 (https://github.com/takatakca/pppmtl/pull/22) covers bounded Clover/UrbanPiper callbacks and cross-provider ID isolation. DO NOT redo that work, force-push or merge either PR blindly. Handoff issue https://github.com/takatakca/pppmtl/issues/20 should receive current SHA, CI and production proof.
-
-**Tak Tak to verify:** In native Coolify app uuid r13hz1mmbi4eeoc6ssxbvxnv, read-only inspect running SHA, logs/proxy headers, TLS, healthz, public pages, anonymous /dev 401, redirect/cookie behavior, Google Maps iframe and sign-in integrations. Make only a few GET/HEAD requests, not a destructive pentest or scripted login. Confirm X-Frame/CSP frame-ancestors, nosniff, referrer policy, non-cacheability of private pages and unchanged checkout disablement. Do not enable Actions deploy alongside native Coolify. Obtain release authorization and green exact-SHA CI before any merge/deployment.
-
-**Live payment NO-GO:** src/lib/orders/order-store.server.ts still says ordersPersistAcrossRestarts=false. Issues #5/#6/#13 require production PostgreSQL, TAKATAK tenant-scoped identity, merchant-matched signed Clover webhooks, durable outbox/worker proven after restart/replay. No real payment, order, refund, DNS or secret write authorized.
-
-## 2026-10-28 ~20:27 EDT — OFFENSIVE SOURCE SECURITY AUDIT / PR #22
-
-**Owner-approved task, safely scoped:** examine owned PPP source as an attacker might, but **no live exploit, stress load, merchant/payout operations, production credentials, DNS, server mutation or deployment**. Source-of-truth base main `c6aacee9f180c1bc0849cf86b3e708c8f4ed2057`; [main CI 40786387653](https://github.com/takatakca/pppmtl/actions/runs/40786387653) SUCCESS. Existing [UX PR #19](https://github.com/takatakca/pppmtl/pull/19) and parallel [SSR headers PR #21](https://github.com/takatakca/pppmtl/pull/21) belong to other tasks and remain untouched. This work is isolated on `security/webhook-ingress-guards-20261028` in [**DRAFT PR #22**](https://github.com/takatakca/pppmtl/pull/22).
-
-**Proven issues / fixes / negative tests:**
-1. Public UrbanPiper `/api/public/webhooks/provider?provider=urbanpiper` formerly did unbounded `request.text()` before verifying HMAC. Now streams to shared 128 KiB maximum, 413 on oversized declared or actual stream, 400 on read failures, no-store. Tests call the public route handler offline with oversized, forged Content-Length and unsigned data (`src/lib/integration/__tests__/provider-ingress.test.ts`).
-2. `findOrderByProviderId` formerly matched only external ID across all providers. Source changed to **require provider id** when finding orders; signed UP status callback and Clover payment cannot accidentally bind each other's matching ID. Regression tests cover overlapping IDs in both storage orders, invalid provider, and wrong ID.
-3. A signed, merchant-correct Clover event with **no linked local PPP checkout** could previously call remote Clover title/print in sandbox. New guard responds retryable 503, releases process claim, and refuses Clover REST side effects. Test verifies no order/payments/print request for unrelated signed checkout; existing REST failure/exception replay cases remain exercised with linked mock sandbox orders.
-4. Clover checkout identity is immutable once payment linked; a second payment id or an event against a `CANCELLED`/`FAILED` order is rejected rather than reassigning or printing automatically; tests cover same-ID replay and refusal of changed payment ids/terminal orders.
-
-**Verified code CI:** [40793163596](https://github.com/takatakca/pppmtl/actions/runs/40793163596) **COMPLETED SUCCESS** for earlier security code SHA `ed092dc4f52ab62e55a02516d60728412d3e2413`. [40793359989](https://github.com/takatakca/pppmtl/actions/runs/40793359989) **COMPLETED SUCCESS for later security code+tests SHA `523004164e2411d624e09d4cb64a73ca51b24af6`**: two jobs successful (Nitro/TypeScript/ESLint/Vitest and PostgreSQL 16 tenant RLS/payment/outbox). A report note `docs/agent-notes/2026-10-28-offensive-source-security-audit.md` was committed afterward; **check PR final exact HEAD CI again** after these documentation writes. This is code-source CI only, not a real penetration-test certificate or proof of a deploy.
-
-**Remaining security launch NO-GO:** `ordersPersistAcrossRestarts=false`, no production-persistent database/backup/recovery, no verified central TAKATAK tenant RBAC, durable signed webhook inbox/idempotency/outbox/worker and no controlled checkout/print/refund failure-injection (issues #5/#6/#13). Generic webhook replay rings remain in memory, and timestamped-vs-body-only UrbanPiper signing contract must be verified against the actual vendor setup before tightening signature compatibility. Temporary admin login needs trusted-edge rate limiting and eventual RBAC. Native Coolify running SHA, live /dev access enforcement, security headers and rollback have not been independently checked from this session.
-
-**Tak Tak / handoff:** See [issue #20](https://github.com/takatakca/pppmtl/issues/20) and the detailed report in this PR. Verify latest CI and conflicts with PR #21, review branch and tests, then perform strictly read-only/native Coolify and authorized staging checks. No two deployment mechanisms simultaneously. Keep real checkout disabled until launch gates are demonstrated. Update both existing Google Docs (PPP technical and TAKATAK journal) with exact CI and running SHA only once verified.
-
-## 2026-10-28 ~21:40 EDT — SECURITY RECONCILIATION ON FOOD HUB PR #23
-
-Reconciled Clover-specific safety guards from draft PR #22 on existing draft PR #23 **without restoring UrbanPiper**. Provider-scoped external IDs, immutable payment association, terminal-status refusal, retryable 503 on unmatched signed Clover checkout **before** REST title/print; added Food Hub-vs-Clover collision test and signed unrelated-payment regression test. Code-and-test SHA `9173cbabbd74218346a7146d2f0ee8dfaf21f4ce`. See [technical note](agent-notes/2026-10-28-foodhub-clover-reconciliation.md). Latest exact-HEAD CI and native Coolify proof **pending**, no merge/deploy, no live payment or Food Hub order transport. Next: CI and Prettier review, reconcile PR #21/#22/#19, owner staging review; Food Hub issue #103 gates remain NO-GO.
-
----
-
-## 2026-10-28 — OWNER DIRECTIVE: URBANPIPER RETIRED; FIRST-PARTY FOOD HUB PR #23
-
-**Owner explicitly cancelled UrbanPiper.** Source-only implementation: [draft PPP PR #23](https://github.com/takatakca/pppmtl/pull/23), branch `refactor/ppp-retire-urbanpiper-foodhub-20261028`, base main `c6aacee9f180c1bc0849cf86b3e708c8f4ed2057`. Another security PR #22 touches the same provider webhook and order-service files; MUST reconcile or adapt its still-relevant Clover safeguards in the merged SHA. Existing PRs #19/#21/#22 preserved.
-
-**Actual code work (not deployed):** removed all 11 `src/lib/integration/providers/urbanpiper/*.ts` modules and obsolete API/credential request docs; `POST /api/public/webhooks/provider?provider=urbanpiper` now **410 before reading request bytes**, no sign-in, no test order/sync, no outgoing adapter; vendor no longer in registry, route mappings, environment credential inventory, dashboard or order dispatch. All non-Clover PPP stores now have `orderingProvider:"foodhub"` intent, no verified Food Hub store id, merchant code or active transport. NDG Clover POS/cart, merchant-signed webhook, real catalog and official Canva art untouched. Uber/Skip/DoorDash links are still only their actual customer storefront links. Admin integrations is a read-only status/architecture page. Reusable menu validation, image policy and status mappings moved into PPP generic core with tests. See new [Food Hub architecture](../integrations/foodhub.md) and the migration tests `src/lib/integration/__tests__/retired-urbanpiper.test.ts` (410, obsolete env vars don't activate, registry absent, Food Hub disconnected).
-
-**Cross-repo reality:** Existing first-party [Food Hub](https://github.com/takatakca/foodhubca) already offers direct marketplaces/kitchen, a Clover website-order mirror, and an optional authenticated website-order endpoint. [Food Hub issue #103](https://github.com/takatakca/foodhubca/issues/103) records secure PPP connectivity acceptance requirements, **not a direct payment connection**. Food Hub `lib/foodhub/delivery/website.ts` currently accepts bearer-authenticated JSON-supplied `paid`, line `price`, `brand`, `location`: **DO NOT send PPP live orders there** until server-authoritative catalog/pricing/payment state, explicit tenant/store mapping, signed/replay-protected identity and durable transaction/outbox are implemented and tested in BOTH repos. Prefer already-designed Clover payment → Clover kitchen → Food Hub read-only order mirror to avoid double tickets, pending verification.
-
-**Quality evidence:** Initial CI on this extensive deletion/refactor failed **TypeScript** (legacy health.server import with removed types) and later **Prettier-only** (29 then 4 errors). The obsolete module and docs were removed, tests migrated and all Prettier fixes committed. [PPPMTL CI 40796371110](https://github.com/takatakca/pppmtl/actions/runs/40796371110) shows **both jobs SUCCESS** on source SHA `d986c0cf9906c743bb7ea295eda0fd43ff1287d7` (Nitro build, TS, ESLint, Vitest + PostgreSQL 16 tenant/RLS/atomic payment/worker tests). Handoff/WORKLOG documentation commits follow; check exact latest HEAD CI independently. Do not misreport earlier cancelled interim CI runs as a security failure.
-
-**Operational safety / Tak Tak actions:** No source branch has been merged or deployed. Native Coolify running SHA and external provider channel routing are NOT verified. Do NOT disable a currently delivering marketplace or revoke keys blindly: operator must audit Uber Eats, DoorDash, Skip and Clover merchant admin panels, ensure tablets/direct integrations deliver orders, document rollback then retire vendor platform credentials and webhook registrations in secrets console (not git). Require explicit owner-approved change window if affecting real orders. Check native Coolify for both applications, exact running SHA, `/healthz`, route 410 after authorized deployment, Clover signed webhook 405 on GET and live order print path in staging. Record verified evidence and rollback in [Tak Tak issue #20](https://github.com/takatakca/pppmtl/issues/20) and Food Hub #103. Keep GitHub Actions deploy skipped (native Coolify only). **NO REAL CHECKOUT** until durable PostgreSQL and backup/recovery, TAKATAK tenant RBAC, signed merchant-correlated Clover webhook, transactional inbox/outbox/worker and failure tests #5/#6/#13 proven; `ordersPersistAcrossRestarts=false`. No image edits, DNS, secrets, merchant orders, refunds, or live payment writes were performed.
-
-
----
-
-
-## 2026-10-28 ~19:55 EDT — RELAIS TAK TAK / franchise copy / PR #19 (DRAFT)
-
-**Owner request:** Continue safe PPP franchise-level UX/brand cleanup and delegate native Coolify validation to the server-capable agent **Tak Tak**. The handoff ticket is [issue #20](https://github.com/takatakca/pppmtl/issues/20); the actual fix is [draft PR #19](https://github.com/takatakca/pppmtl/pull/19), branch `fix/franchise-truthful-status-gifts-20261028`, based on verified main `c6aacee9f180c1bc0849cf86b3e708c8f4ed2057`. Main [CI 40786387653](https://github.com/takatakca/pppmtl/actions/runs/40786387653) SUCCESS for this exact SHA (quality + PostgreSQL 16), while Actions Coolify alternative SKIPPED intentionally (native Coolify only). Zero open PRs at start; this draft PR is new and deliberately **not merged**. Existing agent SOCIO changes preserved.
-
-**Demonstrated content defects:** home `story-band.tsx` hard-coded Sainte-Catherine E as open and Saint-Léonard as upcoming, contradicting `src/config/locations.ts` (`temporarily_closed` / `open`). Draft PR now derives story timeline states/labels from that registry via `story-timeline.ts` with three Vitest tests; no store lifecycle facts changed. Gift-card previews falsely promised instantaneous email, unsupported terms ("never expires"), and buying while online processing is not implemented. Draft PR makes its non-transactional status visible before user input, uses existing official PPP logo, changes the homepage gift card link, and aligns FAQ and member copy (no gift-card purchase or email triggered).
-
-**Test evidence and remaining gate:** First PR Actions [40790238039](https://github.com/takatakca/pppmtl/actions/runs/40790238039) had PostgreSQL job SUCCESS, quality job FAILED only at ESLint/Prettier (5 formatting errors); source build and TypeScript succeeded. Formatting was repaired on the same draft branch in `8ec9a433` and `a6d20fcb`. **Check final PR HEAD CI after subsequent handoff/WORKLOG commits**; do not call it green without both job results. No direct local runner or active Coolify browser session was available.
-
-**Server handoff to Tak Tak:** native Coolify PPP app UUID `r13hz1mmbi4eeoc6ssxbvxnv`: read actual live SHA, health, rollback and HTTP smoke proofs; compare exact target to CI. Central TAKATAK Drive journal reports `/healthz 200` around 19:29 EDT, **but liveness is not deployed-SHA proof**, and this session cannot independently validate it. Keep GitHub Actions fallback off. Before any publish, review PR #19, verify operational location statuses and FR/EN/ES mobile, keyboard/accessibility. Official Canva yellow export manifest #18: 158 verified, 13 plain-only, 27 missing out of 198 master records; site currently advertises 175 items and Clover journal reports 179, which requires a source-ID reconciliation rather than assuming a defect or faking missing photos. Never use AI food photos, "PayP" or "Sweet Shack"; the brand is **PPP Pizzeria with its actual gold logo**.
-
-**Absolute payment NO-GO:** `src/lib/orders/order-store.server.ts` still sets `ordersPersistAcrossRestarts=false`; production PostgreSQL, canonical TAKATAK tenant identity, signed merchant-matched Clover webhook and durable outbox/worker are unproven (#5/#6/#13). Do not enable a live payment, modify DNS/server secrets or trigger refunds/orders. No SSH, DNS, Coolify deploy or financial action performed in this review. Preserve all other agents' edits; use ordinary commits only.
-
----
-
-
-
-
-
-
-## 2026-10-28 ~14 h EDT — Guest-order runtime security, CI GREEN and Drive sync
-
-Verified resumption: main at 82a1feb7c4cfe2794d3a9c04a5864f83939e4551, full CI 40660324160 SUCCESS; 13 branches, zero open PR; reviewed AGENTS.md, WORKLOG.md, handoff, status, queue, deployment, decisions, open issues and BOTH Google Docs. The /dev SSR security work 27a0077 was already present; not duplicated. An unrelated concurrent social note in WORKLOG, SHA 7606dc5, was preserved. This task was claimed before coding in WORKLOG commit 410cb21bea2a8fd6d25e1c1985d28c0a4987f0ef.
-
-Code: added pure runtime guards in src/lib/orders/guest-request-input.ts; wired them into cancelMyOrder, listMyOrders, getOrderById in src/lib/orders/orders.functions.ts so malformed/oversized JSON returns safe not-found/null/empty results before reading fields or touching orders. Signed same-browser HttpOnly guest receipt grants STILL exclusively authorize access, never a caller-supplied phone or customer ID. Tests: src/lib/orders/__tests__/guest-request-input.test.ts. Additional bounded signed guest receipt cookies (4096 chars) and admin session cookies (256 chars) before HMAC/JSON/splitting in order-access.server.ts and admin.server.ts, with regression tests in security/__tests__/access.test.ts.
-
-Every source commit on main, in order: 4cebd8cc22c254ca6e8c9fe1d167b38629cfc348; bd7569801732a180d0d75cf80c3fae19e2a8f5ae; a27bcdb9ed13697a386f8a85c2849628c90bd353; c4661daa651498c8fe72c85dce11a17768a8ea5e; fec0009a5d163e828a14444eda4dce77a0372b5e; df190758e193630739f20d2be045aec36ccc5ab8; d1654e88d3655efdded1dd890dc1161c71e02c6e; b3f78b0046560d80d7b17bb4dfca53e9d1ee4abf; ec4e6e24b9c6e10106b2e311e401fc765a97e60f; 762972778b989236279ef8447cd79de170339e9b. Intermediate CI failed formatting only, which was repaired. VERIFIED exact source CI 40740449073 SUCCESS on df190758e193630739f20d2be045aec36ccc5ab8, and CI 40740927778 SUCCESS on 762972778b989236279ef8447cd79de170339e9b; quality (Nitro/Bun build, TypeScript, lint, Vitest) and PostgreSQL 16 tenant/RLS/atomic payment/worker tests both GREEN. Check CI again after this documentation-only commit.
-
-Google Drive confirmed appended/read back in-place: project technical document https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit and TAKATAK live journal https://docs.google.com/document/d/14ONf8gWaMnX5cHiOWMheI0IDUugLfsR_MZ_gj0Szoqk/edit. The PPP document previously lacked latest verified main 82a1feb7/CI 40660324160, now corrected; no duplicate files, no secrets.
-
-Live evidence remains incomplete: public /menu crawl dated today showed 17 categories/175 products, but /healthz fetch unavailable and container curl DNS failed; no running native Coolify container SHA, live anonymous /dev/menu-audit 401, device tests or rollback observed. The GitHub Actions Coolify fallback skip is intentional. No real Clover payments: ordersPersistAcrossRestarts=false, missing proven production DB + TAKATAK tenant identity + signed merchant-correlated webhook/outbox/worker/charge-refund gates #5/#6/#13. No server, DNS, credentials, payment or artwork changed.
-
-Next: fetch newest main/WORKLOG and last CI; verify Coolify app r13hz1mmbi4eeoc6ssxbvxnv actual running SHA, /healthz 200, anonymous /dev/menu-audit 401, Clover webhook GET 405 and mobile UX; keep payment NO-GO pending durable backend proof.
-
----
-
-
-## 04:56 EDT 2026-10-28 — /dev security guard: code and CI verified; live deploy unverified
-
-**Verified source:** claim `4db58cf`, security fix `27a0077ce55ff8ed9e02784740cc29a8286eb87a`, [CI 40660026700](https://github.com/takatakca/pppmtl/actions/runs/40660026700) completed **SUCCESS** on that exact code SHA (Nitro build, TS, lint, app/security tests, PostgreSQL 16 tenant/payment/worker). Prior anonymous `/dev/menu-audit` exposure documented in issue #5 (HTTP 200 at 02:20 EDT). New `src/server.ts` guard returns HTTP **401 no-store** before SSR for unauthenticated `/dev/*`, verifies existing signed admin cookie, rejects duplicate cookies/encoded aliases; SPA route redirects unauthenticated client navigation. Public Clover webhook and storefront paths unaffected in code. Full evidence appended to [release-security-gate note](agent-notes/2026-10-28-release-security-gate.md).
-
-**Do not claim deployed:** Native Coolify current running SHA, 401 live response and rollback are not yet independently verified. Another agent reported live `/healthz` OK at 04:32 EDT in central journal; liveness is not source-version proof. Journal also reports three Clover env vars pending redeploy and missing/unconfirmed webhook signing secret at 04:02 EDT; no secrets were copied. Verify live anonymous `/dev/menu-audit=401`, `/healthz=200`, public Clover webhook GET=405 and deployed SHA after an authorized native release; no parallel Actions deploy. **Real checkout NO-GO** pending production PostgreSQL, TAKATAK tenant authorization, signed webhook, durable outbox/worker #5/#6/#13. Both existing PPP Pizzeria and TAKATAK Google Docs updated and read back. No server/DNS/payment changes.
-
----
-
-
-
-## EVENING RELEASE SECURITY HANDOFF — 2026-10-28
-
-**Start-of-work evidence:** initial `main` `280b916763c2a5e935d5687bae6557722aeb167f`, CI `40647117549` SUCCESS, no open PR; read AGENTS/WORKLOG + latest canonical docs and open issues. New task claimed in `WORKLOG.md` **before code**, commit `b21fb002b82458f3c7b22aeb591e63eda1d6fc49`. Preserve prior menu, official Canva imagery and historical Lovable commits. No force-push.
-
-**New fixes:** `src/lib/orders/order-service.ts` commit `59613ab` fixes critical *filtered availability map* gap: server rejects sold-out and wrong-location item before creation, refuses unsupported Clover delivery early, and bounds untrusted checkout fields. `src/lib/orders/__tests__/order-engine.test.ts` `1044e4c`, formatter `eff248a`; `src/lib/integration/__tests__/clover.test.ts` `00b2011` updates the delivery rejection expectation but retains forged webhook coverage. **Full CI [40648225513](https://github.com/takatakca/pppmtl/actions/runs/40648225513) SUCCESS for code SHA `eff248a211680e96b0879e455bdadc219e963202`** (build, TypeScript, lint, Vitest, PostgreSQL 16 RLS/payments/worker). `src/lib/security/admin.server.ts` `77555eb` and formatter `28fbf21`, `src/lib/security/admin.functions.ts` `8ce7481`, `src/lib/security/__tests__/access.test.ts` `2ea9781` add runtime malformed/oversized temporary admin credential rejection; inspect CI of newest HEAD before claiming this addition green. Source/security documentation: [`docs/agent-notes/2026-10-28-release-security-gate.md`](agent-notes/2026-10-28-release-security-gate.md), created `1942c4f`, appended `60fe399`.
-
-**Deployment status:** HISTORICAL Coolify main native auto-deploy to app `pppmtl` UUID `r13hz1mmbi4eeoc6ssxbvxnv`, last documented live SHA `48c00a4` from 26 Oct. No direct 28 Oct authorized Coolify console, running SHA, or live HTTPS/mobile browser proof. `pppmtl.com` homepage appears in a cached web crawl, but direct `/healthz` and `/menu` fetch and container DNS failed; Browser connector requires original browser session. **Do not claim this code deployed**. GitHub Actions Coolify workflow skipped by design; leave native vs Actions split unchanged.
-
-**Paying customers: NO-GO.** Production order store remains an in-memory ring with `ordersPersistAcrossRestarts=false`. Source contains PgSQL 0001–0003 / injected adapters and worker, tested only on ephemeral CI Postgres, not actual production. Missing connected approved DB + backups + least-privilege role, verified server TAKATAK tenant permissions, signed correlated Clover merchant webhook durable inbox, workers/print/retry/manual-review and controlled payment/refund tests. Keep #5/#6/#13 open and payment fail-closed. No secrets, live customer transactions or production environment settings were changed.
-
-**Existing Google Drive documentation CONFIRMED:** appended the actual source/CI go/no-go and exact release blockers on 2026-10-28 to project note https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit and central journal https://docs.google.com/document/d/14ONf8gWaMnX5cHiOWMheI0IDUugLfsR_MZ_gj0Szoqk/edit, preserving prior content. Both were read back from Google Docs and verified (no duplicate docs and no credentials). For the owner's evening deployment urgency, an hourly **time-limited (20 runs)** release-readiness/CI/authorized safe GitHub follow-up automation was created as `6ae1a26fbe3c819181ab4f3c6d5d767e`; it must NOT turn on payments, change DNS or override another agent. Latest complete source CI proof still 40648225513 on `eff248a` (both jobs green); additional bounded admin-auth source has queued/newer CI, do not claim green until checked for the exact SHA.
-
-**Next exact action for evening release:** fetch current `main` and Actions job results, inspect actual Coolify deployed SHA and HTTPS health with authorized console; real mobile/desktop smoke category Desserts, cart, choices and fail-closed checkout. Only after these checks mark storefront deploy done; obtain approved DB/Clover/tenant integrations and failure-injection before switching payment. Do not duplicate Google Drive docs; append evidence to existing project and central live journal.
-
----
-
-
-## LATEST HANDOFF — 2026-10-28 — Saved-cart transparency and keyboard dialogs (third pass)
-
-**Source of truth:** `takatakca/pppmtl`, `main`. Source CI and chronological notes supersede historical paragraphs below. Started from `f02b614beaa0a861aaf18ca6f3e9369abfd1d156` with successful CI `40645720067`, no open PR; read `AGENTS.md`, `WORKLOG.md`, newest handoff, issues and CI. Claimed task BEFORE source changes in WORKLOG at `e1ab1f65c46b577e1e4613528c3928f43275dcdc`. Preserve prior agents' menu/Clover fixes and official yellow Canva images (#18).
-
-**Verified code SHA:** `297c0f9e2d4a657228638f90d7a0f5c5546acdd3`, **GitHub CI [40646740316](https://github.com/takatakca/pppmtl/actions/runs/40646740316) COMPLETED SUCCESS**: both jobs green (Nitro/Bun server build, TypeScript, lint/Prettier, Vitest, PostgreSQL 16 migrations 0001-0003, tenant-isolation, atomic payments and worker leases). Subsequent **documentation-only HEAD `9b67267c1cab8ebb4c341ba2687b6c4ef2262583` also passed CI [40646956048](https://github.com/takatakca/pppmtl/actions/runs/40646956048)**; fetch latest main and workflow after this handoff/worklog update.
-
-**What changed:**
-- `src/lib/cart.ts` (commit `5fe6009`; Prettier fix `d54e746`): safe `reconcileSavedCart(saved, findItem, locationId)` reports removed/updated historical cart lines, preserving real Clover groups/IDs, re-pricing retained lines from verified published menu, and rejecting invalid groups/items/quantities/serialized choices. Does not invent mandatory options.
-- `src/context/ppp-store.tsx` (`565bea3`): restores/sanitizes and re-persists saved cart; user gets an accessible, dismissible **FR/EN/ES** notification on removed/changed lines, with Review cart action instead of silent loss. No payment enablement.
-- `src/lib/integration/__tests__/clover.test.ts` (`2ead295`, format `b8287ad`): tests real pita modifier choices, stale price/optional choices, missing required selections, invalid location/quantity/product and malicious stored JSON.
-- `src/lib/use-dialog-keyboard.ts` (`5270f21`, format `297c0f9`): reusable modal focus/scroll handler; Tab/Shift+Tab loop, Escape close, return focus after dismissal; onClose identity updates do not restart focus effects.
-- `src/components/order/item-sheet.tsx` (`19a87c5`) and `src/components/order/cart-panel.tsx` (`4535e28`): wired modal keyboard focus trap; related-product swap no longer restores focus behind an open item modal.
-- Full technical record (no new duplicate audit file): [`docs/agent-notes/2026-10-28-cart-reliability-audit.md`](agent-notes/2026-10-28-cart-reliability-audit.md), appended commit `6d9493c`. Canonical `PROJECT_STATUS`, `TASK_QUEUE`, `DEPLOYMENT`, `DECISIONS` updated in commits `46d122f`, `4c87990`, `3e7ab87`, `9b67267`.
-
-**Google Drive mirror DONE AND READ BACK:** appended third-pass details in place to the pre-existing [PPP Pizzeria 28 Oct technical document](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit) and central [TAKATAK live journal](https://docs.google.com/document/d/14ONf8gWaMnX5cHiOWMheI0IDUugLfsR_MZ_gj0Szoqk/edit). Both dated entries verified by Google Docs readback; no new duplicate file and no secrets.
-
-**Not verified:** Actual `pppmtl.com` live deployed SHA/HTTPS `/healthz`, real Android/iOS swipe or Tab behavior (browser session tool reports that the originating browser context is missing), real Clover merchant API and production PostgreSQL/TAKATAK-tenant sign-in. Public website fetch via this environment failed, not proof of downtime. Native Coolify GitHub App is the historically active deploy path; skipped Actions fallback is expected. **Payments stay fail-closed** pending durable production transactions/webhook/outbox, real signed merchant callbacks, customer and admin tenant authorization and controlled charge/refund (#5/#6/#13).
-
-**Next exact step:** fetch newest `main`/WORKLOG, confirm CI; inspect actual running Coolify SHA + health, test Desserts category mobile taps/swipe, restored-cart alert and keyboard focus on real Android/iOS browsers; compare current live Clover modifiers to real merchant data; finish durable production DB/TAKATAK-scoped orders/webhook/print prerequisites without enabling checkout based only on CI. Do not mark customer production ready until verified.
-
----
-
-
-## LATEST HANDOFF — 2026-10-28 — menu → cart → server checkout reliability
-
-**What was done / ownership:** This is a NEW follow-up task after the 28 Oct menu/Desserts and Clover option-order UX passes. Agent GPT-6 claimed `WORKLOG.md` first at `925cd83de5996373235776ee4f730cee640019f4` and preserved prior agents' source and notes. Read `AGENTS.md`, `WORKLOG.md`, current branch and the five canonical docs before continuing. No open PR was found at session start.
-
-**Tested source SHA:** `db58af73e7c1c42d3d261772195eb28de918a5c9`. **Verifiable GitHub Actions result:** [PPPMTL CI 40645275982](https://github.com/takatakca/pppmtl/actions/runs/40645275982) = **completed/success** on that SHA. Actual jobs passed: Bun frozen install, Nitro Node build, TypeScript, ESLint, Vitest application tests, structural SQL preflight, PostgreSQL 16 migrations 0001/0002/0003, limited DB role + tenant isolation, atomic Clover payments and worker-leasing SQL fixtures. Earlier follow-up CI [40644711329](https://github.com/takatakca/pppmtl/actions/runs/40644711329) was also green at `3a584d6`.
-
-**Last new source changes (all on `main`):**
-- `src/lib/modifiers.ts` (`30f45af`): malformed option JSON safely rejected, no `.split` crash.
-- `src/lib/cart.ts` (`a3df45e`, format `55dca7c`): `canAddCartLine` checks item availability, location, valid safe integer quantity 1–50, and Clover min/max/actual choice rules.
-- `src/context/ppp-store.tsx` (`e969b6a`): invalid legacy cart lines removed on rehydration, valid lines re-priced; add-to-cart/reorders guarded; immutable reorder (no `state.cart.push`); capped setter.
-- `src/components/order/cart-panel.tsx` (`eebb73e`, `307c3ce`): disable increment after 50, modal Escape key/scroll containment/body lock and `aria-modal`.
-- `src/components/order/item-sheet.tsx` (`c4e8994`, `2de33be`, `3a584d6`): modal background scroll lock, restore focus after close, `aria-modal`, reset sheet scroll to top when switching product, so new required product choices appear first.
-- `src/lib/integration/__tests__/clover.test.ts` (`52ffb81`): real pita selection, location, quantity, malformed/null selection tests. Audited all **175 items and 218 option groups** in committed Clover snapshot; no item/group reference absent and no mandatory group with too few available choices, but this is snapshot-only.
-- `src/lib/orders/order-service.ts` (`15c63bc`, format `db58af7`), `src/lib/orders/orders.functions.ts` (`4c86ae3`), `src/lib/orders/__tests__/order-engine.test.ts` (`add0d48`): reject missing/null/oversized/wrong-type runtime JSON before order creation or guest identity handling. `createOrder` validates before dereferencing untrusted fields; server re-prices separately. No Clover production credential, live DB or payment code was enabled.
-
-**Documentation:** Full factual technical note at [`docs/agent-notes/2026-10-28-cart-reliability-audit.md`](agent-notes/2026-10-28-cart-reliability-audit.md) (initial `cdd3e69`, API addendum `2db5d3c`). Four other canonical docs updated in source-safety commits `93909de`, `fba4891`, `6e00810`, `206b4ce` and API follow-up `9a8603f`, `4d55618`, `9e05b80`, `43e001a`. This handoff and the worklog-closing commit are newer than tested source; fetch newest `main` SHA on return, and inspect any newer CI job.
-
-**Google Drive mirror COMPLETED AND RE-READ:** existing PPP Pizzeria project handoff document https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit and existing global TAKATAK live journal https://docs.google.com/document/d/14ONf8gWaMnX5cHiOWMheI0IDUugLfsR_MZ_gj0Szoqk/edit were both appended in-place with this second-pass source/CI/deployment evidence; both documents were read back successfully with dated sections. No new duplicate Drive document was created, and no secrets were stored. GitHub worklog closing commit before this verification: `bbd2a757ac4622330804c7db155a12cecdef45ff`. Any subsequent docs-only SHA still requires its own GitHub Actions check but the **last verified source code** remains `db58af73` (CI 40645275982 success).
-
-**Production/deployment:** No Oct 28 deployed image SHA, current Coolify release ID or public HTTPS `/healthz` was verified. Public web fetch failed; container HTTP client could not resolve `pppmtl.com` from this environment. This is **not** a claim that the customer website is unavailable to normal users, only a verification limitation. The known hosting channel remains **native Coolify GitHub-App auto-deploy to `main`**, with Actions fallback intentionally skipped. **Do not enable both**. Source checkout must remain fail-closed (#5/#6/#13) until durable production PostgreSQL, TAKATAK-auth tenant scope, verified live Clover merchant secrets/HMAC, outbox idempotency and refund/reconciliation are actually tested.
-
-**Known UX risk / future improvement:** Invalid saved cart lines are now removed rather than silently treated as valid; the user sees no explanation. Add a user-visible saved-cart-needs-review warning after real-device QA. Modal initial focus/body-scroll is improved but a complete focus trap, actual iOS Safari testing and exact production SHA remain unverified.
-
-**Exact next action:** Fetch newest `main` and `WORKLOG.md`, latest CI, and check for concurrent active agents. Obtain authorized Coolify app deployment status + running SHA and `/healthz`; inspect Desserts navigation, modal product swapping, saved-cart/reorder and keyboard interactions on real mobile browsers. Verify live Clover item groups with authorized merchant API, without changing approved Canva photos (#18). Continue production #5/#6/#13 gate work only with confirmed DB/merchant/tenant context. Keep GitHub and the **existing** [PPP Pizzeria Google Drive project handoff](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit) synchronized, no secrets, no duplicate Drive file.
-
----
-
-
-## CURRENT HANDOFF — 2026-10-28 (America/Toronto) — UX mobile, Clover and CI
-
-
-**LATEST VERIFIED CI (after source/SQL repairs):** GitHub Actions [PPPMTL CI run 40639386985](https://github.com/takatakca/pppmtl/actions/runs/40639386985) **completed SUCCESS for source SHA `23043b539acdea63385d56bb3da6d31b2959c96e`**. Verified actual job steps: Nitro Node build, TypeScript, ESLint and application tests SUCCESS; PostgreSQL 16 migrations 0001/0002/0003, limited-role tenant-isolation tests, atomic Clover payment tests and fenced fulfillment-worker leasing tests SUCCESS. Runner provisioning is now functional. This is test evidence **only**, not verified live Coolify release or real credit card transaction.
-
-**Subsequent documentation-only commits:** `ac0f3ebd` PROJECT_STATUS, `8dc72b9b` TASK_QUEUE, `a6009d07` DEPLOYMENT, `06ecf430` DECISIONS, and this handoff. The latest exact `main` SHA will be newer than the green CI source commit; fetch and inspect the current branch and its own latest workflow on next resume. This handoff supersedes its older queued-CI paragraph for that specific source revision; don't misread the historical logs below.
-
-**Still incomplete:** actual pppmtl.com mobile touch/browser regression (Desserts swipe/scroll, product modal), the exact deployed Coolify container SHA and HTTPS health for 28 October, live authorized Clover inventory/merchant connection, durable production PostgreSQL wiring and true payments/print/retry/reconciliation. Issue #5/#6/#13 gates remain intact. Do not publish a customer-facing launch claim or real payment switch without these checks.
-
-
-**Source of truth:** GitHub `takatakca/pppmtl`, branch `main`; read `AGENTS.md` and `WORKLOG.md` before touching files. **Latest HEAD observed before this handoff commit:** `74e1767606a0388c725d5244505053027731443b`. This handoff and WORKLOG will produce newer SHA(s), so fetch actual HEAD on resumption. Two agents were working in parallel on 28 Oct; preserve their different work and check active claims before proceeding. No PR was open at initial check.
-
-**Owner's explicit priorities (28 Oct):** fix sticky/swipe/lag of `/menu` categories (especially Desserts); present product's *existing* Clover modifier groups in kitchen order (required main choice, sauce, garnishes/vegetables, beverage, trio, combo, extras, where present); keep real IDs/prices/limits, never add fake categories; code notes at entry and exit in GitHub, then project-specific mirror in Google Drive. Don't change separate franchise UI/brands or owner-approved finished yellow Canva imagery (#18).
-
-### Completed source changes (pushed, not mobile/live verified)
-
-- `77b3102b6`: WORKLOG claim **before** coding; another agent simultaneously claimed a related task in a separate WORKLOG line, which must be reconciled, not deleted.
-- `b927e59f8` `src/routes/menu.tsx`: take sticky category nav out of short intro section; replace competing IntersectionObserver / `scrollIntoView` scroll effects with passive requestAnimationFrame scrollspy, in-nav horizontal chip centering and immediate calculated category jump. Prevent unexpected vertical document scroll when selecting Desserts.
-- `a9389f835` `src/lib/integration/providers/clover/site-groups.ts`: sort Clover groups by base/required first, sauce, garnish, drink, trio, combo, extra; retain actual menu-product group membership, option choice order, Clover min/max/price and ID. `c88097721` adds synthetic tests.
-- `b88ec0f62` `src/components/order/item-sheet.tsx`: when required selection missing, scroll inside item-sheet content, not the page behind modal.
-- `747cb837c` `src/components/menu/product-card.tsx`: remove staggered entrance animation from category grid cards, reducing perceived tap lag.
-- Another active agent committed a focused detailed report `docs/agent-notes/2026-10-28-menu-clover-audit.md` (`1f211c1`), moved Node-only fixture out of Vitest discovery to `scripts/sql-migration-check.cases.mjs` (`004e9c9`, `e1d64aa`, `9702122`) and updated canonical `PROJECT_STATUS`, `TASK_QUEUE`, `DEPLOYMENT`, `DECISIONS` (commits `22d286a`, `d89c50c`, `ef3df22`, `d1c3145`). **Do not re-create these notes**.
-- **Real GitHub CI now assigns runners**, superseding old runnerless #7. Run `40638818589` on `747cb837c` executed Nitro build **pass** and TypeScript **pass**, but lint blocked on 68 formatting errors and DB Node fixture 4/5. This session corrected the `$;` to `$$;` SQL valid-fixture typo at `74e1767606` (earlier `26b1a8e` edit was a no-op because JS `String.replace` interprets `$$` specially). Verified updated blob SHA changed to `5f2be452`.
-- One-shot narrowly scoped Prettier workflow `.github/workflows/format-once.yml` modified in `95eaba2b`: push-triggered only when that workflow file itself changes, no infinite loop, no destructive force-push; format only 9 CI-reported source paths. GitHub Actions formatter run `40639106678` **succeeded**, bot pushed `783fe3e3b09a20d62dd9cb21bcb4f5f2e0405f71`; this is formatting only. Fresh CI `40639198899` for `74e1767606` was **queued** at last observation. Read jobs/logs of *newest main* run, fix any remaining actual Vitest/SQL/lint issues.
-- Google Drive documentation: project-specific existing file **`2026-10-28 — PPPMTL — Relève technique menu, Clover, CI et déploiement — GPT-6`** at https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit (other agent wrote full past context). Global TAKATAK `00 — JOURNAL — État en direct` at https://docs.google.com/document/d/14ONf8gWaMnX5cHiOWMheI0IDUugLfsR_MZ_gj0Szoqk/edit received a separate, dated high-level PPP section through Docs API, preserving old content. Update project-specific doc with final CI result and commit, not a duplicate Google Doc.
-
-### Current verification limits and actual environment
-
-- **Historically verified 26 Oct:** `pppmtl.com` served via native GitHub-App auto deploy to Coolify resource `pppmtl` on Contabo vps2; exact `48c00a4` had been verified finished/healthy. **No October 28 deployed SHA/interactive mobile test confirmed by this session.** Public `/menu` and `/healthz` could not be fetched via the current public verification tool; connected browser could not open tabs because not launched in originating browser context.
-- **Clover:** site catalog is a 2026-10-07 snapshot export (175 items, 218 groups); server can query live Clover if a valid configured token exists, but **this session did not confirm a live connected merchant account**. Drive central journal says merchant e-commerce/webhook/REST credentials were prepared, yet not installed in Coolify. Never expose/copy secrets. Live checkout remains intentionally off pending #5/#6.
-- **Build/typecheck on `747cb837c`: passed (CI 40638818589).** Lint on that SHA failed before format bot; SQL test failed fixture before correction. Newest checks not yet green. `PPPMTL One-Time Formatter` run succeeded on 783fe3e; do not mistake this for full suite passing.
-- GitHub Actions deployment-fallback `.github/workflows/deploy-coolify.yml` is **skipped by design**: native Coolify auto-deploy is the active channel, and both must never be enabled together.
-- GitHub Issues still include #5 central TAKATAK entitlement/tenant gate, #6/#13 durable PostgreSQL checkout/webhooks/outbox, #7 historical runner issue, and newer #14–#18. These are not closed by menu UX changes.
-
-### Next exact sequence
-
-1. Fetch latest `main` (there were concurrent agents); read open WORKLOG claims, latest CI jobs and logs. Confirm build, typecheck, ESLint, Vitest, PostgreSQL 0001–0003 and SQL rollback probes. If red, fix demonstrated defects without disabling checks.
-2. Verify Coolify deployment status and **exact SHA** for `main`; check `/healthz`, ensure no accidental Clover payment enabled. If inaccessible, record that instead of claiming instant deploy succeeded.
-3. Interactive smoke tests: mobile Desserts category tap, swipe, sticky nav, browser back, modal required-group scroll; desktop mouse and keyboard, reduced-motion. Source code review is *not* the same as end-to-end test.
-4. Validate real burger/pita/pizza/chicken/dessert modifier groups against Clover (required constraints and payload parity); remove no options or prices. If verified authenticated Clover credentials + DB durable release exist then resume scoped integration; otherwise keep checkout fail-closed.
-5. Update the *same* project Google Drive handoff note and GitHub docs after new evidence, then finish WORKLOG line; never disclose secrets or create duplicate project records.
-
-**Access and blockers:** A current Coolify deployment status inspector/authorized cloud browser, legitimate app-side Clover credentials and `DATABASE_URL` (not exposed in documents), verified TAKATAK authorization scope, and hands-on device inspection are still needed for end-to-end verification. No payment, order or print success claimed.
-
----
-
-
-
-## CURRENT HANDOFF — 2026-10-28 01:xx (America/Toronto) — menu / Clover / CI / Drive
-
-**Repo:** `takatakca/pppmtl`, `main`; latest main reviewed just before this handoff: `74e1767606a` (another agent's SQL fixture correction). **Fetching current HEAD is mandatory before working; ongoing agents are publishing concurrently.** Prior October 26 verified Coolify release was `48c00a4`, NOT proof the 28 October source is live.
-
-**Owner's current request:** fix Desserts and other category swipe/lag, order product choices correctly (required dish → sauce → vegetables/garnishes → beverage → trio → combo → extras, only if applicable), preserve all actual Clover IDs/min-max/prices, audit website/Clover connection, record notes to GitHub first and mirror to the correct Google Drive project folder before finishing.
-
-### Completed in this session / duplicate-work warning
-
-- Claimed this work at startup in `WORKLOG.md` (commit `4dae445b2`). Found another agent with a parallel active claim `77b3102b6`. On re-fetching `src/routes/menu.tsx` discovered that agent had just changed it; aborted conflicting edit rather than overwriting progress.
-- **Other agent's independently committed UX changes reviewed:** `b927e59f8` for sticky category strip/vertical scroll competition; `a9389f835` for Clover group preparation rank while retaining actual backend constraints; `c88097721` adds group-order tests; `b88ec0f62` confines required-option focus to modal scroll; `747cb837c` reduces staggered grid entry latency. Later another agent pushed `95eaba2b` CI targeted formatting workflow, `783fe3e3` formatting, `26b1a8e8` and `74e176760` SQL-fixture corrections. **Do not redo or revert these commits.**
-- **This GPT-6 agent's CI repairs:** inspected GitHub Actions CI `40364935041` logs; runners are now allocated. Build and TypeScript passed; lint failed with Prettier errors; PostgreSQL preflight passed but `node --test` had one incorrect fixture (4/5). Changed fixture and moved Node tests out of Vitest discovery to `scripts/sql-migration-check.cases.mjs` (`004e9c903`), updated `.github/workflows/ci.yml` (`e1d64aa`), deleted conflicting `scripts/__tests__/check-sql-migrations.test.mjs` (`9702122`). Follow-on `74e176760` correctly ensures `$$;` in the current fixture. None of this establishes a new green end-to-end CI without inspecting the latest run.
-- GitHub detailed dated history and audit: [`docs/agent-notes/2026-10-28-menu-clover-audit.md`](agent-notes/2026-10-28-menu-clover-audit.md), committed `1f211c1e48b9d30759bd564be39ba4601ee7d8da`. Updated the other four canonical docs.
-- **Google Drive mirror actually created, populated, moved and verified** in `PPP Pizzeria` folder (`1yM2IlDsbgPlQyVaWmawnotFN0TxIQMwj`): [2026-10-28 — PPPMTL — Relève technique menu, Clover, CI et déploiement — GPT-6](https://docs.google.com/document/d/1M9aEd9S-IN-oH_ZcMB5i5cCFgd5Q2CFCXzACnQxP83k/edit). It records the previous Oct 26 release, PR #12, owner image decision #18, Clover integration boundaries, this session's Git SHA work and next actions. Google Drive's `TAKATAK — MAIN / 00 — JOURNAL — État en direct` already contained a **separate** concurrent agent's summary of menu/Clover work; do not create duplicates or overwrite it.
-
-### Verification and limits
-
-- Used authenticated GitHub connector to read `AGENTS.md`, `WORKLOG.md`, five canonical docs, source files, menu snapshot, branches, issues, commits, `40364935041` job logs and later Action runs.
-- GitHub provided actual assigned runners, Nitro build success, TypeScript success, lint failure, broken Node fixture. Latest looked-up `40639198899` on `74e176760` was pending; no green status is claimed.
-- Direct external read of `https://pppmtl.com/menu` failed with cache miss and `https://pppmtl.com/healthz` was unavailable via this environment. **No true mobile browser interaction or exact current production SHA could be verified.**
-- Current Clover menu snapshot: 175 items, 218 option groups, mapped to site products. Central TAKATAK Drive journal says merchant e-commerce/webhook/REST credentials prepared in another session, **not yet shown injected into Coolify**, and `DATABASE_URL` + end-to-end test outstanding. No secrets read or committed. Keep live payments fail-closed.
-- Production app's known historical deployment: Coolify GitHub-App native autodeploy on Contabo VPS2 (26 Oct documentation), alternative `.github/workflows/deploy-coolify.yml` intentionally disabled. Do not enable both.
-
-### Next exact actions (without duplicating another agent)
-
-1. Re-read current HEAD, `WORKLOG.md` and `docs/agent-notes/2026-10-28-menu-clover-audit.md`; inspect CI runs/jobs for the **latest** SHA. Fix remaining lint/Vitest/PostgreSQL errors only if not already corrected by concurrent agent, then verify passing actual jobs.
-2. Obtain approved deployed Coolify revision and browse PPPMTL live menu on mobile; test tap Desserts, large category list, sticky strip, item-sheet required-field scrolling, keyboard and reduced motion. Record evidence and any discovered residual bug, do not claim deployed based on push alone.
-3. On real representative products check that every group belongs to that specific Clover item; preserve ID, min/max, prices and unknown-group ordering; keep the owner's Canva finished-yellow imagery decision (#18).
-4. The direct Clover payment/customer connection remains gated by issues #5/#6: verified TAKATAK identity and PostgreSQL persistent checkout/webhook/outbox, safe worker/printer replays, secure server-only credentials, tested live merchant configuration. **Do not deploy paid checkout as a shortcut.**
-5. Continue canonical GitHub handoff notes and append only new facts to the PPP Google Drive project doc above and main central journal, never repeat an existing agent's note or expose tokens.
-
-**Last session files:** `WORKLOG.md`; `scripts/sql-migration-check.cases.mjs`; `.github/workflows/ci.yml`; deleted `scripts/__tests__/check-sql-migrations.test.mjs`; `docs/agent-notes/2026-10-28-menu-clover-audit.md`; `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, this handoff. **No verified new site deployment**.
-
----
-
-
-
-## CURRENT HANDOFF — 2026-10-26 (UTC)
-
-**Production now runs on Coolify, verified.** `https://pppmtl.com` and `https://www.pppmtl.com` are served by Coolify application `pppmtl` (uuid `r13hz1mmbi4eeoc6ssxbvxnv`, project PPPMTL) on server **vps2** (Contabo, 209.145.49.63), branch `main`, native **Coolify GitHub-App auto-deploy ON**. The MochaHost Passenger copy (`~/pppmtl_node`) is no longer receiving traffic and is kept only as a rollback.
-
-- **Release verified:** `48c00a4` (hydration fix) was deployed by a GitHub **webhook** 3 s after the push (Coolify deployment `pqqwxhcy2jctxxhcblwafvia`, status `finished`, container healthy on `/healthz`). Every later push to `main` deploys the same way.
-- **Build:** Nixpacks, Node 22, `npm install -g bun && bun install --frozen-lockfile`, `bun run build`, start `node .output/server/index.mjs`, port 3000. Env: `NITRO_PRESET=node-server`, `PUBLIC_SITE_URL=https://pppmtl.com`, `NIXPACKS_NODE_VERSION=22`.
-- **Secrets set in Coolify on 2026-10-26** (random, 48 characters, values only in Coolify): `PPP_ORDER_ACCESS_SECRET`, `PPP_ADMIN_ACCESS_TOKEN`, `PPP_ADMIN_SESSION_SECRET`. Verified live: a wrong token is refused, the real token opens `/admin/orders`.
-- **Not set (owner action):** Clover credentials, `DATABASE_URL`. Live card payment stays disabled by design (`ordersPersistAcrossRestarts = false`, issue #6). Customers who press "Pay with Clover" see "This restaurant is not taking online orders yet" with a call button (verified live).
-- **DNS (MochaHost zone):** apex A → 209.145.49.63 (TTL 300), `www` CNAME → apex, `ftp` A → 209.42.24.127. Mail stays on MochaHost: MX, mail, webmail, SPF and DKIM are unchanged. **Added** `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:admin@pppmtl.com; fo=1` (monitor only). TLS: Let's Encrypt via Traefik, auto-renewed.
-- **Fixed in `48c00a4`:** React #418 on home, menu and offers. The favourite button sat inside the product-card button (invalid HTML). Typecheck, ESLint, Prettier, 134 Vitest tests and the Nitro build pass locally. The live site shows no hydration error on 20 pages.
-- **Known, unrelated:** `bun run test` reports `scripts/__tests__/check-sql-migrations.test.mjs` as a failed suite ("No test suite found"): it is a `node --test` file that Vitest also collects, and 1 of its 5 node tests fails. Not touched here.
-- **Do not also enable** `.github/workflows/deploy-coolify.yml` (`PPPMTL_DEPLOY_VIA_ACTIONS`): native auto-deploy is the active mechanism.
-
-**Next exact action:** owner supplies the Clover credentials and approves the durable PostgreSQL order store (issue #6) before any live payment. A PostgreSQL database can be created on Coolify vps2. After a few stable days, stop the MochaHost `pppmtl_node` app to free a MochaHost process.
-
----
-
-## PREVIOUS HANDOFF — 2026-10-16 (America/Toronto)
-
-**Repository:** `takatakca/pppmtl` (private), branch `main`, push/admin confirmed. **Main HEAD verified before this handoff update:** `99a20285128487132da2dc61914c95599639b646` (`docs/DB_ROLLOUT.md`); this handoff update and subsequent WORKLOG update create later commits. **Always fetch the real GitHub HEAD**. No open PRs at resume; issues #5 (TAKATAK Auth), #6 (durable checkout/outbox) and #7 (GitHub Actions runner provisioning) remain open.
-
-### Last completed task
-
-**Critical source repair:** `db/migrations/0002_ppp_atomic_payments.sql` was actually malformed. The previous agent's final string substitution truncated the `coalesce(p_payload_digest, '') !~ '^[a-f0-9]{64}$' OR` expression and repeated the remainder of the PL/pgSQL function after `COMMIT;`. Restored the complete validation and removed the second tail (commit `3eba0bbb1de512e3c56e89f26bcd0323941f10cc`).
-
-**Preflight:** created `scripts/check-sql-migrations.mjs`, `scripts/__tests__/check-sql-migrations.test.mjs`, wired the Node structural test to the PostgreSQL job in `.github/workflows/ci.yml`. The checks detect duplicate/missing transaction bounds, unmatched dollar quotes and missing Clover 0002 digest/status guards. Node 22 was used to run a local reproduction of the five checker tests; **all five passed**. Independently inspected current GitHub migration file text: each of 0001 and 0002 has exactly one BEGIN/COMMIT, and 0002 has two function bodies/four dollar delimiters. **This is not a PostgreSQL syntax/execution test**.
-
-**Server code:** added `src/lib/orders/postgres-transactions.server.ts` and `src/lib/orders/__tests__/postgres-transactions.test.ts` with an injected pool/client boundary, `BEGIN` → bound tenant-local `set_config` → COMMIT/ROLLBACK and guaranteed release, SQL-backed guest-order idempotency, Clover checkout session write before redirection and previously verified signed-event persistence. Guest storage rejects any browser-claimed customer identity and refuses `isGuest=false` without master verification; checkout destination requires Clover HTTPS hostname. **No database driver/pool has been provisioned or integrated into `order-service.ts` yet. Mock Vitest tests were authored but have not executed.**
-
-**Docs:** updated `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DB_ROLLOUT.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`; `WORKLOG.md` claimed active task and must be marked partial at completion.
-
-### Current and next work
-
-1. **#7 — CI infrastructure:** run 38848538433 from the previous session had both jobs fail with no assigned runner and `steps=[]`. Newly pushed commits launched fresh CI attempts, including `38883685755` (pending when checked); distinguish queued work from failed runnerless jobs. Inspect Actions account/repository billing, hosted runner availability and policy. Once a runner actually executes jobs, run the exact current-main quality/test/build + PostgreSQL 0001/0002 SQL smoke suite, fix *actual* failures. Do not keep rerunning identical runnerless attempts.
-2. **#6 — Production durability:** provision an approved PostgreSQL service + restricted role (no new billable Supabase project), apply both reviewed migrations and run the signed-payment/RLS tests. Connect the injected adapter to the existing synchronous order API by a carefully reviewed async/storage transition; ensure a checkout is durably committed before returning its payment URL. Add verified location→tenant scope, durable signed-webhook inbox, parallel/lease recovery, Clover title+print worker with ambiguous print/manual-review handling, reconciled refund/cancellation and backup/restart proof. **Keep `ordersPersistAcrossRestarts=false`.**
-3. **#5 — Verified central identity:** integrate a PPPMTL-specific TAKATAK authorization assertion and server-side tenant/product entitlements; never reuse 1LV keys. Keep guest ID null until verified. Replace temporary admin login with TAKATAK roles before launching.
-4. **Deployment:** identify the actual Coolify/Contabo/other PPPMTL application, HTTPS domain and scoped secrets; use CI-gated deployment only after successful checks; verify exact release SHA and `/healthz`, not just a queued deployment. At this handoff, public site fetch returned HTTP 403 and `/healthz` could not be read. These do not prove a release.
-
-### Files changed in this session
-
-`db/migrations/0002_ppp_atomic_payments.sql`, `scripts/check-sql-migrations.mjs`, `scripts/__tests__/check-sql-migrations.test.mjs`, `.github/workflows/ci.yml`, `src/lib/orders/postgres-transactions.server.ts`, `src/lib/orders/__tests__/postgres-transactions.test.ts`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `docs/DB_ROLLOUT.md`, `WORKLOG.md`, this handoff.
-
-### Verification performed
-
-- Read from authenticated GitHub: `main` branch SHA, repository access, AGENTS.md, prior handoff, issue/PR lists, CI workflows and runs, relevant SQL and order source. Pushed normal SHA-guarded file commits on authorized `main`; re-read the repaired migration, structural checker and the adapter. No force-push.
-- Ran `node --test` on an equivalent local temporary copy of the five migration-preflight tests: **5 pass / 0 fail**. This verifies the checker logic only; the repository's exact files and complete Vitest/build were not executed locally.
-- Inspected both migration files' actual GitHub contents with structural assertions; no double commit/trailing SQL issue remained.
-- GitHub Actions runs up to `38883685755` were checked; prior attempted CI executions had `runner_id=0`/no steps. A new CI was pending at last check. No successful end-to-end CI, database migration, payment/refund or printer recovery was observed.
-- Public `https://pppmtl.com/healthz` inaccessible; `https://pppmtl.com` returned 403 from web fetch. No functioning production SHA can be attested.
-
-### Deployment status and outstanding accesses
-
-**NOT DEPLOYED / VERIFIED IN THIS SESSION.** CI-triggered Coolify workflow has been skipped or awaits upstream status; the PPPMTL Coolify app and live database are not identified through connected tools. Production Clover Hosted Checkout is still fail-closed because orders remain in-memory. Need working GitHub-hosted runner allocation, an approved PostgreSQL target and migration credentials, PPP-specific verified TAKATAK assertion issuer/tenant mapping, merchant-side credentials, actual Coolify service and deploy API access. Never commit secrets. The connection to an external session orchestrator was not present; a prompt alone cannot restart stopped agent sessions.
-
-### Next exact executable operation
-
-Fetch `main` and latest CI jobs. If runnerless persists, implement/review the PostgreSQL-backed order/webhook/outbox path and scoped TAKATAK server assertions in source without enabling live payments. Execute full Postgres SQL/TypeScript checks as soon as an actual runner/DB exists; then complete deployment/rollback verification. Keep AGENTS/WORKLOG and these five docs in sync.
-
----
-
-
-
-## CURRENT HANDOFF — 2026-10-15 late evening (America/Toronto)
-
-**Repository:** `takatakca/pppmtl` · **branch:** `main`, direct pushes permitted and performed without force-push.  
-**Latest main SHA confirmed immediately before this handoff update:** `861487b34d26e74fef1a3f65733fef6fff6694de` (`WORKLOG.md`). Updating THIS handoff produces a later SHA; read the actual GitHub branch HEAD at next launch.  
-**Open issues:** [#5 authenticated TAKATAK/tenant permissions](https://github.com/takatakca/pppmtl/issues/5), [#6 durable order/payment/webhook store](https://github.com/takatakca/pppmtl/issues/6), [#7 GitHub Actions runner provisioning](https://github.com/takatakca/pppmtl/issues/7). No PRs open at the start.
-
-### Last completed code tasks (committed, not production verified)
-
-- `src/lib/integration/__tests__/clover.test.ts`: mocked Clover checkout now explicitly uses `CLOVER_ENV=sandbox`. Previously live-mode fail-closed safety prevented mocked checkout tests from executing their intended path.
-- `src/lib/integration/providers/clover/orders.ts`: do not price or create a live Clover checkout using fallback static inventory when the Clover REST feed cannot be read. Sandbox may use the snapshot; production requires the provider-backed catalogue.
-- `src/lib/integration/providers/clover/config.server.ts`: production payment readiness now also requires a REST token in addition to durable storage/merchant/Hosted Checkout/webhook credentials. **The in-memory storage guard still disables live payments.**
-- `db/migrations/0002_ppp_atomic_payments.sql`: security-invoker `ppp.create_order_once` (tenant-scoped order idempotency) and `ppp.record_verified_clover_payment` (server-verified payment event deduplication, conflict checks, paid status update and a unique `CLOVER_TITLE` intent). Requires same-transaction `SET LOCAL ppp.tenant_id`; PUBLIC function EXECUTE revoked. No Clover signature is checked inside SQL; the caller must verify it. **No application DB driver calls these functions yet.**
-- `db/tests/atomic-payments.sql`: rollback-only tests for same-tenant idempotency, duplicate signed webhook receipts, mismatched payload digest, paid order consistency, unique title-only outbox and cross-tenant session invisibility. `.github/workflows/ci.yml` now applies migrations 0001 and 0002 and runs both PostgreSQL tests as a restricted role.
-- `src/lib/integration/core/webhook-body.server.ts` and `src/lib/integration/providers/clover/webhook.ts`: public incoming Clover webhook body limited to 128 KiB **while streaming**, ahead of HMAC/JSON work; return HTTP 413 for oversized, 400 for malformed body. Added `src/lib/integration/__tests__/webhook-body.test.ts` to cover raw bytes, streamed/declared size and handler rejection. Align test formatting with `.prettierrc`.
-- Updated `docs/DB_ROLLOUT.md`, `docs/TASK_QUEUE.md`, `docs/PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` and `WORKLOG.md` with explicit source-vs-deployed status and irreversible-payment release gates.
-
-### Currently active / blocked work
-
-**Priority 1 — #7:** Restore actual GitHub Actions runner assignment. Latest inspected run [38848450042](https://github.com/takatakca/pppmtl/actions/runs/38848450042) failed both `Typecheck, lint, tests and server build` and `PostgreSQL schema and tenant isolation` with `runner_id: 0` and **zero executed steps**. This is consistent with previous runnerless failures. Review GitHub repository/org billing, Actions restrictions and runner availability in Settings. No tool surfaced the admin billing/runner settings. Re-run CI on the exact current `main` SHA after the runner issue is resolved. Fix real build, types, lint, Vitest or PostgreSQL diagnostics only once the runner actually executes commands.
-
-**Priority 2 — #6:** Obtain approved PostgreSQL connection/roles and staging migration access; review and run migrations 0001/0002 in order, test rollback/recovery, implement TypeScript transactional adapter and lifecycle that atomically stores checkout sessions before external redirection. Add durable webhook lease/retries, worker for Clover title, and print only after title with provider-side read-before-print and ambiguity/manual review. Tests must prove parallel requests, restarts, duplicate signatures and cross-tenant isolation. Schema/function SQL alone is **not** a working durable order service; keep `ordersPersistAcrossRestarts=false`.
-
-**Priority 3 — #5:** Integrate validated TAKATAK identity and product/tenant entitlements through a dedicated PPPMTL-scoped API/assertion; never reuse another app's `TAKATAK_1LV_API_KEY`. Replace the temporary admin token with role-scoped operations login and authorize cross-device order history only via verified user identity.
-
-**Priority 4 — deploy:** Identify PPPMTL's actual authorized Coolify/Contabo or other deployment target, provision scoped secrets and HTTPS without changing email DNS, then use **one** CI-gated deploy mechanism. Test exact commit SHA, HTTPS health and real credentials in staging. Do not enable live Clover production checkout without durable orders and verified backend/workers.
-
-### Files written this continuation
-
-`WORKLOG.md`, `src/lib/integration/__tests__/clover.test.ts`, `src/lib/integration/__tests__/clover-readiness.test.ts`, `src/lib/integration/providers/clover/orders.ts`, `src/lib/integration/providers/clover/config.server.ts`, `src/lib/integration/core/webhook-body.server.ts`, `src/lib/integration/providers/clover/webhook.ts`, `src/lib/integration/__tests__/webhook-body.test.ts`, `db/migrations/0002_ppp_atomic_payments.sql`, `db/tests/atomic-payments.sql`, `.github/workflows/ci.yml`, all five canonical docs and this file.
-
-### Verification/commands genuinely performed
-
-- Through the authenticated GitHub connector: read `AGENTS.md`, previous handoff, `WORKLOG.md`, queue/status, `main`, latest Actions runs/jobs, issues and PRs; reviewed relevant TypeScript, SQL and workflows; committed source changes on `main`, read-back/verified the latest branch head.
-- GitHub Actions automatically launched after commits; checked run `38848450042`: both jobs failed **without an assigned runner or steps**. No successful new code build, typecheck, lint, Vitest, PostgreSQL migration/probe or outbox integration test can be claimed.
-- Local runtime check: Node 22 exists, but Bun, `psql`, `postgres` server and authenticated private-repository clone/build access are unavailable. No real PostgreSQL or live Clover requests were executed.
-- All source commits were published with ordinary updates. No force-push or secret was disclosed.
-
-### Real deployment status
-
-**NOT VERIFIED / NO SUCCESS CLAIMED.** The Coolify opt-in deploy workflow is skipped because CI has not succeeded and the target is not proven configured. No live application SHA, backend liveness, real card payment, database migration or print-out was observed. Live Clover payment remains fail-closed while the in-memory order store is in use. The newly added SQL functions must NOT be described as activated.
-
-### Resume directly without redoing work
-
-Re-read the first sections here, then `AGENTS.md`, `WORKLOG.md`, queue, deployment docs; fetch actual `main` HEAD and latest jobs. Do **not** rerun an identically runnerless CI repeatedly without a changed condition. Work on the next independently executable issue #6/#5 step while Actions runner provisioning is blocked, and preserve the above safeguards. No external autonomous session orchestrator was connected; automatic self-restart is not available from this chat alone.
-
----
-
-
-
-## CURRENT HANDOFF — 2026-10-15, session continued after 15:04 Montréal
-
-**Repository:** `takatakca/pppmtl` · **Release branch:** `main` (write permissions confirmed).  
-**Last confirmed pushed commit BEFORE this handoff update:** `4942f45fcd817fe357111044ab09d94a4477938d` (WORKLOG). This file update creates another commit: always read the actual `main` SHA before writing further. No force push.  
-**Open issues:** [#5 TAKATAK Auth and tenant permissions](https://github.com/takatakca/pppmtl/issues/5), [#6 PostgreSQL durable order/webhook/outbox](https://github.com/takatakca/pppmtl/issues/6), [#7 GitHub Actions runnerless jobs](https://github.com/takatakca/pppmtl/issues/7). No open PRs were found at resume.
-
-### Last task completed (source commits pushed; production remains blocked)
-
-- **Clover webhook correctness:** `src/lib/integration/providers/clover/webhook.ts` validates signed `PAYMENT` type, provider payment ID, checkout session ID and exact expected merchant before applying payment; rejects wrong merchant. Reversible REST lookup/title failures and unexpected exceptions release in-process replay claims, log a redacted error and return HTTP 503 plus Retry-After. Print failure is surfaced for manual review, not a claim that fulfilment succeeded.
-- **Replay helper:** `src/lib/integration/core/webhook-security.ts` gained `releaseWebhookDelivery`. Reminder: still in-process memory, not durable and not exactly-once; #6 is critical.
-- **Tests added:** `src/lib/integration/__tests__/clover.test.ts` has wrong-merchant, wrong-event, temporary REST error and thrown-exception retry cases. Also `clover-readiness.test.ts` verifies the live payment safety guard under multiple `NODE_ENV` values.
-- **Clover payment gating:** `src/lib/integration/providers/clover/config.server.ts` blocks `CLOVER_ENV=production` when `ordersPersistAcrossRestarts=false`, regardless of Node environment.
-- **PostgreSQL tenant safety:** `db/migrations/0001_ppp_orders.sql` now uses composite `(tenant_id, order_id)` foreign keys and `FORCE ROW LEVEL SECURITY` for all PPP tables; `db/tests/tenant-isolation.sql` tests no cross-tenant reads/writes/outbox references in a rollback-only transaction.
-- **CI:** `.github/workflows/ci.yml` gained a PostgreSQL 16 service job that applies the migration on an ephemeral instance and runs the isolation test as a restricted role. **No PostgreSQL job has actually executed: GitHub runners are not being provisioned.**
-- **CD:** `.github/workflows/deploy-coolify.yml` now uses the official `GET /api/v1/deployments/{uuid}` after the POST, waits for `finished`, requires deployment commit equals the passing CI SHA, and verifies optional `PPPMTL_HEALTHCHECK_URL` (default HTTPS `https://pppmtl.com/healthz`). Deploy job remains opt-in/disabled and untested against a real resource.
-- **Documentation:** `docs/DB_ROLLOUT.md` created; `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` and `WORKLOG.md` updated.
-
-### Next exact action — unfinished task
-
-**1. CI infrastructure first:** investigate [issue #7](https://github.com/takatakca/pppmtl/issues/7) with GitHub repository/organization Actions policies, billing quota and runner provisioning. Attempt #2 of run `38776419726` was re-triggered through the authenticated GitHub plugin but again failed without running steps. Newest verified CI run `38792461370` failed, as did both jobs of `38792224759`; the GitHub Actions job response had `runner_id=0`, an empty runner name and `steps=[]`. Previous job logs failed with 404 BlobNotFound. **Do not assume these are compile/test failures.** Once a runner becomes available, rerun current-main CI and correct any real Nitro, TypeScript, ESLint, Vitest or PostgreSQL test diagnostics.
-
-**2. Durable payments:** implement a real authorized PostgreSQL connection, verified tenant-bound transactions, persistent order creation, provider IDs, webhook deduplication, recovery worker, print-once outbox, backup/restore and integration tests. SQL exists but has never been applied to production or staging. Do NOT flip `ordersPersistAcrossRestarts` without actually replacing the store. See `docs/DB_ROLLOUT.md`.
-
-**3. Identity:** integrate the TAKATAK master authority via PPP-specific scoped verification and role/tenant entitlements. Do not reuse the existing 1LV credential. Existing temporary admin cookie and signed guest receipts are not full TAKATAK SSO (issue #5).
-
-**4. Hosting:** identify/authorize PPPMTL's actual Coolify/Contabo application (or another verified target), set server secrets without exposing them, attach correct domain and HTTPS, keep DNS email records intact; enable one deployment mechanism only after green CI, and confirm resulting revision/health. Only after durable payment checks may actual merchant checkout be enabled.
-
-### Verification performed and deployment evidence
-
-- Read `AGENTS.md`, prior handoff, tasks/status, GitHub HEAD/PRs/issues, source, checkout/security/webhook modules, workflows and recent GitHub Actions jobs.
-- Pushed normal GitHub commits on `main`, read back updated webhook code, migration and CI workflows. All source modifications are recorded in WORKLOG; no local git clone was possible because this environment cannot resolve private GitHub via container DNS.
-- Retried one old failed CI job through the GitHub API; still failed before starting its runner. No new build, ESLint, TypeScript, Vitest or SQL probe success can be attested.
-- Verified Coolify's documented POST `/api/v1/deploy` and GET `/api/v1/deployments/{uuid}` API contracts, but **did not** call a real authenticated Coolify instance.
-- External check: `https://pppmtl.com` returned HTTP 403 via the public fetch tool and `https://pppmtl.com/healthz` could not be retrieved. Neither is evidence of a working release.
-- **Real deployment status: NOT VERIFIED / NO SUCCESS CLAIMED.** Optional Coolify workflow runs are skipped. No live payment, checkout, webhook printer or DB transaction was performed.
-- Access required: Actions runners, authorized database/migration/app role, PPP-specific TAKATAK assertion service, live merchant credentials, identified Coolify instance and scoped API token. Never record credential values in docs or GitHub history.
-
-### Files changed in this continuation
-
-`src/lib/integration/providers/clover/webhook.ts`, `src/lib/integration/core/webhook-security.ts`, `src/lib/integration/providers/clover/config.server.ts`, `src/lib/integration/__tests__/clover.test.ts`, `src/lib/integration/__tests__/clover-readiness.test.ts`, `db/migrations/0001_ppp_orders.sql`, `db/tests/tenant-isolation.sql`, `.github/workflows/deploy-coolify.yml`, `.github/workflows/ci.yml`, `docs/DB_ROLLOUT.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `WORKLOG.md`, and this handoff.
-
-### Agent continuity
-
-Read this section and then the prior handoff. Do not redo merged PR #4 or previously shipped safety improvements. Maintain TAKATAK's central identity authority and strict tenant boundaries. An external orchestrator can restart future sessions only after it has been explicitly installed and authorized; a prompt cannot self-restart an interrupted agent. No orchestrator was connected or configured here.
-
----
-
-
-## CURRENT HANDOFF — 2026-10-15, Montréal
-
-**Repository:** `takatakca/pppmtl` (private) · **branch:** `main` · permission: GitHub write/admin.  
-**Last pushed commit verified just before this handoff file update:** `74f7b478551d53a59002a6648572950bdc0254eb` (WORKLOG). This handoff update itself becomes the next commit; always fetch the actual branch head before further writes.  
-**Open PRs:** none at session start. **Open issues:** #5 identity/permissions, #6 durable orders/Clover idempotency, #7 GitHub Actions runnerless failures.
-
-### Last completed technical task
-
-- Prior 2026-10-14 formatter cleanup succeeded via GitHub Actions bot commit `2de37b9afd521201d0f29dfff896f08a6fd7e0b5`.
-- Hardened `src/lib/integration/providers/clover/checkout.ts`: only safe integer quantities 1–50 accepted; rejected fractions/non-finite values rather than rounding.
-- Added `ordersPersistAcrossRestarts = false` in `order-store.server.ts`. `cloverCheckoutConfigured()` now **fails closed for real production checkout** (`NODE_ENV=production`, `CLOVER_ENV=production`) when durability is false; also requires the Clover webhook secret. It still allows configured sandbox tests; do not turn the durability flag on without a real transactional implementation.
-- `src/lib/security/guest-identity.ts` makes every checkout a guest until a real TAKATAK session can be verified; browser-claimed `customerId` and `takatakCustomerId` are discarded in `placeOrder`.
-- Added `src/lib/integration/__tests__/clover-readiness.test.ts` and `src/lib/security/__tests__/guest-identity.test.ts`; **tests have been written but not confirmed executed on a runner**.
-- Investigated `takatakca/takatak-v1`: it has Supabase Auth and internal Master API OTP/identity routes. Existing master API authorization is specifically bound to 1LV; **never borrow `TAKATAK_1LV_API_KEY` for PPPMTL**. Requirements documented in `docs/IDENTITY_INTEGRATION.md`.
-- Updated README/status/queue/deployment/decisions and switched the formatter workflow to manual trigger only, to avoid unplanned main pushes from bots.
-
-### Currently blocked / next exact executable action
-
-**#7 FIRST:** [Review run 38775503560](https://github.com/takatakca/pppmtl/actions/runs/38775503560) and the most recent failed [PPPMTL CI runs](https://github.com/takatakca/pppmtl/actions). October 15 runs, including 38775503560 and formatter 38775503784, report `runner_id=0`, empty `steps: []`, and their GitHub job-log fetch fails 404 `BlobNotFound`. This means no observed build, typecheck, lint or tests for the new code. GitHub's global status page lists Actions operational on October 15; this does not prove this repository's quota/billing/runner health. Review repository/org Actions/billing quotas, enabled runners and workflow job UI; resolve provisioning or ask GitHub support if necessary. Do not guess the cause and do not weaken CI. Then run **one real** `bun install --frozen-lockfile; NITRO_PRESET=node-server bun run build; bun run typecheck; bun run lint; bun run test` on current `main`, fix any actual diagnostics, and push.
-
-**#6 SECOND:** `db/migrations/0001_ppp_orders.sql` exists but was not applied; no PostgreSQL connection, migration deploy, durable adapter, transactional webhook claims/outbox, backup or recovery test exists. Implement it with an authorized dedicated database (TAKATAK tenant scopes), verify retry/print idempotency and only then change checkout readiness.
-
-**#5 THIRD:** implement scoped TAKATAK ↔ PPPMTL asserted customer identity and server-side tenant entitlements (see IDENTITY_INTEGRATION.md). Current temporary admin session is not TAKATAK SSO.
-
-### Files changed during this continuation
-
-`src/lib/integration/providers/clover/checkout.ts`, `src/lib/integration/providers/clover/config.server.ts`, `src/lib/integration/__tests__/clover-readiness.test.ts`, `src/lib/orders/order-store.server.ts`, `src/lib/orders/orders.functions.ts`, `src/lib/security/guest-identity.ts`, `src/lib/security/__tests__/guest-identity.test.ts`, `.github/workflows/format-once.yml`, `README.md`, `WORKLOG.md`, `docs/IDENTITY_INTEGRATION.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, and this handoff.
-
-### Verification and access actually used
-
-- Inspected GitHub repository permissions, `main` SHA, open issues/PRs, previous GitHub Actions run metadata, job summaries and historical logs through authenticated GitHub connector; commits above pushed and verified by head/sha reads.
-- Latest **observed successful individual checks** remain from the 2026-10-14 CI run `38614204613`: Nitro build and TypeScript passed; ESLint failed Prettier formatting (formatter bot later changed source). **No comprehensive green CI on current head**.
-- Attempted to fetch October 15 job logs, but GitHub returned 404 BlobNotFound; `runner_id=0` and no steps are observable. No evidence these jobs executed any build command.
-- Consulted official Coolify API docs: `POST /api/v1/deploy?uuid=...` is supported, but no authenticated PPPMTL Coolify app or active deployment was found.
-- Attempted external `https://pppmtl.com/healthz`; current web fetch could not access the URL. No live deployed SHA/version, HTTP health or Clover transaction is verified.
-- Local container has no GitHub DNS/network credentials for cloning the private repository and cannot install the project's locked dependencies there.
-- External access still needed: actual production host/Coolify app, deployed branch/domain mapping, DB/Pg credentials and migration rights, properly scoped TAKATAK assertion auth backend, Clover merchant/webhook secrets, and functioning GitHub Actions runners. Never expose secrets in GitHub, UI or docs.
-
-### Production/deployment status
-
-**NOT DEPLOYED OR VERIFIED IN THIS SESSION.** The opt-in Coolify workflow remains skipped; deployment must be gated by green CI and a matching exact `main` SHA. Real Clover production charges are now blocked in source until order storage is durable. Continue with all independent code/docs work, but do not claim a live launch or complete issue #5/#6/#7.
-
-### Resume instructions
-
-Read `AGENTS.md`, this current section, `WORKLOG.md`, `docs/TASK_QUEUE.md` and `docs/DEPLOYMENT.md`. Check `main` and GitHub Actions, then resume issue #7 recovery; once a working runner exists, address real CI diagnostics and implement #6/#5. No force-push and no duplicating already merged work.
-
----
-
-## HISTORICAL HANDOFF — 2026-10-14
-
-
-**Date:** 2026-10-14 (America/Toronto)  
-**Repository:** [takatakca/pppmtl](https://github.com/takatakca/pppmtl) (private)  
-**Release branch:** `main` · GitHub connection: admin/push granted  
-**Last confirmed pushed commit before this handoff document:** `326eaa047f8aa731eee3e1ef5c3a8e0dc6e0ac2c` (WORKLOG update).  
-**This handoff document itself is a later commit:** always read the current branch SHA from GitHub before making changes. No force push.
-
-## Last completed work
-
-1. Reused and merged PR #4 (commit `c93d17b`): NDG 16:00–03:00, Saint-Léonard 10:00–23:00, Hochelaga all-brand location with hours unspecified until approval.
-2. Hardened checkout return so `?paid=1` does not imply payment; preserved carts and rejected invalid modifier selections and quantities.
-3. Implemented a **temporary** server-side auth seam:
-   - `src/lib/security/admin.server.ts`, `admin.functions.ts`, `src/routes/admin.sign-in.tsx`: 8-hour signed HttpOnly admin cookie, secure operations sign-in/logout. Admin functions in `src/lib/orders/orders.functions.ts` and `src/lib/integration/integrations.functions.ts` now require a session.
-   - `src/lib/security/order-access.server.ts`: signed 14-day browser-scoped order grants; server functions no longer trust a caller-supplied phone/customer ID to return another customer's orders.
-   - Per-browser random HttpOnly checkout nonce added to the idempotency key; order IDs generated with `randomUUID()`.
-   - Regression tests in `src/lib/security/__tests__/access.test.ts`.
-4. Added `.github/workflows/ci.yml` (Bun install, Nitro build/route generation, typecheck, lint, Vitest) and gated the opt-in Coolify deployment workflow on successful `main` CI.
-5. Established the required five documents (this file, PROJECT_STATUS, TASK_QUEUE, DEPLOYMENT, DECISIONS) and updated `AGENTS.md`, `WORKLOG.md`, `README.md`.
-
-## Currently active task / next exact action
-
-**FIRST:** inspect [GitHub Actions](https://github.com/takatakca/pppmtl/actions/workflows/ci.yml) for the newest `PPPMTL CI` run on the actual `main` head, fetch failed job logs, fix any remaining typecheck/lint/tests/build errors and push; repeat until a fully green CI run finishes.
-
-At creation of this handoff, earlier CI run [38613539747](https://github.com/takatakca/pppmtl/actions/runs/38613539747) failed at `tsc --noEmit` because strict env access requires brackets and new routes had not been generated before typecheck. Both causes were addressed on `main` in commits `0ea598e`, `23a7cb6` and `6216d7b`. Intermediate runs were cancelled due to follow-up pushes; latest observed run `38613991887` was queued. **No passing CI suite or production build is claimed yet.**
-
-**SECOND:** continue mandatory P0 items [#5](https://github.com/takatakca/pppmtl/issues/5) (per-tenant TAKATAK Auth, final authorizations) and [#6](https://github.com/takatakca/pppmtl/issues/6) (durable orders, checkout/webhook idempotency, retry outbox). Work on independent pieces while waiting for verified external credentials.
-
-## Files changed this session
-
-- `src/lib/security/admin.server.ts`
-- `src/lib/security/admin.functions.ts`
-- `src/lib/security/order-access.server.ts`
-- `src/lib/security/__tests__/access.test.ts`
-- `src/routes/admin.sign-in.tsx`
-- `src/routes/admin.orders.tsx`, `src/routes/admin.integrations.tsx`
-- `src/lib/orders/orders.functions.ts`, `src/lib/orders/order-service.ts`
-- `.github/workflows/ci.yml`, `.github/workflows/deploy-coolify.yml`
-- `AGENTS.md`, `README.md`, `WORKLOG.md`
-- `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, this handoff.
-
-## Commands / verification actually executed
-
-- GitHub connector: read repository metadata, default branch, worklog, source files, open PRs/issues; fetched file SHAs.
-- GitHub connector: committed each code/doc file to `main`, read back relevant files and verified branch head between stages.
-- GitHub Actions CI was configured and triggered by commits. The failed run installed dependencies and executed `bun run typecheck`; subsequent build-first CI is awaiting a trustworthy final outcome.
-- Container `git ls-remote` could not access github.com because the local container lacked DNS/network access; changes were made with the authenticated GitHub connector.
-- No connected Coolify app, Clover payment credentials, external DB or stable production health evidence available. No successful live deployment or paid transaction was verified.
-
-## Known problems and risks
-
-- **CRITICAL #6:** order store and webhook replay/dedup are still in-process memory; unsafe for multi-instance or restart scenarios. Do not enable real paid production checkout until replaced by durable transactional storage and verified outbox.
-- **CRITICAL #5:** temporary PPP bootstrap login is not central TAKATAK Auth; no actual tenant/entitlement backend is connected. Guest grants work only in the issuing browser and depend on its secure cookie; users cannot recover cross-device history yet.
-- **Credentials:** these three independent 32+ character server secrets must be provisioned in production, never exposed in browser or Git:
-  `PPP_ADMIN_ACCESS_TOKEN`, `PPP_ADMIN_SESSION_SECRET`, `PPP_ORDER_ACCESS_SECRET`. Without order secret, `placeOrder` fails closed.
-- **Clover:** merchant ID, Hosted Checkout e-commerce private key, signed webhook secret, REST token and actual merchant tax/printing config need live secure setup.
-- **Hostname / hosting:** `pppmtl.com` production target and current deployed SHA were not verified. Existing files mention both Lovable and Coolify; do not assume either is live.
-- **Approved facts:** Hochelaga hours must stay unpublished until the owner approves exact times; external Uber Eats/DoorDash/other store hour updates remain outside this repo.
-- CI can uncover additional build/typing/security issues. Do not merge via force-push; consult fresh head and review other agent changes.
-
-## Deployment status
-
-**NOT VERIFIED / NOT DECLARED SUCCESSFUL.** The optional Coolify workflow is intentionally skipped unless `PPPMTL_DEPLOY_VIA_ACTIONS=true` and the two Coolify secrets are configured. It now triggers only after a successful push-originated `main` CI result. Native Coolify GitHub deployment remains an alternative, not confirmed.
-
-## Next action after green CI
-
-Verify which live host actually serves pppmtl.com and which commit, configure server secrets and TLS via authorized host access, implement durable orders and TAKATAK Auth, run controlled Clover payment/retry/refund tests, then deploy and verify app health + live version. Update these files with actual SHAs, logs, test outputs, deployment UUID and any remaining barriers.
-
-**Handoff rule:** resume from the newest source of truth in GitHub; do not repeat tasks already recorded as complete; do not invent a successful deployment.
-
-## 2026-12-09 — Pita Libanais factual reconciliation (GPT-6)
-
-Read the v3 `COMPANY-INFORMATION.md` master and reconciled the apparent phone/location conflicts. Agency contact is +1 514-825-2825; customer-facing restaurant phone is +1 450-999-4999 (the Pita public page shows the restaurant number, and the brand's null phone intentionally falls back to GROUP_PHONE). NDG is 6280 Av Somerled, Montréal QC H3X 2B6; daily 16:00–03:00. Saint-Léonard is 5839 Rue Jean-Talon E, Montréal QC H1S 1M4; daily 11:00–23:00. Hochelaga is 3583 Rue Sainte-Catherine E, Montréal QC H1W 2E6; Pita's public page lists it and the brands.ts kitchen helper includes it, but its hours are null / “call for hours”. Do NOT copy PPP Pizzeria's separate temporarily_closed lifecycle at Sainte-Catherine onto Pita Libanais.
-
-Owner's 2026-10-29 merchant email records Pita DoorDash NDG store 28719391 and Hochelaga store 33596955, but does not prove current public availability. All configured external Pita links remain live:false; public Order online CTA destination cannot be retrieved; no guest checkout tested. ON2GO remains a dated snapshot with conflicting hours. No source code change warranted; source SHA 1d368f1499d6cfc79580dfa879ba2acb037a6e18 passed CI run 47857159501; subsequent main commits are docs-only. Current main HEAD 6f61023c1029c65f3c2853c59e77181f567d4026. Unrelated draft PR #36 is open; no Pita PR identified.
-
-Exact remaining gates: Drive admin enables connector (still DISABLED_BY_ADMIN / NOT_AVAILABLE); live merchant portal access for DoorDash/Uber Eats/Clover; Pierre/Matt confirms Hochelaga hours and current operating/order status; Coolify runtime SHA access; guest checkout verification up to payment. No external settings, listing, payment, domain, DNS, order or deployment changed. Full audit: [Pita Libanais resolution pass](docs/agent-notes/2026-12-09-pita-libanais-resolution-pass.md).
-
----
-
-## 2026-12-09 16:40 ET — CI and public-page recheck
-
-Requested run [48317964794](https://github.com/takatakca/pppmtl/actions/runs/48317964794) on commit `fbb0a7fa43a2701d5bc5981ae3d7193aa021e4c5` completed SUCCESS. Both jobs passed: Typecheck/lint/tests/server build, and PostgreSQL schema/tenant isolation including durable Clover order/courier dispatch probes. This verifies CI only, not production deployment.
-
-Freshest public crawl (4 days old) still indexes Pita page with restaurant phone (450) 999-4999, NDG 16:00–03:00, Saint-Léonard 11:00–23:00, Hochelaga “call for hours”, the current family/duo and shish taouk/shawarma menu, and an Order online CTA. Direct web open of www and apex failed twice; CTA destination and guest checkout remain unverified. Google Drive rechecked: DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false. No code or external changes, no deploy/payment/domain/DNS/order/email. Detailed evidence and exact gates: [CI/page recheck note](agent-notes/2026-12-09-pita-libanais-ci-page-recheck.md).
-
----
-
-## 10 décembre 2026 — Fiche publique Pita Libanais
-
-La fiche https://pppmtl.com/marques/pitalibanais répondait en HTTP 200 sur le service PPP, version 57a02598. Elle affichait dix plats, Hochelaga et une fermeture à 3 h à NDG. Le domaine dédié et le sous-domaine historique renvoyaient NXDOMAIN chez Google et Cloudflare. Le dépôt de la marque contient dix-huit plats avec des photos et deux cuisines ouvertes de 11 h à 23 h. La fiche partagée reprend ces données, désigne sa propre URL comme canonique et propose le téléphone en attendant la confirmation d’un canal de commande propre à la marque. Le code source et les contrôles de la boutique dédiée se trouvent dans https://github.com/takatakca/pitalibanais.ca/pull/2 au commit 345a8f15034b3fae8041eba4525fb59c967d11c2. Vérifier le SHA de production, les horaires en HTML et JSON-LD et les dix-huit fiches après déploiement. Aucun achat, paiement ou envoi de courriel.
-Rendu serveur local vérifié sur la branche de la PR nº 50. Les 18 photos répondent en HTTP 200, les deux restaurants ont les heures attendues et l’URL canonique est celle de la fiche publique.
-
-## 10 décembre 2026, 18 h HNE — PPP, succursales et catalogue mobile
-
-La [PR nº 60](https://github.com/takatakca/pppmtl/pull/60) a intégré les horaires locaux, le choix de succursale, les liens du répertoire et l’aide sans compte à la révision 3d3fa422. Sa [CI](https://github.com/takatakca/pppmtl/actions/runs/48666419672) a réussi les deux tâches. Le [complément mobile](https://github.com/takatakca/pppmtl/commit/9f2ad75b58651bb035c482ba592fd26fb6f5e12a) filtre les cuisines fermées dans les 17 fiches et reprend les liens publics du répertoire. La fiche Uber Eats de Saint-Léonard au 5839, rue Jean-Talon Est sert à consulter le menu. Vérifier la disponibilité avec une adresse avant d’annoncer la livraison. La fiche publique DoorDash 33598081 se déclare inactive. Garder le téléphone disponible.
-
-À 17 h 59 HNE, les deux points de contrôle /healthz indiquaient 240d64b1. À Saint-Léonard, le pied de page public renvoyait encore au DoorDash de NDG. Les quatre fichiers WebP du Végé Burger et du Tacos Bœuf répondaient 404. Sur 173 articles mobiles, ces deux produits partageaient la photo générique du burger. Les essais locaux isolés ont vérifié 216 rendus de composants et trois redirections. La CI et la vérification publique du complément restent à confirmer dans le [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37).
-
-Après déploiement, vérifier les deux domaines, les quatre fichiers par empreinte et les deux formats de chaque produit dans le catalogue. Contrôler que seules les cuisines NDG et Saint-Léonard sont proposées. Obtenir les quatre photos manquantes et les six preuves d’exploitation décrites dans le ticket. Avis de fin NON ENVOYÉ.
-
-## 10 décembre 2026, 18 h 42 HNE — PPP Direct, reprises d’un même panier
-
-La [PR nº 67](https://github.com/takatakca/pppmtl/pull/67) reprend les reçus de la nº 66. La [révision serveur](https://github.com/takatakca/pppmtl/commit/4f7235f19d54529d25d9854cbb08cf99034a9cdd) coordonne les demandes du même panier au sein du processus et entre serveurs. Elle attend la confirmation de PostgreSQL avant de rendre un lien de carte disponible dans le reçu Web ou mobile. Aucune migration ni modification des paramètres marchands. Les tests font appel à PostgreSQL temporaire et à Clover simulé. Vérifier les deux tâches de la dernière révision et les résultats de reprise avant publication.
-
-À 18 h 38 HNE, le [contrôle public](https://github.com/takatakca/pppmtl/actions/runs/48674005933/job/149607146355) a obtenu 32 réponses HTTP 200 à c091af6c. Les 173 produits et 17 catégories ont des descriptions en français, anglais et espagnol. Le catalogue relie 169 paires de photos et expose NDG et Saint-Léonard. Les quatre WebP examinés ont les mêmes empreintes que Git sur les deux domaines. Relever de nouveau les versions après chaque publication native. Ne pas activer de publication parallèle. Le [suivi nº 37](https://github.com/takatakca/pppmtl/issues/37) distingue les tests automatisés des six preuves de production encore attendues.
-
-À 18 h 43 HNE, le [test avant correction](https://github.com/takatakca/pppmtl/actions/runs/48674677263/job/149609881219) a reproduit deux appels au simulateur pour une seule commande et la perte de l’état soumis après un échec tardif. Le [complément](https://github.com/takatakca/pppmtl/commit/f0a445a3056252ef5b0e6bdd84d46606b33a625f) relit l’état enregistré lorsqu’un autre serveur a pu confirmer la commande. Un échec de relecture ne doit pas réafficher un ancien lien. Sept tests PostgreSQL ont été ajoutés au total. La garantie est limitée au même identifiant de commande ou au même panier dans le périmètre de déduplication existant, sans validation de paiements réels.
-
-À 18 h 50 HNE, le [complément Interac](https://github.com/takatakca/pppmtl/commit/1ae4fef772eb876f324fb68616021ca24414ca56) incorpore la nº 70. Pour une même commande, seul le processus ayant enregistré le passage initial de CREATED à SUBMITTED peut lancer l’annonce Interac. Un second processus relit l’état sans le remettre en attente. Le huitième test simule deux tentatives concurrentes et un retour tardif, en vérifiant que le nombre d’appels réseau reste nul. Les essais de la PR utilisent exclusivement les données de test. Vérifier la CI du dernier commit et le statut public des deux domaines dans le ticket nº 37.
-
-## 10 décembre 2026, 19 h 29 HNE — PPP Direct et annulations
-
-La [nº 67](https://github.com/takatakca/pppmtl/pull/67) a été fusionnée à a7d601adf51d77f7c58c6f7aef56e0bc88de1458 après les 331 tests généraux et 22 tests PostgreSQL de sa révision 7471719e. Aucun écart de fichier entre ces deux révisions. La [nº 74](https://github.com/takatakca/pppmtl/pull/74) poursuit la nº 72 à partir de 2df65373 avec le complément du 10 décembre de 9 382 octets, appliqué une seule fois. La base valide l’annulation avant modification du cache. Une demande Interac annulée garde un statut cohérent après redémarrage. Les tests couvrent aussi une écriture indisponible, une réservation en cours, une session déjà liée et la libération du panier après confirmation. Vérifier la CI et la publication native avant de considérer ces protections comme actives. Les simulations ne certifient pas les six opérations réelles du [ticket nº 37](https://github.com/takatakca/pppmtl/issues/37).
-## 11 December 2026, 11 h 28 HNE — PPP NDG current main and blockers
-
-Current main is `c08378f63fd8b76f48650ed127d0b6c55e7a9c6d`; exact CI [48819795621](https://github.com/takatakca/pppmtl/actions/runs/48819795621) SUCCESS 2/2. A fresh GET-only proof [48720289924 attempt 9](https://github.com/takatakca/pppmtl/actions/runs/48720289924) confirms both public hosts serve exactly this SHA with healthy /healthz and 8/8 HTTP 200 across /healthz, /orders, /support/order and Saint-Léonard. The fallback deploy workflow [48824945517](https://github.com/takatakca/pppmtl/actions/runs/48824945517) is SKIPPED; public /healthz is the release proof, not the fallback. Fresh anonymous Chromium /orders test [48806879435 attempt 2](https://github.com/takatakca/pppmtl/actions/runs/48806879435) proves empty state after hydration only, not authenticated customer receipt history.
-
-PR #67 and #74 are merged. PR #78 is OPEN/DRAFT with 9 commits ahead / 0 behind, two parser files only, exact CI [48825025958](https://github.com/takatakca/pppmtl/actions/runs/48825025958) SUCCESS 2/2; standalone voice parser is not yet wired into storefront/cart and requires accessible human-review UI, locale and physical-device acceptance before merge. PR #57 is closed without merge/superseded by #78; stale docs PR #71 is closed without merge; PR #45 is separate and untouched.
-
-PPP NDG is still **NON FINALISÉ** with **0/6 real production operational proofs**: production DB/RLS/migration + backup/restore; durable Clover order/payment; signed webhook/replay; refund; physical print-once; SMTP receipt delivery. Exact operator action: give a strictly read-only, redacted Coolify evidence pack for resource `r13hz1mmbi4eeoc6ssxbvxnv` covering running revision/readiness/events, DB ledger/role/RLS/restore, outbox-worker/scheduler, webhook configuration presence, printer queue and SMTP delivery state. Matt must approve the documented price discrepancies, four product photos, canonical hours and actual channel status. Existing signed-receipt browser only for real history test.
-
-Google Drive remains DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; no sync. Workspace admin must enable connector; then copy and re-read current audit note. No purchase/order/payment/refund/deploy/restart/customer data/email was used.
-
-
-## 11 December 2026, 11:30 HNE — OOEUF NDG latest continuation
-
-PR #43 is merged. Current main `cf2880100b03c502bc53d6a2dc852ab9ee004941`; exact main CI [48825709412](https://github.com/takatakca/pppmtl/actions/runs/48825709412) SUCCESS 2/2. Coolify Actions deployment [48825788960](https://github.com/takatakca/pppmtl/actions/runs/48825788960) SKIPPED. GET-only run [48720289924 attempt 9](https://github.com/takatakca/pppmtl/actions/runs/48720289924), job 150124125037, gives both domains /healthz HTTP 200 and 8/8 GETs HTTP 200, with runtime SHA c08378f...; its own log explicitly says equals_target=False against target_main 84cb2f.... Compare c083→cf288 is 6 commits ahead / 0 behind and only docs paths, no app-source change. Never claim exact commit equality with the run target.
-
-OOEUF source still has Uber Eats NDG and DoorDash 34525477 live:false, protected by test. Current web reader caches (2–5 days old) show all marketplace CTAs; no fresh route GET of /marques/ooeuf. Clover 6280 returns JS shell only; Uber Eats lists H4B 2V5 / 16:30–03:15 but Delivery unavailable / Too far to deliver without destination; PPP lists H3X 2B6 / 16:00–03:00; DoorDash official store says OOeuf is not active. Keep links disabled.
-
-Operator actions: (1) Coolify operator supplies read-only current resource status/logs and timestamped GET of /healthz + /marques/ooeuf on apex/www with served SHA and CTA evidence; (2) merchant operator confirms Clover menu/options, Uber canonical address/hours and pickup/delivery for an approved non-personal test postal code, and current DoorDash 34525477 status; (3) workspace admin enables Google Drive then syncs/re-reads notes. Google Drive search still returns DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false. No purchase/order/payment/refund/personal-data sharing/deploy/restart/email. Status remains NON FINALISÉ.
-
-
-## 11 décembre 2026, 11 h 40 HNE — OOEUF : preuve publique fraîche
-
-Les deux fiches [apex](https://pppmtl.com/marques/ooeuf) et [www](https://www.pppmtl.com/marques/ooeuf) ont été ouvertes aujourd'hui. Le bloc principal OOEUF ne montre qu'un CTA vers Clover 6280; pas de boutons Uber Eats/DoorDash OOEUF. Le footer partagé du site PPP présente toutefois des liens génériques PPP Direct/Uber Eats/DoorDash/Skip : les deux liens marketplace testés pointent vers PPP Pizzeria (NDG), et non OOEUF. Owner doit décider de masquer ou d'étiqueter ce groupe dans les pages `/marques/$brandId`; aucun changement sans décision.
-
-La page Clover 6280 est JS-only au lecteur. Uber Eats OOEUF NDG indique Delivery unavailable, H4B 2V5, 16:30–03:15 (contre H3X 2B6, 16:00–03:00 dans PPP); DoorDash 34525477 affiche OOeuf is not active. Uber/DD restent `live:false`.
-
-Sonde GET-only [48720289924 attempt 11](https://github.com/takatakca/pppmtl/actions/runs/48720289924), job 150130884025 : 8/8 GET HTTP 200 sur apex/www; /healthz sert SHA `78202d4...`. Journal indique `equals_target=False` contre l'ancien `target_main=84cb2f...`; compare 78202d4→main `c3ae16f...` = 5 commits docs-only, aucun changement de code applicatif. Main CI [48827426745](https://github.com/takatakca/pppmtl/actions/runs/48827426745) était encore pending au dernier contrôle; CI précédent [48826997414](https://github.com/takatakca/pppmtl/actions/runs/48826997414) SUCCESS 2/2. Les jobs Coolify du main précédent étaient SKIPPED; preuve de l'état natif et GET direct de /marques/ooeuf hash/SHA restent à fournir.
-
-Blocages : décision owner footer; opérateur Coolify fournit GET horodaté /healthz + /marques/ooeuf sur deux hôtes et état resource read-only; opérateur marchand confirme Clover/Uber/DD; Drive est `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`, aucune synchro. Statut NON FINALISÉ; aucun achat/commande/paiement/remboursement/déploiement/email.
-
-
-## 11 décembre 2026, 11 h 44 HNE — contrôle final de ce passage
-
-- Main HEAD exact : `6871ec8c5b7a0475735f27ab0abe18099a3b73c2` (commit documentaire d'audit).
-- CI exact sur ce HEAD : [48828135964](https://github.com/takatakca/pppmtl/actions/runs/48828135964), **SUCCESS 2/2**. Les jobs « Typecheck, lint, tests and server build » et « PostgreSQL schema and tenant isolation » sont terminés avec succès.
-- Déploiement associé : [48828226473](https://github.com/takatakca/pppmtl/actions/runs/48828226473), **SKIPPED**. Le déploiement natif Coolify reste à confirmer par l'opérateur; aucune action de déploiement n'a été lancée.
-- Comparaison du runtime prouvé `78202d4b8bbce17d3124b359603eeea0d3958dea` à ce HEAD : 7 commits ahead / 0 behind, huit chemins modifiés et tous de documentation; aucun fichier applicatif ne change. Le code public servi est donc identique au code applicatif courant de main, mais le SHA complet n'est pas égal au HEAD.
-- La sonde publique [48720289924, tentative 11](https://github.com/takatakca/pppmtl/actions/runs/48720289924) confirme 8/8 GET HTTP 200 sur apex et www, `/healthz` au SHA `78202d4...`; elle n'a pas interrogé `/marques/ooeuf`. Le lecteur web a ouvert aujourd'hui les deux fiches OOEUF : CTA principal Clover uniquement; le footer PPP commun possède encore un groupe de liens PPP Direct/Uber Eats/DoorDash/Skip. Les liens Uber et DoorDash vérifiés dans ce footer pointent vers PPP Pizzeria, pas OOEUF.
-- Clover demeure JS-only au lecteur; Uber Eats OOEUF NDG est « Delivery unavailable » et l'adresse/les heures divergent (H4B 2V5 / 16:30–03:15 versus H3X 2B6 / 16:00–03:00 sur PPP); DoorDash 34525477 annonce « OOeuf is not active ». Uber/DoorDash OOEUF restent `live:false` dans le source et test.
-- Google Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`; aucune note Drive n'a été lue, écrite ou synchronisée.
-
-**Actions qui restent bloquantes avant 100 % :** (1) owner PPP : décider si le groupe Order du footer partagé doit être masqué ou étiqueté comme destinations PPP Pizzeria sur la fiche brand OOEUF; (2) opérateur Coolify : fournir état/logs read-only du resource `r13hz1mmbi4eeoc6ssxbvxnv` et GET horodaté `/healthz` + `/marques/ooeuf` sur apex/www avec SHA, statut et hash de réponse; (3) opérateur marchand : confirmer menu/options Clover 6280, adresse/heures/canaux pickup+delivery Uber avec zone de test non personnelle approuvée, et statut DoorDash 34525477; (4) administrateur ChatGPT : réactiver Drive puis synchroniser et relire le journal. Ne pas réactiver les liens Uber/DD avant preuves merchant positives.
-
-Statut : **OOEUF NDG NON FINALISÉ**. Aucun achat, panier soumis, commande, paiement, remboursement, donnée personnelle partagée, modification marchand, DNS/secret, redémarrage/déploiement ou courriel.
-
-
-## 11 décembre 2026 — OOEUF NDG, revalidation 12:20 HNE
-
-Main `94184988c0da0b6f1196c38b20344e12931eaa16`; CI exact [48835312427](https://github.com/takatakca/pppmtl/actions/runs/48835312427) SUCCESS 2/2; workflow Coolify [48835555915](https://github.com/takatakca/pppmtl/actions/runs/48835555915) SKIPPED. PR #43 fusionnée à `e286613...`. Preuve GET-only [48720289924 tentative 14](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/14), job 150159437809 : apex+www /healthz HTTP200, SHA servi `07a81de...`; les autres trois routes sur les deux hôtes aussi HTTP200 (8/8). Le compare 07a81de→941849 est 2 commits ahead/0 behind, deux fichiers documentaires seulement : le code LIVE est donc identique au code applicatif main, sans égalité du SHA complet. Le script affiche un comparator false périmé car il compare à l'ancien `84cb2f...`; les SHA `served=` sont bien `07a81de...` sur les deux domaines.
-
-Fiche OOEUF ouverte aujourd'hui : CTA principal Clover seul; footer partagé PPP présente PPP Direct/Uber/DD/Skip, dont Uber et DoorDash pointent vers PPP Pizzeria, pas OOEUF. Clover 6280 est JS-only pour le lecteur, donc parcours inconnu. Uber OOEUFS EXPRESS NDG indique Delivery unavailable, H4B 2V5 /16:30–03:15, Pickup tab sans test; son menu contient d'autres familles de plats et Big Matt 12,00 $ contre 10,00 $ sur la fiche OOEUF. L'association du store à la cuisine NDG reste à confirmer. DoorDash 34525477 inaccessible au lecteur aujourd'hui; le dernier contrôle officiel lisible le 10 décembre disait « OOeuf is not active ». Les deux marketplaces restent `live:false` dans le source et le test. Owner doit décider du libellé/footer. Drive : `DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false`, aucune synchro.
-
-Bloqueurs : (1) owner décide masquer ou annoter les liens de footer PPP; (2) Matt/opérateur marchand vérifie Clover 6280, l'identité/menu/prix/adresse/heures/canaux Uber, et le statut DoorDash 34525477; (3) opérateur Coolify fournit logs/état natifs read-only et GET horodaté /healthz + /marques/ooeuf apex/www; (4) admin Workspace réactive Google Drive puis sync et relecture. Aucun achat/commande/paiement/remboursement/déploiement/email/PII.
-
-
-## OOEUF NDG — handoff 11 décembre 2026, 12:50 HNE
-
-Reprendre la note docs/agent-notes/2026-12-11-ooeuf-ndg-live-audit.md avant toute action. État exact : main 19db9634640fc46c8e32ca1d9c67794403c487ea, CI [48839963330] SUCCESS 2/2, déploiement [48840091867] SKIPPED, PR #43 fusionnée, pas de PR OOEUF ouverte. PR #79 (parseur vocal) et #45 (Po Poulet) sont sans lien avec OOEUF et restent draft.
-
-Runtime prouvé par la sonde anonyme [48720289924 attempt 16](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/16) : SHA 14808285307fc0b8f71fc474b5dfe7b6c724db9f sur apex et www, 8/8 GET HTTP 200. Deux commits docs-only séparent ce runtime de main; aucun delta applicatif, mais SHA complet différent. Le déploiement réel reste à confirmer côté Coolify.
-
-Ne pas activer Uber Eats ou DoorDash : source + test exigent live:false. CTA OOEUF principal = Clover; liens du footer partagé redirigent vers PPP Pizzeria. Owner doit trancher le traitement du footer. Matt/opérateur doit vérifier Clover 6280, identité/adresse/heures/menu/pickup/delivery Uber et DoorDash 34525477. Opérateur Coolify doit fournir le relevé read-only et les GET /healthz + /marques/ooeuf apex/www. Drive est DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; administrateur doit réactiver avant toute synchro/read-back. Ne pas commander, payer, rembourser, changer des données marchand, redémarrer, déployer ou envoyer d'email.
-
-
-## OOEUF NDG — handoff 11 décembre 2026, 13:05 HNE
-
-Consulter `docs/agent-notes/2026-12-11-ooeuf-ndg-live-audit.md`. Main `976877943c6b3067be7f893d557c97e97eb97481`, CI [48843409990] SUCCESS 2/2, déploiement Coolify [48843547365] SKIPPED. PR #43 merged; #79 et #45 restent DRAFT sans rapport à OOEUF.
-
-Preuve publique GET-only [48720289924 tentative 17](https://github.com/takatakca/pppmtl/actions/runs/48720289924/attempts/17), SHA servi `69cc436...`, 8/8 GET 200 sur apex/www. Compare runtime→main = 4 commits docs-only / aucun code applicatif modifié; SHA complet pas égal, aucun déploiement du main actuel prouvé. Comparateur du script toujours ancien (84cb2f).
-
-Sur le site OOEUF : CTA Clover; Big Matt 10 $, H3X/16:00–03:00; déjeuners téléphoniques. Footer PPP Direct/Uber/DD/Skip amène vers PPP Pizzeria. Uber OOEUFS Express montre H4B/16:30–03:15/Big Matt 12 $, large catalogue et delivery unavailable; adresse et heures diffèrent. DoorDash store 34525477 inaccessible; 27870472 est une autre fiche OOeuf mais sans adresse lisible et horaires 11–22:40; ne pas l'attribuer à NDG. Ne changer aucun live:false.
-
-Bloqueurs : owner tranche footer + déjeuner téléphonique; Matt/opérateur valide Clover, Uber identity/canonical address/hours/prices/modality, DoorDash ID/address/hours (34525477 vs 27870472); Coolify operator livre snapshot read-only + GETs frais apex/www; Workspace admin réactive Drive avant sync/read-back; GitHub admin confirme branch protection. Pas de commandes, emails, PII, merchant writes, restart/deploy.
-
-
-## OOEUF NDG — handoff 11 décembre 2026, 13:31 HNE
-
-Main exact f15dc59063b9bf12186043fa25616a45ead8238e; CI 48848193724 SUCCESS 2/2; Coolify 48848458043 SKIPPED. PR #43 merged; #79 and #45 remain draft/unrelated. Branch API protected=false; branch-protection detail 403. Latest proof attempt20 48720289924 is 8/8 GET200 but not a clean release proof: apex health serves b8641ade..., www serves 08270cf..., with stale target comparison to 84cb2f and PROBE_VALID=True despite split. Both served SHAs compare to main with only docs/worklog deltas, no app-source difference, but operator must align and retest same release. OOEUF page CTA Clover, generic footer routes to PPP, breakfast phone-only. Uber config UUID is now confirmed to match listing Info URL, but catalog/address/H3X vs H4B/hour/price mismatches remain; DD 34525477 inaccessible; 27870472 is not established as NDG. Keep live:false. Drive DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false; no sync. Exact next blockers/action are in OOEUF audit note. No email, purchase, transaction, PII, merchant write, deploy or restart.
-
-
-## OOEUF NDG — handoff 11 décembre 2026, 13:45 HNE
-
-Main ba114fe2a96bc693c7dd4dc7c587f814301ee7b9; CI 48849900422 SUCCESS 2/2; Coolify 48850829677 SKIPPED. PR #43 merged. PR #80 fix probe OPEN/DRAFT/UNMERGED head 46f41cc, CI 48850679122 SUCCESS 2/2, strict proof 48850679234 SUCCESS. Public runtime now exact ba114fe on apex+www, 10/10 anonymous GET200 including OOEUF, route markers all true. Prior attempt20 split is no longer present in this proof. PR #80 is not merged; keep draft. Main source/test keep Uber/DD live:false. Owner footer/breakfast decision and merchant confirmations remain. Coolify native snapshot still needed. Drive DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false, no sync; Workspace admin must enable. GitHub admin must inspect branch protection. No purchase/transaction/email/PII/merchant write/deploy/restart.
-
-
-## OOEUF NDG — handoff 11 décembre 2026, 17:50 HNE
-
-Main 3dd745f3b813800a3e23fa98725b2e976d339e6d, CI 48881065739 SUCCESS 2/2; deploy Coolify 48881201732 / 48892628519 SKIPPED. PR #43 merged. Current strict proof [48892512200](https://github.com/takatakca/pppmtl/actions/runs/48892512200) exact main 3dd745f served on both apex/www, 10/10 GET200 incl /marques/ooeuf; PR #82 exact CI [48892512207] SUCCESS 2/2, remains DRAFT/UNMERGED. PR #80 CLOSED/UNMERGED superseded. PR #79/#45 unrelated drafts.
-
-Owner must decide shared footer / breakfast phone-only. Matt must verify Clover 6280, Uber canonical address/hours/prices/catalogue/pickup-delivery for uuid 6cbb374c-c3a2-5951-b88c-11142bd5121a and exact DoorDash store ID/address/hours (34525477 vs unverified 27870472). Keep Uber/DD live:false. Coolify operator supplies native read-only snapshot. Drive DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false, no sync; Workspace admin must enable. GitHub admin checks main protection (protected=false; rulesets none). No purchases, orders, payments, refunds, PII, emails, merchant write, deploy or restart.
+## Vérification de suivi — 2026-12-09 16:37 HNE
+
+- Notes maîtres GitHub relues sur la branche `taktak/clone-pppmtl-pipita` avant cette mise à jour. Google Drive a été re-vérifié via la recherche de connecteurs : `google-drive` est toujours `DISABLED_BY_ADMIN`, politique `NOT_AVAILABLE`, `installed:false`; le document maître Drive n'a donc pas pu être relu ni modifié dans cette session. Ne pas prétendre que les notes Drive sont synchronisées.
+- PR #1 : `open`, `draft:true`, `merged:false`, `mergeable:true`; HEAD `c3ecdd9ec6526b2f11ccabf072bab31e7044e18a`; 22 commits, 759 fichiers modifiés. Aucun merge ni déploiement effectué.
+- CI run #16 `48317079760` pour le HEAD `c3ecdd9ec6526b2f11ccabf072bab31e7044e18a` : `completed / success`. Les deux jobs (`Typecheck, lint, tests and server build`; `PostgreSQL schema and tenant isolation`) sont `completed / success`. Ceci valide le build/tests et les migrations/tests sur PostgreSQL 16 éphémère uniquement; aucune preuve sur la base LIVE.
+- Relecture du site public `https://pipita.ca/` le 2026-12-09 via la page live récupérée (crawl indiqué comme datant de 4 jours). La section Emplacements affiche toujours Pi Pita NDG au 6280 av. Somerled, Montréal QC **H4B 2V5**; section Contact affiche toujours **+1 514-458-4587** comme téléphone et **+1 450-999-4999** comme WhatsApp. Références de page : lignes 1188–1210. Donc l'écart avec la fiche maître / code (`H3X 2B6`, téléphone `+1 450-999-4999`) est toujours présent sur le site public. Le site n'affiche pas le 450 comme téléphone principal dans ce bloc; il est identifié comme WhatsApp.
+- Aucune correction de téléphone, code postal, heures ou autre donnée commerciale effectuée, conformément à la consigne de ne rien modifier sans confirmation. Les heures ne sont pas la cible de cette étape et restent non résolues selon le handoff précédent.
+- État vérifié : CI #16 verte; site public encore en divergence NAP; PR toujours draft/unmerged; Drive inaccessible administrativement; Coolify, DB PostgreSQL LIVE et Clover merchant/API/webhook toujours non accessibles depuis cette session. Aucun paiement, aucune transaction, aucun déploiement, aucun email externe.
+- Reste : réactiver Google Drive pour relire et écrire les notes maîtres; fournir accès autorisé Coolify, DB LIVE et Clover; obtenir la confirmation Matt sur le téléphone/code postal/heures NDG; corriger seulement après confirmation, puis certifier le SHA réellement déployé et les parcours LIVE. Ne pas envoyer le courriel `TERMINÉ — Pi Pita` avant certification LIVE.
+
+
+## Reprise — décision Matt et CI #17 — 2026-12-09 (20:06 HNE)
+
+- Décision explicite de Matt, reçue le 2026-12-09 à 17:37 (mot pour mot) : « (a) Pi Pita NDG : heures confirmées 11h00–23h00 ; corriger les anciennes données (ancien code postal H4B 2V5, ancien numéro) vers 6280 Somerled, Montréal, 450-999-4999. » Cette décision clôt le point de confirmation : heures quotidiennes NDG 11:00–23:00; adresse publique 6280 av. Somerled, Montréal, QC H3X 2B6; téléphone principal (450) 999-4999 / +1 450-999-4999. Remplacer H4B 2V5 et +1 514-458-4587; WhatsApp doit également rester au numéro confirmé.
+- CI #17, run GitHub Actions 48411436093, sur HEAD af5470750bccc1d97b34c263b00466df47ba6ece : completed / success. Les deux jobs ont réussi : « Typecheck, lint, tests and server build » et « PostgreSQL schema and tenant isolation ». Le second a appliqué le schéma et testé isolation multi-tenant, paiements atomiques, leases de workers et commandes Clover durables sur PostgreSQL éphémère. Cela ne certifie ni PostgreSQL LIVE, ni secrets/runtime Coolify, ni compte marchand Clover, ni le site LIVE.
+- Relecture de src/config/business.ts et src/config/locations.ts sur la branche : la configuration Pi Pita NDG est déjà conforme à la décision : 6280 Av. Somerled, Montréal, QC H3X 2B6; téléphone +1 450-999-4999; horaires quotidiens 11:00–23:00. Aucune modification de valeurs dans ces fichiers n'est nécessaire. Les notes/config de branche sont déjà conformes; le défaut constaté est dans le contenu actuellement servi par le site public.
+- Relecture de https://pipita.ca/ le 2026-12-09 : page accessible en HTTPS, mais l'extraction publique consultée est datée/crawlée de 4 jours auparavant. Dans Emplacements, NDG affiche encore H4B 2V5 (lignes 1188–1196); Contact affiche encore +1 514-458-4587 comme téléphone principal et +1 450-999-4999 comme WhatsApp (lignes 1206–1210). Le site servi n'est donc PAS corrigé/certifié à cette vérification. La page n'expose pas d'horaire dans ce bloc. Cette lecture publique est un instantané crawl, pas un accès à l'origine/à Coolify.
+- Sources publiques complémentaires consultées : la fiche PagesJaunes Pi Pita NDG reprend 6280 av. Somerled, Montréal QC H3X 2B6, 450-999-4999 et 11:00–23:00; Uber Eats affiche encore l'ancien code postal H4B 2V5 mais les heures 11:00–23:00. Ces annuaires corroborent les faits confirmés, mais ne remplacent pas la page officielle.
+- Coolify : recherche d'intégration disponible, aucun connecteur Coolify correspondant trouvé; aucun accès de session/identifiants dans les outils disponibles. Impossible de lire l'application, les variables, le déploiement actif ou le SHA servi. PostgreSQL LIVE : aucun accès direct/URL/identifiant autorisé ni connecteur correspondant identifié; ne pas tenter de deviner les secrets ou de connecter une base tierce. Clover : aucun connecteur marchand Clover trouvé et aucun accès marchand/sandbox/API/webhook; les tests CI ne sont pas un test du marchand.
+- Google Drive : plugin Google Drive vérifié de nouveau et toujours DISABLED_BY_ADMIN / NOT_AVAILABLE / installed:false. Impossible de relire ou d'écrire les notes Drive. Ne pas prétendre que le miroir Drive a été mis à jour; synchronisation requise quand l'administrateur réactive le connecteur.
+- PR #1 revérifiée : ouverte, brouillon, non fusionnée; HEAD af5470750bccc1d97b34c263b00466df47ba6ece. Ne pas fusionner. Aucun déploiement déclenché ici, aucun paiement ni transaction, aucun changement de données hors confirmation ci-dessus, aucun email envoyé.
+- Gate de certification LIVE toujours bloquée : déploiement/sha Coolify non vérifié; DB LIVE et migrations/sauvegardes/rôle/worker non vérifiés; secrets runtime et configuration Clover marchand/webhooks non vérifiés; parcours commande, paiement autorisé sans capture de test réelle, webhook, cuisine/impression, remboursements et reprise non testés en LIVE. Le site n'est pas certifié LIVE. Ne pas envoyer « TERMINÉ — Pi Pita » à takatak@muse.ai avant levée de ces contrôles.
+- Prochaines étapes : obtenir une session/autorisation Coolify en lecture pour confirmer l'app et son état, accès de lecture/validation à la DB de production et aux migrations, accès Clover merchant/sandbox/API/webhooks; ensuite planifier l'application du build approuvé dans le cadre de la procédure autorisée, vérifier publiquement H3X 2B6 / +1 450-999-4999 / 11:00–23:00 et certifier le SHA déployé. Ne rien payer et ne pas fusionner PR #1.
+
+
+## Passe Taktak — 2026-12-09 (finalisation hors décisions de Matt)
+- Branche réconciliée avec les commits d'un autre agent (notes CI #15–#17, correctif offers.tsx, commentaire heures). Décision de Matt (2026-12-09 17:37) intégrée: NDG 11 h–23 h, 6280 Somerled H3X 2B6, 450-999-4999 — code déjà conforme.
+- Textes PPP retirés: hero, recherche, bloc cartes-cadeaux, titres/méta (accueil, menu, commande, __root), careers, franchise, offers, base de connaissances (en/fr/es), page À propos (bloc « origine » supprimé, images pita), blurbs présence (TikTok/X), llms hub (une seule marque).
+- Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. CI GitHub à relire sur le nouveau HEAD.
+- RESTE BLOQUÉ (Matt / admin): (1) déploiement Coolify + DATABASE_URL PostgreSQL + migrations 0001–0004 LIVE + secrets Clover + webhook; (2) site LIVE pipita.ca affiche encore H4B 2V5 / +1 514-458-4587 (ancien déploiement) — redéployer cette branche après merge; (3) réconciliation menu/prix v3 vs Clover (menu = catalogue maître partagé); (4) logo officiel (marque générée); (5) photos réelles Pi Pita (assets actuels = banque du clone, non confirmés réels) et fil social (social-feed.ts) à remplacer; (6) Saint-Léonard: commande/menu non publiés tant que liens non confirmés; (7) Drive: connecteur désactivé/expiré — notes Drive à resynchroniser; (8) traiteur et fidélité: décision de Matt (rewards = écran d'attente).
+— Taktak
+
+
+## Relance finale — vérification PR #1 / CI #19 / état public — 2026-12-10 01:42 HNE
+
+- Relecture préalable effectuée de ce fichier, de WORKLOG.md, de src/config/business.ts et src/config/locations.ts sur la branche `taktak/clone-pppmtl-pipita`. La source Pi Pita NDG est déjà exactement conforme à la décision Matt : 6280 Av. Somerled, Montréal, QC H3X 2B6; +1 450-999-4999; tous les jours 11:00–23:00. Aucun autre fait commercial modifié.
+- PR #1 revérifiée via GitHub : ouverte, brouillon=true, merged=false; branche `taktak/clone-pppmtl-pipita`; HEAD `1e784051e08297309fce8421a877621d94af2d58`. PR laissée en brouillon/non fusionnée conformément à Matt.
+- CI du HEAD courant : run #19, ID `48447960198`, completed/success, sur `1e784051e08297309fce8421a877621d94af2d58`. Les deux jobs sont SUCCESS : Typecheck/lint/tests/server build; PostgreSQL schema and tenant isolation. Run #18 `48445831093` était également SUCCESS sur l'ancien HEAD `c95c32a75b70a653f37180a67ef4e7c131893258`. PostgreSQL CI reste un service éphémère et ne valide pas la base de production.
+- Vérification publique de `https://pipita.ca/` (crawl consulté le 2026-12-10, contenu indiqué comme crawlé 5 jours auparavant) : les lignes 1188–1196 affichent encore l'adresse NDG avec ancien code postal H4B 2V5; les lignes 1206–1210 affichent encore +1 514-458-4587 comme téléphone et +1 450-999-4999 comme WhatsApp. La page ne publie pas d'heures quotidiennes visibles dans ce bloc. Donc la correction n'est PAS démontrée sur le site public et la page n'est PAS certifiée LIVE. Références publiques: https://pipita.ca/ (lignes 1188–1210) et https://www.pagesjaunes.ca/bus/Quebec/Montreal/Pi-Pita-NDG/104502788.html (adresse H3X 2B6, téléphone 450-999-4999, heures 11–23). Une ancienne page PPP/ON2GO a des heures tardives contradictoires; l'ordre explicite de Matt du 2026-12-09 est l'autorité Pi Pita à appliquer.
+- Drive relu/recherché à nouveau : plugin Google Drive = DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false. Aucun moyen de lire ou d'écrire les notes Drive. Le miroir Drive demeure NON mis à jour; ne pas affirmer le contraire.
+- Accès d'exécution : tentative de lecture du navigateur connecté refusée par l'hôte (approbation/login refusé); ne pas réessayer cette voie. Recherche plugins Coolify et Clover ne retourne aucun connecteur correspondant. Aucun accès Coolify, PostgreSQL production ou compte Clover marchand/API/webhook utilisable. Aucun accès direct d'origine/serveur pour changer le contenu public.
+- Actions non faites : aucun merge, aucun déploiement, aucune transaction/paiement, aucune signature, aucun changement des autres données commerciales, aucun courriel. Impossible de pousser en LIVE sans accès explicite et preuve de cible/déploiement; la directive « ne pas fusionner ni déployer sans preuve LIVE » est respectée.
+- Pour Matt afin de débloquer : (1) demander à l'administrateur de réactiver Google Drive ou fournir les notes Drive via un accès autorisé; (2) fournir une session Coolify valide avec accès au projet/service pipita.ca et autorisation de déploiement; (3) fournir accès de lecture/contrôle à la DB PostgreSQL LIVE et aux logs/health runtime; (4) fournir accès Clover marchand/sandbox et configuration webhook, sans partager de secrets dans GitHub/chat. Après cela, déployer le SHA approuvé selon procédure, vérifier le SHA servi, le rendu public (adresse/téléphone/heures) et les contrôles DB/Clover. Envoyer « TERMINÉ — Pi Pita » uniquement après preuves LIVE complètes.
+
+## Passe Taktak — 2026-12-10
+- Relu: PR #1 ouverte/brouillon, CI #19 verte sur 1e78405; notes de l'autre agent intégrées (d5069b2).
+- Retiré de `social-feed.ts` 4 cartes « Pi Pita » à images/légendes PPP (pizza, poulet frit, poutine, rôtisserie) aux dates inventées. Reste à remplacer par de vraies publications Pi Pita (photos réelles, sans prix).
+- Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. Blocages inchangés (Coolify/PostgreSQL/Clover LIVE, prix v3, logo officiel, photos réelles, SL, traiteur/fidélité). Site live non certifié.
+— Taktak
+
+## Passe Taktak — 2026-12-10 06:00 HNE
+- CI GitHub: run 48492196435 = SUCCESS sur 7ca1951 (HEAD de la PR #1, brouillon, non fusionnée).
+- pipita.ca LIVE (HTTP 200, vérifié par requête directe): affiche encore H4B 2V5 (×2) et 514-458-4587 (×2); 450-999-4999 ×1 seulement. Ancien déploiement — non remplacé; accès Coolify absent.
+- Boustan relu en direct (voir docs/COMPETITOR_BOUSTAN.md): analyse complète.
+- Blocages inchangés: Coolify/PostgreSQL/Clover LIVE, prix v3, logo officiel, photos réelles, Saint-Léonard, traiteur/fidélité.
+— Taktak
+
+
+## CONTINUE — contrôle des accès et revalidation LIVE — 2026-12-10 11:10 HNE
+
+- Notes GitHub relues avant action : docs/AGENT_HANDOFF.md, WORKLOG.md, src/config/locations.ts et src/config/business.ts. La source maître NDG reste conforme à l'instruction Matt : 6280 av. Somerled, Montréal, QC H3X 2B6; +1 450-999-4999; 11:00–23:00 tous les jours. Le registre openingHours est alimenté via pitaBusiness.hours.weekly (7 jours). Aucun autre fait commercial modifié.
+- PR #1 revérifiée : ouverte, brouillon, non fusionnée; HEAD `00d47c20b3785df4d01427b04ee4d12c96af1302`; updated 2026-12-10 11:05 UTC. Respect de l'ordre : aucun merge ni déploiement.
+- CI du HEAD courant : run #22, ID `48531739862`, completed/success sur le même HEAD `00d47c20b3785df4d01427b04ee4d12c96af1302`, 2026-12-10 11:05 UTC. Jobs « Typecheck, lint, tests and server build » et « PostgreSQL schema and tenant isolation » SUCCESS. CI PostgreSQL éphémère uniquement; aucune preuve de migrations/sauvegardes en production.
+- Contrôle en ligne `https://pipita.ca/` : page HTTPS consultée, mais le contenu retourné est signalé « Crawled: 5 days ago »; l'extraction publique (lignes 1188–1210) présente toujours Montréal QC H4B 2V5 pour NDG et +1 514-458-4587 comme téléphone; +1 450-999-4999 n'est affiché que comme WhatsApp. Les heures NDG ne sont pas affichées dans ce bloc. Résultat: données publiques confirmées par Matt NON vérifiées / NON conformes dans le contenu observé; pas de preuve fraîche du serveur d'origine ni du SHA déployé. Citations consultées: turn701191view0, turn786278view0–2.
+- Accès re-testés : Google Drive toujours DISABLED_BY_ADMIN / NOT_AVAILABLE / installed=false. Plugin discovery pour Coolify ne retourne aucun connecteur Coolify. Recherche PostgreSQL renvoie Supabase/Neon, mais aucun lien établi avec l'instance de production Pi Pita; ne pas connecter une base non identifiée. Recherche Clover ne retourne aucun connecteur marchand Clover. Inventaire des outils connectés ne révèle aucune action Coolify/Clover/PostgreSQL LIVE. Le navigateur connecté n'est pas réessayé, car la tentative précédente a été refusée par l'hôte. Aucun accès session valide confirmé.
+- Par conséquent impossible de vérifier SHA réellement servi, migration LIVE, sauvegardes/restauration, variables runtime, webhook Clover ou parcours commande simulé de bout en bout. Aucun paiement réel ni test de capture n'a été lancé.
+- Notes Drive : impossible de les relire ou d'écrire, connecteur désactivé par l'administrateur. Aucune note Drive n'a été inventée ou considérée à jour.
+- Actions non faites : aucun merge PR #1, aucun déploiement, aucun achat/paiement, aucune signature, aucune opération Clover, aucun email externe. Pas d'action sur Délices d'Aden.
+- Blocages/action requise de Matt/admin : réactiver Google Drive; fournir accès Coolify authentifié au projet/service pipita.ca; fournir un accès explicitement autorisé à la DB PostgreSQL LIVE (lecture des migrations, health, backup/restauration et logs); fournir accès Clover marchand ou sandbox avec webhooks configurés et un moyen de test sans paiement réel. Puis demander séparément l'approbation explicite de Matt avant toute fusion/déploiement ou envoi externe. Après autorisation, prouver SHA déployé, santé et migration/backup DB, scénario Clover sandbox sans capture, puis recontrôler en ligne les trois données NDG. Courriel de fin seulement lorsque les preuves de complétion sont réunies et l'envoi autorisé.
+
+## Audit Taktak — 2026-12-10 (lecture seule du site + code)
+- PR #1: brouillon, non fusionnée; CI SUCCESS sur ba1b27d (run précédent 00d47c2 aussi). pipita.ca LIVE (HTTP 200): toujours H4B 2V5 ×2, 514-458-4587 ×2 → ancien déploiement, non touché.
+- Audit src: aucun « halal », « traiteur/catering » ni « Party Pak »; /rewards dit honnêtement que les points ne sont pas actifs (aucune promesse de fidélité non autorisée). Aucun lorem/TODO/lien « # ». Textes « bientôt/coming soon » = états honnêtes (comptes, rappels, vérification téléphone, commande SL) — à lever seulement après décision/accès de Matt.
+- Corrigé: commentaires/exemples d'une autre marque (ooeuf) dans site.ts, brands.ts, facts.ts; mot-clé « shawarma ouvert tard » (faux: fermeture 23 h) → « shawarma ndg »; « late-night specials » retiré de follow-pita.
+- Vérifié localement: typecheck, eslint 0 erreur, vitest 286 OK, build OK. Aucun déploiement, aucun secret, aucune fusion.
+— Taktak
+
+## Taktak (Claude) — relecture + audit du site construit — 2026-12-11 01:30 HNE
+- Notes relues avant action: GitHub (AGENT_HANDOFF, WORKLOG, DEPLOYMENT.md réécrit par TAKATAK MARKETING) et Drive (notes Pi Pita; passes « COOLIFY MIGRATION » du 12-10/12-11 = projet FLEXS, aucune décision de Matt pour Pi Pita). Le connecteur Drive de cette session est sur le compte promohavana.ca@gmail.com: mes notes Drive s'y trouvent; à copier dans le compte takatak.ca si besoin.
+- Décisions de Matt documentées et appliquées: NDG 6280 Somerled H3X 2B6, 450-999-4999, 11 h–23 h (2026-12-09). Aucune autre décision nouvelle trouvée (Coolify/PostgreSQL/Clover, prix v3, logo, photos, Saint-Léonard, traiteur/fidélité/halal, fusion): rien appliqué.
+- PR #1: ouverte, brouillon, non fusionnée, HEAD 7569e1b; CI SUCCESS (7569e1b, 78da402, ace9fa2).
+- LIVE (lecture seule, 2026-12-11 06:11 UTC): https://pipita.ca/ = site STATIQUE (nginx, Last-Modified 2026-11-25, 68 428 octets, SHA-256 e600beec…, identique au relevé du 12-10), pas l'application Node de la PR: /healthz = 404. Affiche encore H4B 2V5 (×2) et +1 514-458-4587 (×2); 450-999-4999 ×1. www.pipita.ca = 200. Le correctif de Matt n'est donc PAS en ligne; il exige la publication du paquet statique/du build via Coolify (service « static-sites ») — aucun accès ici.
+- Build local du HEAD 7569e1b: typecheck OK; eslint 0 erreur (21 avertissements); vitest 292 réussis/14 ignorés; build node-server OK; `verify-release.mjs --local` = « Pi Pita 7569e1b… verified ».
+- Audit du site construit (serveur local sans identifiants): 21 pages explorées par liens + 20 routes testées (sitemap, robots, llms.txt, offers, rewards, menu, order, contact, about, franchise, careers, gift-cards, locations/ndg, locations/saint-leonard, privacy, data-deletion, manifest, healthz) = HTTP 200; 255 actifs référencés = 0 manquant; 0 lien interne cassé; aucun des termes recherchés dans le texte visible ni les méta (boisson, Montréal-Nord, Sainte-Catherine, Hochelaga, PPP, MontrealHub, O'Crêpe, ooeuf, halal, traiteur/catering, H4B 2V5, 514-458, 16 h–3 h, TAKATAK10, pppmtl, Po Poulet). Aucun défaut à corriger côté code.
+- À signaler à Matt (non modifié): (a) public/privacy.html, data-deletion.html et app-return.html parlent de « l'application MontrealHub » et de points de récompense — texte juridique et existence de l'app pour Pi Pita à décider; (b) prix du menu et de llms.txt = snapshot Clover du 2026-10-29, v3 non réconcilié; (c) fidélité inactive (/rewards honnête).
+- Aucun déploiement, aucun secret, aucune fusion, aucun achat, aucun courriel, aucune déconnexion.
+— Taktak
+
+## Taktak (Claude) — reprise 2026-12-11 11:30 HNE (rotation, sans courriel)
+- AVANT: relu PR #1 (+ 9 commentaires de l'agent GitHub, dernier = relève du 12-10 20 h 13), AGENT_HANDOFF, WORKLOG; Drive (compte promohavana.ca: les relèves Drive de l'autre agent sont dans un autre compte, « Requested entity was not found »). Aucune nouvelle décision de Matt pour Pi Pita; ne pas réappliquer le bundle déjà intégré.
+- ÉTAT VÉRIFIÉ: PR #1 brouillon/non fusionnée, HEAD 5f88852, CI SUCCESS; main 32bcdaa inchangé. pipita.ca (06 h UTC → relu à nouveau 11 h HNE): ancien site statique, Last-Modified 2026-11-25, 68 428 octets, empreinte e600beec…, H4B 2V5 ×2, +1 514-458-4587 ×2, /healthz 404 — inchangé.
+- NOUVEAU (hors ligne): contrôle des groupes d'options requis. Snapshot Clover (178 articles, 226 groupes) et catalogue généré (175 articles, 84 groupes requis): 0 groupe requis sans choix suffisant, 0 groupe manquant. Les « 25 fiches Clover à groupe requis vide » de la relève du 12-10 ne viennent donc PAS du dépôt: elles viennent des données Clover en direct (lecture marchande requise) — reste à investiguer côté compte Clover, sans panier ni paiement.
+- Preuve externe de blocage: aucun accès Coolify/service static-sites, PostgreSQL LIVE ni Clover marchand depuis cette session; la console authentifiée relève de Taktak. Étapes de reprise inchangées (voir relève du 12-10 20 h 13): identifier le service attaché aux deux hôtes, sauvegarder, publier les 9 fichiers vérifiés ou déployer Node en préproduction, puis comparer avec `scripts/verify-static.py` et `verify-release.mjs --public`.
+- Aucun déploiement, secret, fusion, achat, courriel, reset ni déconnexion. Statut « TERMINÉ — Pi Pita » NON ENVOYÉ (ordre de Matt: aucun courriel de session).
+— Taktak
+
+
+## Relève Taktak — 2026-12-12, fin d'après-midi HNE — paiement retour sécurisé, CI nº 41
+
+**NON FINALISÉ EN PRODUCTION — PAS DE CERTIFICATION 100 % LIVE.** 
+**Signé : Taktak, assistant opérationnel ChatGPT (12 décembre 2026).**
+
+### AVANT — preuves relues
+- Projet limité à **Pi Pita**. Interdictions respectées : aucun RESET, aucun courriel, achat, paiement, signature, code/mot de passe/secret ou déconnexion; **aucune intervention sur inntime.ca ni Délices d'Aden**.
+- Sources relues : PR nº 1, ses commentaires, ce fichier, WORKLOG.md, docs/DEPLOYMENT.md et note Google Drive « Pi Pita — relève de continuation — 2026-12-10 20h13 HNE ».
+- Dernière preuve avant reprise : PR brouillon `adb44107`; [CI nº 37](https://github.com/takatakca/PIPITA.CA/actions/runs/49018740595) verte pour les deux jobs; archives statiques approuvées **9 + 155 fichiers** contrôlées **164/164 seulement en staging**. Aucune preuve de diffusion réelle par le serveur.
+- Web public [pipita.ca](https://pipita.ca/) retourne une page indexée « yesterday » affichant encore l'ancienne vitrine (logo P, liens de livraison hérités). `www`, `/healthz`, `/robots.txt`, `/sitemap.xml` inaccessibles via l'outil HTTP utilisé dans cette reprise : **pas de code HTTP observé et pas de nouvelle empreinte LIVE**.
+
+### PENDANT — modifications distinctes, sans doublon
+- [abe29efc](https://github.com/takatakca/PIPITA.CA/commit/abe29efc67ba93d41f423277c9799c179250ea58) : `public/app-return.html` ne déduit plus « paiement reçu », absence de prélèvement ni envoi cuisine des paramètres non authentifiés `?paid=1`/`?payment=...`. Le deep-link MontrealHub transmet seulement une référence `ord_...` au format validé; la vérité du paiement dépend du service de commandes et du webhook signé.
+- [0d96ecd2](https://github.com/takatakca/PIPITA.CA/commit/0d96ecd22701d7dd7fb86997e597ce808e345a72) : six tests Node hermétiques `scripts/test-app-return.mjs`, sans réseau ni paiement; [e5ced944](https://github.com/takatakca/PIPITA.CA/commit/e5ced9447be5262f62a6dc3f15158daf1130e29c) : étape correspondante en CI.
+- [CI nº 40](https://github.com/takatakca/PIPITA.CA/actions/runs/49026212115) : tests nouveaux, compilation, typecheck et PostgreSQL éphémère réussis; lint en échec sur dix erreurs Prettier du fichier de tests. [f371ae7f](https://github.com/takatakca/PIPITA.CA/commit/f371ae7f8e2b94b5cb70b307a9f45ff17009f85a) corrige **seulement la mise en forme**, sans changement fonctionnel.
+- [CI nº 41](https://github.com/takatakca/PIPITA.CA/actions/runs/49026370072) : **COMPLETED / SUCCESS**, **deux jobs SUCCESS**, y compris étape anti-usurpation, garde-fous statiques, build Nitro, santé de la révision locale, TypeScript, lint, tests applicatifs et PostgreSQL 16 éphémère. Le SHA du build CI peut être une fusion temporaire et **n'est pas une preuve de SHA servi publiquement**.
+
+### DNS et plateforme — lecture seule
+- Une lecture de configuration DNS via Vercel révèle des serveurs de noms **externes** `ns1` à `ns4.mysecurecloudhost.com`, un A de `pipita.ca` à **209.145.49.63** et un CNAME `www.pipita.ca` → `pipita.ca.` (même IP). Cette IP appartient au réseau **Contabo AS40021**. Le libellé `misconfigured` chez Vercel est relatif à Vercel, qui **n'est pas le DNS hôte attesté**; **ne modifier aucun enregistrement Vercel**.
+- `curl --resolve` avec cette IP ne peut pas établir la connexion depuis le conteneur isolé; cela **n'établit ni HTTP 000 réel ni une panne publique**. Le navigateur connecté ne fournit pas de session Coolify authentifiée (erreurs d'initialisation/session MCP). Le projet/ressource Coolify, origine/racine Pi Pita, image active, journaux, sauvegarde exploitable et rollback n'ont **pas** été lus.
+
+### APRÈS — limites de la certification
+- **Code revu, pas de déploiement**. PR nº 1 maintenue **OPEN/DRAFT**; `main` toujours `32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2` au dernier contrôle. Ne pas confondre une CI verte et des migrations, webhooks, réservations ou commandes réellement activés.
+- Les écarts commerciaux connus restent fermés à l'écriture : retrait On2GO 6284 vs Pi Pita 6280, Poutine Steak mini 9,00 $ Clover vs ancienne vitrine 7,56 $, plages horaires contradictoires sur fiches anciennes, six associations de photos suspendues, choix Clover en flux marchand non éprouvés. Ne pas fixer des prix ou une promesse d'ouverture sans décision et preuve.
+- **Geste technique suivant précis, dès accès opérateur authentifié** : chercher exactement `pipita.ca` et `www.pipita.ca` dans Coolify; relever nom de ressource, liste complète de domaines, source et racine Pi Pita, version/dernier déploiement, volumes, journaux, sauvegarde et retour sûr; sauvegarder la seule origine Pi Pita sans toucher aux autres marques du miroir partagé. Si la source est statique, publier le ZIP approuvé neuf fichiers par la procédure de miroir existante; restaurer uniquement les photos vérifiées si leur attribution est validée. Vérifier avec `scripts/verify-static.py --public` et contrôles mobilité/liens/SEO, images, retrait et routes d'autres marques non touchées. Si la source est Node, d'abord certifier en préprod puis PROD PostgreSQL, sauvegarde/restauration, worker, flux Clover sans paiement ni impression réelle, SHA réellement servi et toutes les routes.
+- **Statut de fin : NON FINALISÉ ; « TERMINÉ — Pi Pita » NON ENVOYÉ.** Journal de cette reprise relu et synchronisé : [Google Drive](https://docs.google.com/document/d/1YISUjIgApmXWoHDMNgQDHBxwS5ALHndJOPnDnY6aj-A/edit), [commentaire AVANT](https://github.com/takatakca/PIPITA.CA/pull/1#issuecomment-7659828670) et [PENDANT](https://github.com/takatakca/PIPITA.CA/pull/1#issuecomment-7659867320).
+
+## Reprise signée — 13 décembre 2026 après 00:36 EST — preuve LIVE étendue, correctif BMBD brouillon
+Garde d'unicité : `PI-PITA-HANDOFF-2026-12-13-0040-EXTENDED-LIVE`
+*Signé : Taktak — assistant opérationnel ChatGPT. Signature de suivi textuelle.*
+
+### AVANT et PENDANT
+- Relu l'intégralité du journal GitHub PR nº 1, ce handoff, WORKLOG.md, DEPLOYMENT.md, notes BMBD.CA et journal Google Drive Pi Pita AVANT opération. Pas de patch dupliqué.
+- PIPITA.CA PR nº 1 toujours **OPEN/DRAFT** ; HEAD code de cette reprise `ebb16c644fcb4c827c9d0acf81071ae3c44560c8`, base `32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2` ; [CI nº 47 / 49072409236](https://github.com/takatakca/PIPITA.CA/actions/runs/49072409236) **COMPLETED SUCCESS 2/2**.
+- Sonde GET-only élargie à 12 routes par hôte (24 GET, HTTPS vérifié, sans cookie/commande/secret) à **2026-12-13 05:36:00 UTC = 00:36 EST** : **20/24 réponses HTTP 200**, deux `/terms` **404**, deux `/api/public/clover-menu` **503**. `/`, `/menu`, `/healthz`, `/robots.txt`, `/sitemap.xml`, `/order`, `/checkout`, `/privacy.html`, `/data-deletion.html`, `/api/mobile/v1/catalog` **HTTP 200 chacun** sur apex `pipita.ca` et `www.pipita.ca`.
+- Les deux `/healthz` servent **`service=bmbd` + SHA `2d547be0f50e200a4da926d0d208ee5696ef772a`** ; il s'agit de BMBD.CA, non du HEAD candidat PIPITA. Accueil/menu avec `H3X 2B6` et `450-999-4999` (pas H4B 2V5/514-458-4587), titre Pi Pita ; HTML généré avec différences de SHA entre apex et www, ne pas dire identique octet pour octet.
+- `/api/mobile/v1/catalog` (public, version BMBD) renvoie **193 articles, 17 catégories, 1 emplacement**, `checkout.onlineOrdering=false, card=false, interac=false`, sur les deux hôtes. **Pages /order et /checkout accessibles ≠ commande/paiement opérationnels.**
+- Fuites de marque côté serveur réellement servies : `/` texte **« Appeler BMBD »** dans un `<a href="tel:+14509994999">` ; `/menu` texte **« Prix avant taxes. Appelez BMBD NDG pour commander et confirmer le lieu de ramassage. »** (paragraphe). Correctifs DÉJÀ fusionnés en `BMBD.CA/main` (`2e79aba656`, `7595a978d3`), mais SHA prod toujours ancien.
+- Nouveaux défauts vérifiés : `/checkout` titre **« Checkout | Bin Molle & Bin Dure NDG »** et description/Open Graph BMBD ; `/privacy.html` titre et texte juridique renvoient `bmbd.ca / Bin Molle & Bin Dure` (18 nœuds de texte BMBD) ; `/data-deletion.html` idem (7 nœuds). **Le juridique doit être examiné et validé officiellement avant toute correction des obligations légales.** Ne pas inventer ni publier de nouvelles conditions pour réparer /terms 404.
+
+### Travail technique autonome additionnel, sans toucher au site LIVE
+- [BMBD.CA PR brouillon nº 53](https://github.com/takatakca/BMBD.CA/pull/53), tête `e8eb09e703b5d4905371bd6b572328a657da4ba7` : helper métadonnées checkout par marque demandée, conserve les titres/description BMBD d'origine, affiche Pi Pita et les autres marques correctement ; trois tests de non-contamination des marques. Diff **trois fichiers seulement** : `src/lib/brand/checkout-seo.ts`, `src/lib/brand/__tests__/checkout-seo.test.ts`, `src/routes/checkout.tsx`. **Pas de logique panier, paiement, webhook, données clients ou mode de livraison modifiée.**
+- [BMBD CI nº 291 / run 49072653056](https://github.com/takatakca/BMBD.CA/actions/runs/49072653056) **COMPLETED SUCCESS 2/2**, compilation, TypeScript, lint, tests applicatifs et PostgreSQL CI éphémère. PR nº 53 conservée **OPEN/DRAFT, NON fusionnée, NON déployée**. `BMBD.CA/main` `440cf61de609b0ad0f5ce587106cfeba29f19b75` ; prod `2d547be0...` ; écart 13 commits au contrôle.
+- [Workflow CD BMBD nº 207 / run 49013767695](https://github.com/takatakca/BMBD.CA/actions/runs/49013767695) **FAILURE** au contrôle des credentials : `Missing BMBD_COOLIFY_API_TOKEN, COOLIFY_TOKEN or COOLIFY_API_TOKEN Actions secret.` Étapes de patch/queue Coolify sautées. Les runs CD récents `workflow_run` du main documentaire ont été `skipped`; aucun nouveau déploiement attesté.
+
+### Coolify et conditions de terminaison
+- Cette session Chat a retrouvé un **onglet Coolify authentifié de Facturations**, lecture seule via `Browser.list_tabs`/`get_tab_context`. Interface `v4.7.10`, projet PPPMTL `plxfcfatxd3xclskbfvingdk` listé, avertissement `Cannot connect to real-time service`. L'onglet n'est **pas** la ressource BMBD; le connecteur Chat **ne sait pas naviguer ni contrôler les pages**, seulement lire les onglets ouverts. Ne pas exécuter dans le terminal d'une autre application ni cliquer d'approbation.
+- Coolify cible présumée depuis notes historiques : BMBD app `td7hwku7bjyfq5gb82fotapc` sur VPS2, origine ancien `static-sites` `g3v2a2r0xohtcpsdnmkjk4ip`. **Mapping actuel de pipita.ca + www, image/volumes, snapshot restaurable et rollback jamais contrôlés directement**. Le ZIP statique Drive/commit Git sont des candidats de code, **pas une sauvegarde/restauration certifiée du service/volumes**.
+- **NO-GO fusion/déploiement** : application BMBD est multimarque (risque sur les autres boutiques) et le jeton de CD BMBD manque au dernier run applicatif. Une session Coolify opérateur navigable doit relever domaines, SHA/image active, volumes et autres sites, réaliser puis vérifier une sauvegarde réellement restaurable et un rollback de ce service partagé avant publication contrôlée. Ensuite retester apex+www, code exact, résidus marque, conditions/politiques validées, 503 Clover et `checkout` métier sur vraies connexions sans commande ni paiement réel.
+- Aucun RESET/réinitialisation d'usage, paiement, achat, déconnexion, courriel, approbation Coolify/BesoinAvocat, changement DNS, fusion ni déploiement. Aucune intervention sur inntime.ca ou Délices d'Aden. **Finalisation 100 % LIVE NON CERTIFIÉE ; courriel « TERMINÉ — Pi Pita » NON ENVOYÉ.**
+
+## Pi Pita — AVANT — reprise de la passe demandée 13 décembre 2026 02:15 EST, exécutée 2026-12-13 02 h 52 min 30 s EST
+Identifiant unique : `PIPITA-2026-12-13-0215-CHECKPOINT`
+*Signé : Taktak — assistant technique ChatGPT, signature textuelle uniquement.*
+
+### Relecture préalable exacte (aucune action commerciale)
+- Références relues en lecture seule : PR PIPITA.CA nº 1 et commentaires, `docs/AGENT_HANDOFF.md`, `WORKLOG.md` au SHA `47032ca81fed43782b67e8aa47171f6b306b0cc0`, note Drive existante `1YISUjIgApmXWoHDMNgQDHBxwS5ALHndJOPnDnY6aj-A`, PR BMBD.CA nº 53 et `BMBD.CA/main`.
+- **Aucune modification vérifiée depuis la passe 01:45 EST** : Pi Pita PR nº 1 OPEN/DRAFT HEAD `47032ca81fed43782b67e8aa47171f6b306b0cc0`, CI nº 49 run `49072814488` completed/success ; BMBD PR nº 53 OPEN/DRAFT HEAD `e8eb09e703b5d4905371bd6b572328a657da4ba7`, CI nº 291 run `49072653056` completed/success ; `BMBD.CA/main` `230531df132cf5aec0dad768a5dfc06f22b3b585` unchanged, sans fusion de PR nº 53. Les deux commits BMBD de correction des résidus de marque sont déjà inclus dans main, pas de patch doublon.
+- Nouvelle lecture HTTP par l'outil Web : `pipita.ca/healthz`, `www.pipita.ca/healthz`, `pipita.ca/terms`, `www.pipita.ca/api/public/clover-menu`, `pipita.ca/api/mobile/v1/catalog` retournent **« URL ... is not accessible via this tool »**, **pas** un statut HTTP 404/503 ni une preuve de panne. Le navigateur connecté retourne exactement `Browser access requires the originating browser context. Open ChatGPT in the browser with the connected extension and try again.` ; aucune preuve nouvelle d'UUID, backup, volumes ou rollback.
+- Dernière preuve publique indépendante CONSERVÉE : CI PIPITA nº 49 mesurée **00:41:26 EST le 13 décembre** = 20/24 GET 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2, `checkout.onlineOrdering/card/interac=false`, `service=bmbd` au SHA `2d547be0f50e200a4da926d0d208ee5696ef772a`. Ce n'est pas une mesure fraîche de la passe 02:15.
+- Dernier déploiement BMBD automatique connu : CD nº 230 `49073132949` terminé en échec du contrôle `Missing BMBD_COOLIFY_API_TOKEN, COOLIFY_TOKEN or COOLIFY_API_TOKEN Actions secret.`, avant changement de service.
+
+### PENDANT — opération permise uniquement pour vérification
+- La présente mise à jour de ce fichier de **notes exclusivement** déclenche automatiquement une CI PR Pi Pita et sa sonde GET-only de 24 URL publiques sur les deux domaines, **sans fusion, écriture DNS, mutation Coolify, commande, paiement, email, secret ou session de connexion**. Relire son nouveau run, chaque résultat HTTP et le SHA, puis enregistrer exactement ce qui a changé.
+- Ne PAS contourner la barrière de production : l'app candidate Coolify multimarque `td7hwku7bjyfq5gb82fotapc` n'a ni mapping actuel des deux domaines ni sauvegarde restaurable/rollback certifiés depuis cette session ; aucun déploiement.
+- **RESET INTERDIT** : aucune réinitialisation de compte ou d'usage, achat, déconnexion, courrier/envoi externe autre que notes GitHub+Drive demandées, fusion, déploiement, intervention sur inntime.ca ni Délices d'Aden.
+- Limites : Firecrawl a affiché lors d'une reprise antérieure `Insufficient credits for this connected-app request`, retour déclaré `2026-12-13T15:05:12.807Z` = **10:05:12.807 EST** ; cet outil n'est pas retenté avant ce retour. Aucun avis `max-length` affiché dans les sources inspectables jusqu'ici ; impossibilité de voir toute l'UI personnelle.
+
+### APRÈS
+- **À compléter uniquement après lecture de la nouvelle CI et des logs GET**, dans commentaire GitHub et journal Google Drive. Statut actuel : **NON FINALISÉ 100 % LIVE ; aucune sauvegarde/rollback ni commande réelle certifiés ; aucun courriel de fin.**
+
+## Pi Pita — PENDANT — contrôle différentiel GET-only 2026-12-13 03 h 28 min 45 s EST
+Trace `PIPITA-20261213-0315-EST-CI-PROBE` — *signé Taktak, assistant technique ChatGPT.*
+
+- Une lecture AVANT signée de la reprise 03:15 a déjà été consignée dans commentaire GitHub #7668962773 et Google Drive Pi Pita. État code : PR Pi Pita #1 OPEN/DRAFT HEAD `9cc94f45a933fb570b16dfeb80c3f48fa0ca777a`, BMBD PR #53 OPEN/DRAFT non fusionnée ; aucune action Coolify.
+- **Seule mutation prévue** : cette note de passation dans `docs/AGENT_HANDOFF.md`. Elle provoque une nouvelle CI sur PR brouillon et sa sonde `scripts/probe_public_pipita.py` qui fait **24 GET TLS publics sans authentification ni écriture** : accueil, healthz, menu, robots, sitemap, order, checkout, terms, privacy, data-deletion, Clover public menu et catalogue mobile sur apex/www. Le script signale statuts HTTP, service/commit réellement exposés et indicateurs publics de commande ; aucune requête de paiement/commande/administration.
+- Comparer le nouveau runner au précédent `2026-12-13T07:52:45.455243Z` (02:52:45 EST) sans confondre le SHA des pages HTML dynamiques avec un nouveau déploiement. Ne pas attribuer les HTTP/versions à Pi Pita tant que le job n'a pas été lu.
+- Ne faire **aucune** modification sur la ressource Coolify multimarque avant preuve opérateur du mapping exact des deux domaines, image, volumes, sauvegarde restaurable et rollback. Les correctifs BMBD de copie de marque existent déjà en main; la PR BMBD #53 pour checkout reste brouillon; la carte/Interac/onlineOrdering sont historiquement désactivés, Clover 503 et /terms 404 à refaire vérifier.
+- **RESET INTERDIT**, aucun achat, upgrade, paiement, commande, email, déconnexion, secret, clic d'approbation, fusion/déploiement, changement DNS ou intervention sur inntime.ca/Délices d'Aden. La note APRÈS doit citer le nouveau run GitHub et être écrite aussi sur Drive. Aucun travail futur implicite ni statut 100 % LIVE fabriqué.
+
+
+
+## Pi Pita — AVANT / reprise demandée 2026-12-13 20:13 EST
+Trace : `PIPITA-20261213-2013-AVANT`
+*Signé : ChatGPT — note opérationnelle, signature textuelle uniquement.*
+
+### Sources relues avant toute écriture
+- Dépôt `takatakca/PIPITA.CA`, PR #1 et ses commentaires, `docs/AGENT_HANDOFF.md`, `WORKLOG.md`, `docs/DEPLOYMENT.md`, `COMPANY-INFORMATION.md`.
+- Google Drive : « Pi Pita — relève de continuation — 2026-12-10 20h13 HNE » (dernière modification 2026-12-13 08:30 UTC), « 00 — FICHE MAÎTRE — Pi Pita », « README — Déploiement.md » et « Pi-Pita-releve-2026-12-10-1911-HNE.md ».
+- Aucune archive ni correctif antérieur réappliqué.
+
+### État GitHub avant contrôle
+- PR Pi Pita #1 : OPEN / DRAFT / UNMERGED ; HEAD `577008c9492903391a6344430677f7f9e8a2fb68`, base `main=32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2`.
+- Dernière CI connue #51 / run `49087269842` : SUCCESS 2/2, sonde datée 2026-12-13 03:29:04 EST. Aucun run ultérieur trouvé dans les 12 exécutions récentes; 51 runs au total. `main` n'est pas protégé (GitHub `protected=false`).
+- La CI PostgreSQL reste une base éphémère; elle n'atteste pas la DB de production.
+
+### État public indépendant — lecture Web (page indexée/crawl de 3 jours, pas une nouvelle sonde HTTP)
+- `pipita.ca` présente une vitrine Pi Pita, un menu long et deux fiches de succursale.
+- NDG est encore affiché avec H4B 2V5 (au lieu de H3X 2B6) et le téléphone de contact +1 514-458-4587 ; +1 450-999-4999 apparaît seulement comme WhatsApp.
+- Les deux liens « Ramassage (Clover) » de NDG et Saint-Léonard pointent au même catalogue Clover `/online-ordering/6280`.
+- DoorDash NDG `27986352` affiche « Pi Pita is not active ». Uber Eats NDG affiche « Delivery unavailable » avant la saisie d'une adresse; le sélecteur Pickup existe, mais aucune adresse ni commande n'a été saisie. DoorDash Saint-Léonard `33598679` présente un menu et Pickup, sans certification de disponibilité. Le lien Uber Saint-Léonard `order.store` n'a pas été lisible par l'outil Web; ce n'est pas une preuve HTTP d'échec.
+- Sources consultées : https://pipita.ca/ ; https://www.ubereats.com/ca/store/pi-pita-ndg/yDkBKRwYXFGADtm-Mqhlow ; https://www.doordash.com/en-CA/store/27986352/ ; https://www.doordash.com/en-CA/store/33598679/ .
+
+### Concurrent direct — Boustan
+- Site officiel consulté : https://www.eatboustan.com/fr ; menu : https://www.eatboustan.com/fr/menu ; FAQ : https://www.eatboustan.com/faq .
+- Avantages vérifiés : commande en ligne, bols/pitas/saj personnalisables, application mobile de fidélité (500 points à l'inscription, points par commande, favoris et planification), parcours traiteur.
+- Opportunités Pi Pita : fiabiliser d'abord les commandes par succursale et les données NAP; ensuite fidélité/commande planifiée/traiteur, seulement après validation commerciale et opérationnelle. Aucune fonctionnalité de concurrent copiée ou activée.
+
+### Dernière preuve HTTP automatisée disponible avant cette reprise
+CI #51 / `49087269842` à 03:29:04 EST : 24 GET HTTPS (12 par hôte), 20 HTTP 200, `/terms` 404 x2, `/api/public/clover-menu` 503 x2. `/api/mobile/v1/catalog` : 193 articles, 17 catégories, 1 emplacement; `checkout.onlineOrdering=false`, `card=false`, `interac=false`. `/healthz` annonçait `service=bmbd`, commit `2d547be0f50e200a4da926d0d208ee5696ef772a`, pas la PR Pi Pita. Ce relevé est historique et sera recontrôlé par le déclenchement CI documentaire de cette reprise.
+
+### Garde-fous / gates non levés
+- Coolify : attribution actuelle de pipita.ca + www, image active, volumes, sauvegarde restaurable et rollback non prouvés pour l'application multimarque historiquement associée à `td7hwku7bjyfq5gb82fotapc`. Pas de session opérateur native dans cette reprise. **NO-GO merge/deploy** tant que le périmètre partagé et le backup/restore/rollback ne sont pas prouvés.
+- PostgreSQL production, migrations 0001–0004, rôle limité/RLS, backup/restore, commandes/paiements Clover durables, webhook HMAC/idempotence, remboursements, worker/outbox, impression physique et reçu SMTP : non certifiés en production.
+- `/terms` 404; `/privacy.html` et `/data-deletion.html` ont historiquement servi le texte juridique BMBD. Toute correction juridique requiert validation officielle.
+- Décisions commerciales non autorisées à deviner : prix Poutine Steak (vitrine 7,56 $ vs Clover 9,00 $ mini), prix feta, porte de ramassage 6280 vs 6284, six photos contestées; conflit d'heures NDG entre directive Matt du 5 décembre (11:00–23:00) et fiche maître/exception PPP NDG (16:00–03:00). Ne rien changer sans arbitrage.
+- **RESET INTERDIT**; aucun achat, paiement, commande, remboursement, upgrade, email, déconnexion, secret, clic d'approbation, écriture DNS, fusion, déploiement, ni action sur inntime.ca / Délices d'Aden.
+
+### PENDANT
+Seule action prévue : ajouter une relève documentaire sur la branche PR pour déclencher la sonde GET-only existante; lire le run exact et ses logs avant toute conclusion. Aucune mutation de code, de service, de DNS, de compte marchand ou de données commerciales.
+
+## Pi Pita — reprise Claude 2026-12-14 (09:00 → 15:20 HNE, relancée après la limite d'usage)
+Trace : `PIPITA-20261214-CLAUDE`
+*Signé : Claude (Opus 5.5), fil « PIPITA finalisation » du 2026-12-14.*
+
+### Verrous et sources relus avant toute écriture (09:00, puis de nouveau à 15:05)
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `c3291139552f8d53eebfed98af68a728c3f16054` inchangée depuis 2026-12-14 01:18 UTC ; aucun commentaire depuis 01:21 UTC ; aucune CI après #52 (SUCCESS).
+- Drive : « Pi Pita — relève de continuation » (dernière modification 01:23 UTC), « 00 — FICHE MAÎTRE — Pi Pita », journal « 00 — JOURNAL — État en direct » (relu à 09:00, puis écart relu à 15:05), « 00 — FICHIER MAÎTRE » de coordination, inventaire DNS du 2026-10-30 : **aucun verrou ni CLAIM sur PIPITA**.
+- Sessions parallèles du jour (BIZDEV, OOEUF, POPOULET, OCREPE, ON2GO, PPPMTL, R2NETTE…) : aucune ne travaille `PIPITA.CA`. Tableau `foodhubca` #105 non lisible par l'API dans cette session (dépôt non attaché) : non consulté.
+
+### Delta-check (lecture seule)
+- **LIVE** — sonde GET-only `scripts/probe_public_pipita.py` lancée depuis l'environnement Claude, 2 passes (2026-12-14 09:00:34 et 15:15:46 HNE), identiques entre elles et à CI #52 : 24 GET, 20× HTTP 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2 ; `/healthz` = `service=bmbd`, commit `2d547be0f50e200a4da926d0d208ee5696ef772a` ; catalogue mobile 193 articles / 17 catégories / 1 emplacement, `onlineOrdering`, `card`, `interac` = false ; NAP H3X 2B6 + 450-999-4999 affichés ; résidus BMBD inchangés (« Appeler BMBD » sur `/`, « Appelez BMBD » sur `/menu`, `privacy.html` et `data-deletion.html` aux textes BMBD). Les empreintes qui changent entre passes viennent seulement d'horodatages par requête (`generatedAt` du catalogue, `u:` de la déshydratation SSR) — vérifié par deux GET consécutifs.
+- **BMBD.CA** (lecture git publique) : `main` = `2059c6b8…` (encore en mouvement aujourd'hui), PR #53 tête `e8eb09e7…` inchangée ; pipita.ca sert toujours `2d547be0` → les correctifs BMBD restent non déployés.
+- **TXT Merchant Center** : `pipita.ca TXT "google-site-verification=epkEIeKBQfJm2qVJKZYO-zmQPhiPLJpGVL01YGuqeUM"` présent sur dns.google et Cloudflare (09:00 et 15:15 HNE) = exactement le jeton posé le 2026-10-30 (inventaire Drive, cPanel « bolonca »). Le claim du site dans Merchant Center (compte 5881714542) et le bouton VÉRIFIER de Search Console restent des gestes propriétaire, non confirmés dans les notes.
+
+### Corrigé sur cette branche (candidat uniquement — rien fusionné, publié ni déployé)
+1. `public/privacy.html` — directive Loi 25 de Matt : la politique nomme le responsable de la protection des renseignements personnels, **Pierre Lévesque**, en FR et en EN (section « Privacy officer ») ; date « 14 décembre 2026 ». Le reste du texte juridique est inchangé ; la validation juridique officielle reste requise avant toute mise en ligne.
+2. **Bulle d'aide discrète en bas à droite** (directive) : `src/components/support/support-bubble.tsx`, porté de pppmtl `main` (lien `/support`, libellés EN/FR/ES, au-dessus de la barre de commande mobile et du bouton de commande bureau), monté une seule fois dans `src/routes/__root.tsx`.
+3. **Plantage SSR du centre d'aide `/support`** (« Cannot read properties of undefined (reading 'supportUrl') ») : `src/data/support.ts` affirmait (`!`) l'existence des canaux DoorDash et Skip, que Pi Pita ne lie pas → le module levait une erreur au chargement. Recherche désormais facultative.
+4. **Même plantage sur `/track`** (`trackingUrl`) : `src/routes/track.tsx` ; un canal non lié affiche une consigne (« ouvrez la commande dans l'application utilisée ») au lieu d'un lien.
+- Tests ajoutés, chacun constaté en échec sur l'ancien code puis au vert : `src/lib/brand/__tests__/legal-pages.test.ts`, `src/components/support/__tests__/support-bubble.test.ts`, `src/data/__tests__/support-data.test.ts`, `src/config/__tests__/unlinked-channels.test.ts` (garde : aucune assertion d'un canal non lié nulle part dans `src/`).
+
+### Vérifié localement (Node 22, bun, `bun install --frozen-lockfile`)
+- vitest : 300 réussis, 14 ignorés (tests PostgreSQL sans `DATABASE_URL`) ; `tsc --noEmit` : 0 erreur ; eslint : 0 erreur (21 avertissements hérités) ; build `NITRO_PRESET=node-server` : réussi.
+- Serveur local du build : 25 routes (sitemap + `/`, `/support`, `/track`, `/help`, `/privacy.html`, `/data-deletion.html`, `/terms`, `/healthz`…) → 24× 200 et `/terms` 404 (attendu, aucun texte inventé) ; **0 erreur SSR** (avant correctif : 2 plantages, `/support` 6,6 ko et `/track` 5,2 ko d'erreur) ; bulle présente sur `/`, `/support`, `/track`, `/menu`, `/locations/ndg` ; politique servie avec les deux mentions du responsable.
+- Résultat CI de cette tête : voir le commentaire PR « APRÈS » du 2026-12-14 (rédigé après lecture du run).
+
+### Restant exact (gestes propriétaire / décisions — inchangés)
+1. **Coolify** : décider quel code sert pipita.ca (app BMBD multimarque ou ce candidat), prouver sauvegarde/restauration/rollback, puis déployer — NO-GO maintenu, aucune session opérateur ici.
+2. **BMBD** : déployer `main` pour retirer les résidus « BMBD » de pipita.ca ; pages juridiques de marque sur pipita.ca (aujourd'hui textes BMBD) — validation juridique requise.
+3. **`/terms` 404** : texte juridique à fournir et valider (rien inventé).
+4. **Clover** : `/api/public/clover-menu` 503 et paiement en ligne désactivé — configuration marchand (Matt).
+5. **Merchant Center 5881714542** : réclamer le site (TXT prêt) ; **Search Console** : VÉRIFIER (compte www.pipita.ca@gmail.com).
+6. **Pop-up d'inscription** : aucun montant de rabais nouveau client dans les notes (le code « TAKATAK10 » vu dans des réponses Google n'a ni montant ni règle) → aucun rabais affiché ni inventé ; décision de Matt.
+7. Décisions commerciales déjà listées (heures NDG, prix Poutine Steak/feta, porte 6280/6284, photos) et `COMPANY-INFORMATION.md` public (TPS/TVQ) : inchangées.
+
+Aucun courriel, reset, achat, déconnexion, DNS, fusion ni déploiement.
+
+## Taktak (Claude) — reprise 2026-12-15 23:15 HNE (rotation, sans courriel)
+Trace : `PIPITA-20261215-TAKTAK-CLAUDE`
+*Signé : Taktak (Claude Sonnet 5.5), session du 2026-12-15. Ordre : aucun courriel, aucun achat, RESET INTERDIT, aucune déconnexion, aucun envoi externe.*
+
+### AVANT — relu avant toute écriture
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `4fe3c282f2ed36030959fc27640bda13106d3fa2` (67 commits), base `main` = `32bcdaa9dad7fff7b8e5af17aa933c87200bf9d2` inchangée, fusionnable (état propre). CI « PIPITA CI » #53 (run 49383187866) sur `4fe3c28` : completed / success, deux jobs verts (qualité + PostgreSQL), relu par l'API Actions. Branche locale avancée sans conflit de `73664b5` à `4fe3c28` (23 commits d'autres agents).
+- Sources relues : 30 commentaires de la PR (dernier : 2026-12-14 20:20 UTC), ce handoff (356 lignes), WORKLOG.md, Drive visible depuis le compte promohavana.ca (aucune note Pi Pita plus récente que la mienne du 2026-12-11 11 h 30 ; les relèves Drive de l'autre agent sont dans un autre compte, non lisibles ici). **Aucune décision nouvelle de Matt n'est documentée depuis le 2026-12-11.**
+- LIVE, sonde `scripts/probe_public_pipita.py` (GET seul, 2026-12-16 04:14 UTC = 23 h 14 HNE) : apex et www identiques ; 20/24 HTTP 200 ; `/terms` 404 ×2 ; `/api/public/clover-menu` 503 ×2 ; `/healthz` = `service=bmbd`, commit `fea42c0d65ad962fe8734bd994b183201f8bbcb3`, réponse identique à celle de `bmbd.ca` ; DNS (dns.google) : `pipita.ca`, `www.pipita.ca` (CNAME vers l'apex) et `bmbd.ca` → `209.145.49.63`.
+- **Changement depuis le 2026-12-14** : le commit servi est passé de `2d547be0` à `fea42c0d` ; `/`, `/menu`, `/order` et `/checkout` ne contiennent plus aucune mention BMBD (le 12-14 : « Appeler BMBD » sur `/`, « Appelez BMBD » sur `/menu`, titre BMBD sur `/checkout`) ; NDG `H3X 2B6` et téléphone `450-999-4999` présents, aucune trace de `H4B 2V5` ni de `514-458-4587`.
+- Toujours en l'état : `/privacy.html` (18 nœuds de texte BMBD) et `/data-deletion.html` (7) servent les textes MontrealHub / Bin Molle & Bin Dure ; commande en ligne, carte et Interac = false ; catalogue public : 193 articles, 17 catégories, 1 emplacement.
+- Plan : contrôles locaux de la tête `4fe3c28` ; exploration LIVE en lecture seule ; notes PENDANT et APRÈS ; rien déployé, fusionné ni modifié côté plateforme (NO-GO maintenu : mapping Coolify, sauvegarde et rollback non prouvés).
+
+### PENDANT — contrôles et preuves (aucune action sur la plateforme)
+- **Local** (tête `f357758`, code identique à `4fe3c28`) : `bun install --frozen-lockfile` OK (aucun changement) ; tests Python `verify_static` 9 OK ; `tsc --noEmit` 0 erreur ; eslint 0 erreur (21 avertissements hérités) ; `NITRO_PRESET=node-server bun run build` OK ; `node scripts/verify-release.mjs --local f357758f526d657be2ed7705113067222e3b65cc` → « local build: Pi Pita f357758f… verified » ; vitest 300 réussis / 14 ignorés (36 fichiers réussis, 4 ignorés).
+- **LIVE, exploration GET seul des deux hôtes** (2026-12-16 ≈ 04:18–04:22 UTC ; 42 pages par hôte (24 chemins d'amorce et liens internes ; sitemap de l'apex : 11 URL) ; 120 actifs vérifiés par hôte ; aucune requête POST, aucun formulaire, aucun identifiant) : apex et www identiques (mêmes statuts, octets identiques sur les 41 pages comparées) ; 38 × 200 et 3 × 404 (`/terms`, plus mes amorces non liées `/cart` et `/search`) ; `/marques/ppp` → 301 vers `https://pppmtl.com/` ; 0 actif manquant ; un seul téléphone (`(450) 999-4999`, `tel:+14509994999`) ; horaires « 11 h à 23 h » partout ; aucune trace de `H4B 2V5`, `514-458-4587` ni `16 h–3 h` ; NDG `H3X 2B6` et Saint-Léonard `H1S 1M4` (conformes à la fiche canonique du dépôt).
+- **Écarts LIVE nouveaux** (hors des 12 chemins de la sonde), propres à l'application multimarque BMBD qui sert pipita.ca ; chacun est absent du candidat PR #1 construit et servi en local. **REQUALIFIÉ le 2026-12-16 (section « reprise 2026-12-16 » plus bas) : l'écart 2 applique l'ordre de Matt du 2026-12-14 et l'écart 5 est une donnée du catalogue Clover partagé ; les autres sont des écarts à arbitrer par Matt, pas des défauts établis.**
+  1. `/marques/*` : 15 pages d'autres marques en 200 (`bmbd`, `bolon`, `cubafood`, `dejeuner`, `inntime`, `mythos`, `nutrishake`, `ocrepe`, `ooeuf`, `pitalibanais`, `pizzaalgerie`, `placeafrique`, `pouletpoulet`, `tacomontreal`, `viennoise`) et `/marques/ppp` → 301 vers `https://pppmtl.com/`, toutes listées sur `/marques` (les cinq pages vérifiées — `/`, `/menu`, `/about`, `/order`, `/locations` — contiennent un lien vers `/marques`, qui figure aussi dans le sitemap). Candidat : `/marques` 154 mots (436 en direct), aucune mention BMBD ; `/marques/bmbd` → 404 (la route `marques.$brandId` lève `notFound()` hors de la marque Pi Pita).
+  2. `/locations` : 71 codes postaux distincts affichés, dont 2 seulement sont ceux de Pi Pita (NDG `H3X 2B6`, Saint-Léonard `H1S 1M4`) ; on y lit notamment « Eaton », « Montréal Trust » et « Desjardins » (adresses qui ne sont pas celles de Pi Pita) et 5 fois « Sainte-Catherine ». Candidat : 2 codes postaux, 185 mots (1 227 en direct).
+  3. `/franchise` et `/careers` : « Écrire à bmbd.ca@gmail.com » avec lien `mailto:` vers la boîte d'une autre marque. Candidat : aucune adresse courriel dans `franchise.tsx` ni `careers.tsx`.
+  4. `/account` : libellé « Mon BMBD » dans le texte visible. Candidat : absent (aucun terme BMBD).
+  5. `/menu` : article « service traiteur NOEL » à 434,88 $ (le traiteur n'est pas autorisé par les notes). Candidat : absent.
+  6. `/privacy.html` et `/data-deletion.html` : textes MontrealHub + Bin Molle & Bin Dure ; texte visible : BMBD ×22 et MontrealHub ×7 sur `/privacy.html`, BMBD ×11 et MontrealHub ×7 sur `/data-deletion.html` (comptage d'occurrences de mon exploration ; la sonde, qui compte des nœuds de texte, en donne 18 et 7). Candidat : BMBD ×0, mais MontrealHub ×5 dans le texte visible des deux pages — décision légale de Matt.
+- **Observation côté candidat, à confirmer par Matt (rien modifié)** : le code de `/contact` (`src/routes/contact.tsx`, lignes 276–280) affiche un lien `mailto:` vers `on2go.ca@gmail.com` (constante `LEGACY_OWNER_EMAIL`, « boîte d'assistance héritée fournie par le propriétaire », adresse d'ON2GO listée dans `COMPANY-INFORMATION.md`). En direct, `/contact` n'affiche aucune adresse courriel. Garder cette boîte ou la remplacer par une boîte Pi Pita : décision de Matt.
+- **Catalogue public** : LIVE 193 articles / 17 catégories / 1 emplacement / 18 marques ; candidat (snapshot Clover du 2026-10-29) 173 articles / 17 catégories / 1 emplacement / 1 marque ; 144 noms identiques. Poutine Steak = 9,00 $ des deux côtés. Les deux incluent les catégories Pizza, Mexicain, etc. du catalogue partagé du marchand 6280 : la décision « menu propre à Pi Pita » et celle du prix de la Poutine Steak restent à Matt.
+
+### APRÈS — état vérifié et limites
+- **Pi Pita n'est PAS finalisé à 100 % LIVE.** Avis « TERMINÉ — Pi Pita », courriel et marqueur de fin : non envoyés, non écrits. Aucun déploiement, fusion, DNS, secret, achat, reset ni déconnexion.
+- **Prouvé en direct aujourd'hui** : pipita.ca et www répondent 200 sur 38 pages, sur le même service (`bmbd`, commit `fea42c0d…`), avec le bon NAP (H3X 2B6, 450-999-4999, 11 h–23 h), plus aucun texte BMBD sur `/`, `/menu`, `/order` et `/checkout`, et aucun actif manquant.
+- **Bloquant, hors de ma portée** : (1) décider quel code sert pipita.ca : trois modèles, A (candidat PR #1), B (PR #2) ou C (application BMBD multimarque déjà en ligne) — voir `docs/DECISION_MATT_SERVICE_PIPITA.md` et la section « reprise 2026-12-16 » (cette puce ne comptait que deux options et parlait de « défauts à corriger » : corrigé) ; (2) commande en ligne désactivée et `/api/public/clover-menu` 503 (configuration marchand Clover) ; (3) `/terms` 404 et textes légaux de marque (texte à fournir et valider) ; (4) décisions commerciales de Matt (fiches anciennes aux heures contradictoires — le site applique 11 h–23 h, décision du 2026-12-09 —, porte 6280/6284, prix Poutine Steak, feta, six photos, rabais de bienvenue) ; (5) Merchant Center et Search Console (gestes propriétaire).
+- Aucune décision nouvelle de Matt n'a été trouvée : aucune donnée de marque n'a été modifiée. Seuls changements de cette session : cette note AVANT/PENDANT/APRÈS et la ligne WORKLOG.
+
+## Taktak (Claude) — reprise 2026-12-16 04:25 HNE (après la réinitialisation de 04 h 10, sans courriel)
+Trace : `PIPITA-20261216-TAKTAK-CLAUDE`
+*Signé : Taktak (Claude Sonnet 5.5), session du 2026-12-16. Ordre : ne pas trancher à la place de Matt la question du code qui sert pipita.ca ; aucun courriel ni envoi externe, aucun achat, aucune annulation, aucun changement de compte, de reset ni de DNS.*
+
+### AVANT — relu avant toute écriture (04 h 26 HNE)
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `b22d558da6273d7e8d1cca49606f8bc87057da60` (69 commits), état propre, base `main` = `32bcdaa9…` inchangée ; CI « PIPITA CI » run 55 (`b22d558`) et run 54 (`f357758`) en succès. 30 commentaires, aucun depuis le 2026-12-14 20:20 UTC : aucune décision nouvelle de Matt dans la PR #1.
+- **Fait nouveau pour moi, absent de mes notes du 2026-12-15** : PR #2 « Clone pppmtl a3fbf33e → Pi Pita + locations-72 (bootstrap, workflow 403) » — brouillon, créée le 2026-12-15 07:11 UTC par takatakca, 1 commit (`306a297`), 5 fichiers, 0 commentaire. Elle écrit « approuvé Matt » et reste bloquée : la création de `.github/workflows/*` par l'app GitHub est refusée (403) ; ni `main` ni sa branche n'ont de dossier `.github/workflows`, donc aucune CI n'y tourne.
+- **Source de l'ordre** : `takatakca/pppmtl`, `docs/CLONE-72-2026-12-14.md` (commit `cc5814f`, 2026-12-14 18:34 EST, signé Taktak), qui rapporte : « Ordre de Matt (2026-12-14 18:22 EST) : cloner pppmtl dans chaque dépôt de marque, même exact sauf logo/texte, + les 72 adresses de centres d'achat. » Texte écrit par un agent : je n'ai trouvé aucun message de Matt lui-même, ni dans les PR #1 et #2, ni dans Drive.
+- Drive (compte promohavana.ca@gmail.com, recherches par texte et par date, 04 h 26–04 h 30) : aucun document de Matt ; seulement des notes d'autres sessions (autres marques, Coolify, sign-up takatak.ca). Aucune décision nouvelle sur Pi Pita.
+- LIVE (sonde du dépôt, GET seul, 2026-12-16 09:31:43 UTC = 04 h 31 HNE) : identique à la veille au soir — 20/24 HTTP 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2 ; `/healthz` = `service=bmbd`, commit `fea42c0d65ad962fe8734bd994b183201f8bbcb3` ; tailles des pages inchangées ; DNS (dns.google) : `pipita.ca` et `bmbd.ca` → `209.145.49.63`, `www.pipita.ca` CNAME vers `pipita.ca`.
+
+### PENDANT — vérifications (aucune action sur la plateforme, aucun code modifié)
+- **`/locations` en direct applique l'ordre du 2026-12-14 ; ce n'est pas un défaut.** La page affiche les 72 emplacements de `locations-72.json` (payload de la PR #2) : 67 sur 67 confirmés (noms et codes postaux) et 5 « à venir » sans adresse (Place Ville-Marie, Plaza Saint-Hubert, Centre commercial Val-des-Brises, Les Promenades Saint-François, Faubourg Boisbriand), plus les 2 adresses de Pi Pita — soit les 71 codes postaux distincts relevés le 12-15 (69 dans le fichier, deux lignes portant chacune deux codes, plus les 2 de Pi Pita). **Je requalifie l'écart n° 2 de ma note du 2026-12-15.** Le candidat PR #1 (2 emplacements) s'écarte de cet ordre : écart à arbitrer par Matt, je ne l'ai pas modifié.
+- **« service traiteur NOEL » est une donnée du catalogue partagé, pas une fuite de marque.** Article `service-traiteur-noel`, catégorie `cat-family-combos`, présent dans `/api/mobile/v1/catalog` en direct (193 articles) ; absent du snapshot Clover du candidat (173 articles, 2026-10-29). **Requalifie l'écart n° 5** : « menu propre à Pi Pita » et « traiteur » restent des décisions de Matt.
+- **Restent des écarts de texte de marque à arbitrer** (contraires à « sauf logo/texte » si l'on suit la lettre de l'ordre) : `/account` « Mon BMBD » ; `/franchise` et `/careers` « Écrire à bmbd.ca@gmail.com » ; `/marques` (BMBD ×2 dans le texte visible, 15 pages d'autres marques, `/marques/ppp` → 301 vers pppmtl.com) ; pages légales BMBD ×22 et ×11 + MontrealHub ×7 ; `/terms` 404. Ces constats restent exacts ; je ne les appelle plus « défauts établis ».
+- **Le candidat PR #1 ne suit pas l'ordre du 12-14.** Il repose sur pppmtl `db018e1` (2026-12-05) : 307 commits et 185 fichiers de retard sur pppmtl `a3fbf33e`, dont les 4 fichiers `locations-72` (`src/data/locations-72.json`, `src/config/locations-72.ts` et son test, `src/components/locations/locations-72-section.tsx`). Le mettre à niveau en ferait une variante du modèle B : c'est le choix de Matt, je ne l'ai pas fait.
+- **PR #2 (modèle B), lue sans rien exécuter** : `apply_clone.py` efface l'arbre de travail de la branche cible, sauf `.git` et `.clone-bootstrap`, recopie pppmtl `a3fbf33e` (sans `QUADRO-HOLDINGS/`, `mobile/` ni les workflows PPP), conserve `README.md` et `COMPANY-INFORMATION.md`, applique la marque `pipita` ; la CI prévue (`ci.yml.txt`, « PPPMTL CI ») compte deux jobs, `quality` et `database-isolation` (PostgreSQL). Les modèles A et B sont donc exclusifs.
+- **Fiche de décision pour Matt** : `docs/DECISION_MATT_SERVICE_PIPITA.md` (nouvelle ; faits seulement, aucune recommandation ; réponse attendue : une phrase « PIPITA : modèle A / B / C » et, pour A ou B, la ressource Coolify qui fait autorité).
+
+## Claude (Opus 5.5) — reprise 2026-12-16 08:02 HNE (relance ÉCRAN 5, sans courriel)
+Trace : `PIPITA-20261216-CLAUDE-OPUS`
+*Signé : Claude (Opus 5.5), fil « PIPITA finalisation ». Consignes : aucun courriel, aucun téléversement ni publication, aucun reset, achat, création de compte, déconnexion, mot de passe ni code ; respecter les verrous et les décisions réservées à Matt.*
+
+### AVANT — relu avant toute écriture (08:02–08:12 HNE)
+- PR #1 : OPEN / DRAFT / UNMERGED, tête `81cfc5b6222f6dba79e2a369151d006f4926a665` (notes des sessions Taktak / Claude Sonnet des 12-15 et 12-16 après mon `4fe3c28` ; code identique), CI run 56 SUCCESS ; aucun commentaire ni revue depuis le 2026-12-14 20:20 UTC. PR #2 (bootstrap du modèle B) : brouillon, tête `306a2972`, aucun commentaire, aucune CI.
+- `docs/DECISION_MATT_SERVICE_PIPITA.md` (modèles A, B, C) : décision réservée à Matt, respectée. Aucun verrou ni CLAIM écrit ; la dernière note (session ÉCRAN 7, 12-16 04:34 HNE) s'arrête à PENDANT : je n'ai touché ni à ses écrits ni à la branche de la PR #2.
+- Fait absent de la fiche (Drive takatak.ca, dossier partagé, `note-approbations-2026-12-15-0205EST.md`, signée Taktak) : « Approbations Matt relayées : clones 5 dépôts contenu préparé oui, workflow clones permission oui » ; même note : la permission « Workflows » n'est toujours pas effective (403) ; geste = l'accorder à l'app GitHub sur takatakca, ou créer les 2 fichiers depuis la session GitHub de Matt. Cette approbation couvre la préparation du clone ; elle ne tranche pas le code qui sert pipita.ca.
+- LIVE, sonde GET seul (13:04:41 et 13:11:14 UTC, identiques entre elles et au relevé du 12-16 09:31 UTC) : 20/24 HTTP 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2, `/healthz` `service=bmbd` `fea42c0d65ad962fe8734bd994b183201f8bbcb3` ; 0 nœud BMBD sur `/`, `/menu`, `/order`, `/checkout` ; 18 sur `/privacy.html`, 7 sur `/data-deletion.html` ; catalogue 193 articles, paiement en ligne false. DNS : `pipita.ca` A `209.145.49.63`, `www` CNAME vers l'apex ; TXT `google-site-verification=epkEIeKBQfJm2qVJKZYO-zmQPhiPLJpGVL01YGuqeUM` présent (dns.google et Cloudflare).
+
+### PENDANT — modèle B vérifié en local (rien poussé sur la PR #2)
+- Bootstrap de la PR #2 exécuté tel quel sur une copie locale (pppmtl `a3fbf33e` = son `main` actuel ; BMBD.CA `f3d61954`) : **le build échoue** (`MISSING_EXPORT confirmedLocations72` et `pendingLocations72`), tsc 10 erreurs, 3 fichiers de tests en échec. Deux causes dans `.clone-bootstrap/apply_clone.py` :
+  1. `EXCLUDE_DIRS` écarte tout dossier nommé `mobile`, à toute profondeur : en plus de l'app `mobile/` voulue, il retire `src/lib/mobile/` (6 fichiers) et `src/routes/api/mobile/` (5 fichiers), donc l'API publique `/api/mobile/v1/catalog`.
+  2. pppmtl `a3fbf33e` contient déjà l'overlay `locations-72` (mêmes 72 lignes ; seule la province des 5 « à venir » diffère) ; le script réécrit `src/config/locations-72.ts` avec une autre API et ajoute une deuxième section des 72 sur `/locations`.
+- Correctif minimal testé en local (exclusion au premier niveau seulement ; overlay de la source conservé après comparaison des 72 lignes) : bootstrap OK (880 fichiers), build OK, tsc 0, eslint 0 erreur (21 avertissements), vitest 361 réussis / 35 ignorés, 0 erreur SSR. Diff publié en commentaire de la PR #2, **non poussé** : cette branche appartient à la vague de clones Taktak (5 dépôts, même script).
+- **Même corrigé, le modèle B n'est pas à la marque Pi Pita** : servi localement comme pipita.ca, 15 chemins sur 16 affichent PPP (titres « PPP Pizzeria » sur `/menu`, `/order`, `/checkout`, `/about`, `/account`, `/careers`, `/franchise`, `/contact`, `/support`, `/track`, `/locations`, `/gift-cards` ; « PPP » ×187 dans le texte de `/menu`) ; aucune bulle d'aide (montée seulement pour la marque `ppp`) ; pages légales pppmtl / PPP (elles nomment Pierre Lévesque). Seul l'accueil est à la marque Pi Pita.
+
+### Comparaison des trois modèles — texte visible de 17 chemins servis comme pipita.ca (GET seul)
+| Modèle | Fuites de marque | Bulle d'aide | Responsable Loi 25 | `/terms` |
+|---|---|---|---|---|
+| A — PR #1, local (code de `4fe3c28`, identique à la tête) | aucune hors pages légales (MontrealHub ×5 sur `/privacy.html` et `/data-deletion.html`) | oui, 14 pages applicatives | Pierre Lévesque FR/EN | 404 |
+| B — PR #2 après correctif, local | PPP sur 15 chemins ; pages légales PPP / pppmtl / MontrealHub | non | Pierre Lévesque | 404 |
+| C — en ligne, `fea42c0d` | « BMBD » sur `/account`, `/careers`, `/franchise` ; `/marques` liste les autres marques ; pages légales BMBD ×14, Bin Molle ×4, MontrealHub ×7 | non | Pierre Lévesque (texte BMBD) | 404 |
+
+### APRÈS
+- Aucun déploiement, fusion, DNS, secret, téléversement, courriel, achat, reset, création de compte ni déconnexion. Écritures de cette session : ce handoff, une ligne WORKLOG, un addendum factuel à `docs/DECISION_MATT_SERVICE_PIPITA.md`, deux commentaires (PR #1 et PR #2), une section de la relève Drive.
+- **Restant exact = décisions et gestes de Matt** : (1) choisir le code qui sert pipita.ca (A, B ou C) et la ressource Coolify qui fait autorité, puis sauvegarde, retour arrière et déploiement ; (2) selon le choix : pour B, la permission « Workflows » de l'app GitHub (ou les 2 fichiers créés depuis sa session) et qui met les pages PPP à la marque Pi Pita ; pour C, la correction des textes BMBD dans `BMBD.CA` (autre dépôt) puis son déploiement ; (3) textes légaux de marque et `/terms` ; (4) configuration marchand Clover (menu 503, paiement en ligne) ; (5) Merchant Center 5881714542 (réclamer le site) et Search Console (VÉRIFIER) ; (6) rabais de bienvenue et décisions commerciales déjà listées.
+
+## Taktak (Claude Sonnet 5.5) — reprise 2026-12-16 09:29 HNE (après la limite d'usage, sans courriel)
+Trace : `PIPITA-20261216-TAKTAK-CLAUDE-FIN`
+*Signé : Taktak (Claude Sonnet 5.5). Ordre de 09 h 29 : reprendre où j'en étais, aller au bout, vérifier en direct avant d'affirmer, notes signées avant / pendant / après sur GitHub et Drive ; aucun courriel, reset, achat ni déconnexion. Les consignes de 04 h 25 restent en vigueur : ne pas trancher à la place de Matt le code qui sert pipita.ca ; ni DNS, ni fusion, ni déploiement.*
+
+### AVANT — relu avant toute écriture (09 h 30–09 h 36 HNE)
+- **La branche a avancé pendant mon arrêt.** `210eb74` (Claude Opus 5.5, 2026-12-16 08:12 HNE ; WORKLOG, ce handoff et la fiche de décision, 38 lignes ajoutées, documents seulement) repose sur mon `81cfc5b`. Fast-forward local : rien écrasé ni réécrit. Mon brouillon de FIN de 04 h 40 n'avait jamais été commité ni poussé : je l'ai mis de côté et refait ici avec des mesures de 09 h 33.
+- CI « PIPITA CI » (API Actions, lue à 09 h 31) : run 56 (`81cfc5b`) et run 57 (`210eb74`, 13:12:30–13:13:13 UTC) en succès, 2 jobs chacun, 15 étapes sur 15, aucune étape en échec.
+- PR #1 : ouverte, brouillon, non fusionnée, état propre, base `main` = `32bcdaa9…` inchangée ; 31 commentaires, le dernier est celui de l'autre session (13:13 UTC). PR #2 : brouillon, propre, tête `306a297` inchangée ; 1 commentaire (l'autre session, 13:12 UTC : correctif testé du bootstrap, non poussé).
+- Aucune décision nouvelle de Matt : aucun commentaire de Matt sur les PR ; mes recherches Drive (compte promohavana.ca@gmail.com, par date et par texte, 09 h 31–09 h 34) ne montrent que des notes d'autres sessions et d'autres projets. Je n'ai trouvé aucun verrou ni CLAIM sur PIPITA dans ce que mon compte lit.
+- La « note d'approbations relayées » citée par l'autre session (Drive takatak.ca, `note-approbations-2026-12-15-0205EST.md`) est introuvable depuis mon compte : je ne l'ai pas lue. D'après cette session, elle couvre la préparation des clones et la permission « Workflows » (toujours 403) et ne tranche pas le code qui sert pipita.ca ; à confirmer par Matt ou Taktak.
+
+### PENDANT — vérifications en lecture seule (aucun code modifié, aucune action sur la plateforme)
+- **LIVE, sonde du dépôt** (`scripts/probe_public_pipita.py`, GET seul, 14:33:06–14:33:09 UTC = 09 h 33 HNE) : 20/24 HTTP 200, `/terms` 404 ×2, `/api/public/clover-menu` 503 ×2 ; tailles des pages inchangées depuis 04 h 31 HNE (`/` 128 864, `/menu` 624 210, `/order` 49 457, `/checkout` 16 259, `/privacy.html` 13 141, `/data-deletion.html` 3 142 octets) ; `/api/mobile/v1/catalog` sur les deux hôtes : 193 articles, 17 catégories, 1 emplacement, commande en ligne, carte et Interac = false.
+- **`/healthz`** (14:33:26 UTC) : `pipita.ca`, `www.pipita.ca` et `bmbd.ca` renvoient la même ligne, `{"status":"ok","service":"bmbd","commit":"fea42c0d65ad962fe8734bd994b183201f8bbcb3"}`. **DNS** (dns.google) : `pipita.ca` A `209.145.49.63` ; `www` CNAME `pipita.ca` ; `bmbd.ca` A `209.145.49.63` ; TXT `google-site-verification` présent. Tout est inchangé depuis 04 h 31 HNE et concorde avec les relevés de l'autre session (13:04, 13:11 et 13:12 UTC) tels qu'elle les rapporte.
+- **Deux constats de l'autre session sur la PR #2, recoupés par lecture statique** (je n'ai pas refait le build ni les tests) : (1) `apply_clone.py` de la tête `306a297` écarte tout dossier nommé `mobile` à toute profondeur (ligne 42 : `EXCLUDE_DIRS = {"QUADRO-HOLDINGS", "mobile", ".git"}` ; ligne 48 : filtre `dirs[:]`) ; pppmtl `a3fbf33e` contient `mobile/` (43 fichiers, l'application mobile : exclusion voulue), mais aussi `src/lib/mobile/` (6 fichiers) et `src/routes/api/mobile/` (5 fichiers, dont `v1/catalog.ts`), qui seraient perdus ; (2) pppmtl `a3fbf33e` contient déjà `src/config/locations-72.ts`, son test, `src/data/locations-72.json` et `locations-72-section.tsx`, alors que le script réécrit `src/config/locations-72.ts` (ligne 130). Restent **rapportés, non refaits par moi** : l'échec de build qui en résulte, le correctif testé (361 tests) et « PPP sur 15 chemins sur 16 » pour le modèle B corrigé.
+
+### FIN — état vérifié (rédigé à 09 h 36 HNE ; heure corrigée au commit suivant)
+- **Livré** : le commit de la présente section, `d71ee52` (documents seulement : ce handoff et WORKLOG), sur la PR #1, posé sur `210eb74` ; tête distante = tête locale (`git ls-remote`). CI « PIPITA CI » run 58 (`d71ee52`, 14:36:35–14:37:26 UTC) : succès, 2 jobs, 15 étapes sur 15 chacun, aucune étape en échec, vitest 300 réussis / 14 ignorés ; la sonde publique exécutée par le runner (14:36:48 UTC) donne le même résultat que la mienne (20/24 HTTP 200, `/healthz` = `fea42c0d65ad962fe8734bd994b183201f8bbcb3`). Commit précédent de la même journée : `81cfc5b` (requalification des écarts, fiche de décision A/B/C). PR #1 relue après la CI : ouverte, brouillon, non fusionnée, état propre.
+- **Drive** (compte promohavana.ca@gmail.com) : « 2026-12-16 04h35 — PENDANT — NOTE TAKTAK — PIPITA (correction + fiche de décision A/B/C) » (publiée) ; note FIN de cette reprise : « 2026-12-16 — FIN — NOTE TAKTAK — PIPITA (non finalisé, décision A/B/C à Matt) » (créée après ce commit ; elle consigne aussi la CI du commit qui porte cette correction).
+- **Volontairement pas fait** : choisir A, B ou C ; mettre la PR #1 à niveau sur pppmtl `a3fbf33e` ou y ajouter `locations-72` ; pousser sur la PR #2 (le correctif testé reste en commentaire) ; toute écriture Coolify, DNS, secret, PostgreSQL ou Clover ; fusion, déploiement, courriel, achat, reset, déconnexion ; commentaire de PR (les notes sont dans la branche et sur Drive). **Marqueur de fin non écrit, courriel « TERMINÉ — Pi Pita » non envoyé : pipita.ca n'est pas à 100 % en direct.**
+- **Ce qui reste bloqué, exactement** :
+  1. Décision de Matt, une phrase écrite : « PIPITA : modèle A / B / C » et, pour A ou B, la ressource Coolify qui fait autorité. Sans elle, rien n'est fusionné, déployé ni basculé.
+  2. Modèle B seulement : création de `.github/workflows/ci.yml` et `clone-bootstrap.yml` par la session GitHub de Matt (ou permission « Workflows: Read and write » donnée à l'app GitHub ; refus 403 aujourd'hui) ; correction des deux causes du bootstrap ci-dessus ; mise à la marque Pi Pita des pages PPP (15 chemins sur 16 selon l'autre session).
+  3. Modèles A et B : application Coolify distincte, sauvegarde et retour arrière prouvés, PostgreSQL de production et migrations 0001 à 0004, secrets, bascule du domaine. Modèle A en plus : snapshot Clover à rafraîchir (173 articles contre 193 en direct) et écart avec l'ordre des 72 emplacements (2 emplacements dans le candidat).
+  4. Modèle C : corrections des textes de marque dans le dépôt `BMBD.CA` (autre agent) puis déploiement de BMBD (`/account` « Mon BMBD », `/franchise` et `/careers` avec `bmbd.ca@gmail.com`, pages légales BMBD).
+  5. Quel que soit le modèle : textes légaux de marque et `/terms` (404) ; configuration marchande Clover (commande en ligne, carte et Interac = false ; `/api/public/clover-menu` 503) ; décisions de Matt (fiches anciennes aux heures contradictoires — le site applique 11 h–23 h, décision du 2026-12-09 —, porte 6280/6284, prix de la Poutine Steak, feta, six photos, rabais de bienvenue, « menu propre à Pi Pita », traiteur, courriel hérité affiché par `/contact` du candidat) ; Merchant Center 5881714542 (réclamer le site) et Search Console (VÉRIFIER).

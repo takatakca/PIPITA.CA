@@ -6,9 +6,9 @@ import {
   quarantineExpiredPrintWork,
   persistGuestOrderOnce,
   persistVerifiedCloverPayment,
-  withPppTenantTransaction,
-  type PppSqlClient,
-  type PppSqlPool,
+  withPitaTenantTransaction,
+  type PitaSqlClient,
+  type PitaSqlPool,
 } from "../postgres-transactions.server";
 import type { InternalOrder } from "../types";
 
@@ -47,7 +47,7 @@ const order: InternalOrder = {
 function fakeDb(rows: unknown[] = []) {
   const statements: { sql: string; params: readonly unknown[] }[] = [];
   let released = false;
-  const client: PppSqlClient = {
+  const client: PitaSqlClient = {
     async query<Row>(sql: string, params: readonly unknown[] = []) {
       statements.push({ sql, params });
       return { rows: rows as Row[] };
@@ -56,7 +56,7 @@ function fakeDb(rows: unknown[] = []) {
       released = true;
     },
   };
-  const pool: PppSqlPool = {
+  const pool: PitaSqlPool = {
     async connect() {
       return client;
     },
@@ -64,13 +64,13 @@ function fakeDb(rows: unknown[] = []) {
   return { pool, statements, isReleased: () => released };
 }
 
-describe("PPPMTL PostgreSQL transaction boundary", () => {
+describe("PIPITA PostgreSQL transaction boundary", () => {
   it("uses parameterized SET LOCAL tenant scope and commits before releasing", async () => {
     const db = fakeDb();
-    await withPppTenantTransaction(db.pool, "tenant_valid-1", async () => "ok");
+    await withPitaTenantTransaction(db.pool, "tenant_valid-1", async () => "ok");
     expect(db.statements.map((entry) => entry.sql)).toEqual([
       "BEGIN",
-      "SELECT set_config('ppp.tenant_id', $1, true)",
+      "SELECT set_config('pita.tenant_id', $1, true)",
       "COMMIT",
     ]);
     expect(db.statements[1]?.params).toEqual(["tenant_valid-1"]);
@@ -80,7 +80,7 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
   it("rolls back and releases the connection after an error", async () => {
     const db = fakeDb();
     await expect(
-      withPppTenantTransaction(db.pool, "tenant_one", async () => {
+      withPitaTenantTransaction(db.pool, "tenant_one", async () => {
         throw new Error("Database operation failed");
       }),
     ).rejects.toThrow("Database operation failed");
@@ -89,10 +89,10 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
   });
 
   it("rejects unscoped or malformed tenant IDs before opening a DB connection", async () => {
-    for (const tenantId of ["", "a';DROP TABLE ppp.orders;--", "white space"]) {
+    for (const tenantId of ["", "a';DROP TABLE pita.orders;--", "white space"]) {
       const db = fakeDb();
-      await expect(withPppTenantTransaction(db.pool, tenantId, async () => 1)).rejects.toThrow(
-        "Invalid verified PPPMTL tenant identifier",
+      await expect(withPitaTenantTransaction(db.pool, tenantId, async () => 1)).rejects.toThrow(
+        "Invalid verified PIPITA tenant identifier",
       );
       expect(db.statements).toEqual([]);
     }
@@ -102,7 +102,7 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
     const db = fakeDb([{ id: order.id, order_document: order }]);
     const stored = await persistGuestOrderOnce(db.pool, "tenant_one", order);
     expect(stored.id).toBe(order.id);
-    expect(db.statements[2]?.sql).toContain("ppp.create_order_once");
+    expect(db.statements[2]?.sql).toContain("pita.create_order_once");
     expect(db.statements[2]?.params[3]).toBe(order.idempotencyKey);
     expect(db.isReleased()).toBe(true);
   });
@@ -164,7 +164,7 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
       result: "APPROVED",
     });
     expect(saved).toEqual({ order_id: order.id, newly_processed: true });
-    expect(db.statements[2]?.sql).toContain("ppp.record_verified_clover_payment");
+    expect(db.statements[2]?.sql).toContain("pita.record_verified_clover_payment");
   });
 
   it("refuses malformed payment digests before connecting", async () => {
@@ -184,19 +184,19 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
     const db = fakeDb([
       { id: "5", lease_token: "a4a17b63-4b77-4a31-834e-4d771451b332", effect: "CLOVER_TITLE" },
     ]);
-    const tasks = await claimFulfillmentWork(db.pool, "ppp_tenant", 3, 120);
+    const tasks = await claimFulfillmentWork(db.pool, "pita_tenant", 3, 120);
     expect(tasks[0]?.lease_token).toBe("a4a17b63-4b77-4a31-834e-4d771451b332");
-    expect(db.statements[2]?.sql).toContain("ppp.claim_due_fulfillment");
+    expect(db.statements[2]?.sql).toContain("pita.claim_due_fulfillment");
     expect(db.statements[2]?.params).toEqual([3, 120]);
     expect(db.isReleased()).toBe(true);
   });
 
   it("rejects invalid lease counts without touching the database", async () => {
     const db = fakeDb();
-    await expect(claimFulfillmentWork(db.pool, "ppp_tenant", 0)).rejects.toThrow(
+    await expect(claimFulfillmentWork(db.pool, "pita_tenant", 0)).rejects.toThrow(
       "Invalid fulfillment lease parameters",
     );
-    await expect(claimFulfillmentWork(db.pool, "ppp_tenant", 10, 5)).rejects.toThrow(
+    await expect(claimFulfillmentWork(db.pool, "pita_tenant", 10, 5)).rejects.toThrow(
       "Invalid fulfillment lease parameters",
     );
     expect(db.statements).toEqual([]);
@@ -204,7 +204,7 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
 
   it("uses the fencing token when confirming a title and enabling its print intent", async () => {
     const db = fakeDb([{ state: "DONE" }]);
-    const status = await finishFulfillmentWork(db.pool, "ppp_tenant", {
+    const status = await finishFulfillmentWork(db.pool, "pita_tenant", {
       id: "5",
       leaseToken: "a4a17b63-4b77-4a31-834e-4d771451b332",
       success: true,
@@ -212,14 +212,14 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
       enablePrint: true,
     });
     expect(status).toBe("DONE");
-    expect(db.statements[2]?.sql).toContain("ppp.finish_fulfillment");
+    expect(db.statements[2]?.sql).toContain("pita.finish_fulfillment");
     expect(db.statements[2]?.params[5]).toBe(true);
   });
 
   it("cannot enable a print intent for a failed title or with a fabricated lease token", async () => {
     const db = fakeDb();
     await expect(
-      finishFulfillmentWork(db.pool, "ppp_tenant", {
+      finishFulfillmentWork(db.pool, "pita_tenant", {
         id: "5",
         leaseToken: "a4a17b63-4b77-4a31-834e-4d771451b332",
         success: false,
@@ -228,7 +228,7 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
       }),
     ).rejects.toThrow("Cannot queue print");
     await expect(
-      finishFulfillmentWork(db.pool, "ppp_tenant", {
+      finishFulfillmentWork(db.pool, "pita_tenant", {
         id: "5",
         leaseToken: "not-a-valid-token",
         success: true,
@@ -240,8 +240,8 @@ describe("PPPMTL PostgreSQL transaction boundary", () => {
 
   it("quarantines uncertain printed tickets for manual review", async () => {
     const db = fakeDb([{ count: 2 }]);
-    const count = await quarantineExpiredPrintWork(db.pool, "ppp_tenant");
+    const count = await quarantineExpiredPrintWork(db.pool, "pita_tenant");
     expect(count).toBe(2);
-    expect(db.statements[2]?.sql).toContain("ppp.quarantine_expired_prints");
+    expect(db.statements[2]?.sql).toContain("pita.quarantine_expired_prints");
   });
 });

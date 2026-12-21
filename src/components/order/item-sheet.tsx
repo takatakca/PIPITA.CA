@@ -1,10 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Minus, Plus, X } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
-import { usePPP } from "@/context/ppp-store";
-import { localizedDescription, localizedName } from "@/lib/search";
+import { usePita } from "@/context/pita-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
-import { isItemAvailableAt, type LineSelections } from "@/lib/cart";
+import type { LineSelections } from "@/lib/cart";
 import { menuRepository } from "@/lib/menu-repository";
 import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
 import {
@@ -13,7 +12,6 @@ import {
   defaultSelections,
   groupMax,
   groupRule,
-  optionLabel,
   optionsTotal,
   toggleChoice,
 } from "@/lib/modifiers";
@@ -35,7 +33,7 @@ export function ItemSheet({
   /** When set, the dish is shown without "Add to order" (a kitchen without online ordering): call or apps instead. */
   orderAlternative?: { note: string; href: string; label: string };
 }) {
-  const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } = usePita();
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
   const [selections, setSelections] = useState<LineSelections>({});
@@ -44,7 +42,6 @@ export function ItemSheet({
   const optionScroller = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const noticeId = useId();
   useDialogKeyboard(Boolean(item), onClose, dialogRef, closeButton);
   const favourited = isFavourite(item?.id ?? "");
 
@@ -68,43 +65,8 @@ export function ItemSheet({
   );
 
   if (!item) return null;
-  const name = localizedName(item, lang);
-  // Deep links and favourites use getItem(), which also returns retained, unavailable rows.
-  // A phone-only kitchen has its own ordering path outside the selected online kitchen.
-  if (!isItemAvailableAt(item, orderAlternative ? null : locationId)) {
-    return (
-      <div className="fixed inset-0 z-[90] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={name}
-          aria-describedby={noticeId}
-          className="max-h-[92dvh] w-full max-w-md overflow-y-auto border border-border bg-card p-6 promo-in"
-        >
-          <h2 className="font-display text-3xl uppercase leading-none">{name}</h2>
-          <p id={noticeId} className="mt-3 text-sm text-muted-foreground">
-            {t(
-              "This item is currently unavailable online.",
-              "Cet article est indisponible en ligne pour le moment.",
-              "Este artículo no está disponible en línea por el momento.",
-            )}
-          </p>
-          <button
-            ref={closeButton}
-            type="button"
-            onClick={onClose}
-            className="mt-5 w-full bg-primary px-5 py-3 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
-          >
-            {t("Back to menu", "Retour au menu", "Volver al menú")}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const description = localizedDescription(item, lang);
+  const name = lang === "fr" ? item.nameFr : item.nameEn;
+  const description = lang === "fr" ? item.descriptionFr : item.descriptionEn;
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
@@ -123,14 +85,14 @@ export function ItemSheet({
               type="button"
               aria-label={
                 favourited
-                  ? t("Remove from favourites", "Retirer des favoris", "Quitar de favoritos")
-                  : t("Add to favourites", "Ajouter aux favoris", "Añadir a favoritos")
+                  ? t("Remove from favourites", "Retirer des favoris")
+                  : t("Add to favourites", "Ajouter aux favoris")
               }
               onClick={() => {
                 if (favourited) removeFavourite(item.id);
                 else addFavourite(item.id);
               }}
-              className="flex h-9 w-9 items-center justify-center border border-border bg-background/85 backdrop-blur-sm focus-ppp hover:border-primary"
+              className="flex h-9 w-9 items-center justify-center border border-border bg-background/85 backdrop-blur-sm focus-pita hover:border-primary"
             >
               <Heart
                 className={`h-4 w-4 transition-all duration-200 ${
@@ -141,8 +103,8 @@ export function ItemSheet({
             <button
               ref={closeButton}
               onClick={onClose}
-              aria-label={t("Close", "Fermer", "Cerrar")}
-              className="border border-border bg-background/85 p-2 focus-ppp"
+              aria-label={t("Close", "Fermer")}
+              className="border border-border bg-background/85 p-2 focus-pita"
             >
               <X className="h-4 w-4" />
             </button>
@@ -158,9 +120,7 @@ export function ItemSheet({
 
           <p className="mt-4 flex items-baseline gap-2">
             <span className="font-display text-3xl leading-none text-accent">
-              {item.price !== null
-                ? `$${item.price.toFixed(2)}`
-                : t("See price", "Voir le prix", "Ver precio")}
+              {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
             </span>
             {item.compareAtPrice != null && item.price !== null && (
               <span className="text-sm text-muted-foreground line-through">
@@ -170,11 +130,7 @@ export function ItemSheet({
           </p>
           {item.price === null && (
             <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-              {t(
-                "Price not published for this item.",
-                "Prix non publié pour cet item.",
-                "Precio no publicado para este artículo.",
-              )}
+              {t("Price not published for this item.", "Prix non publié pour cet item.")}
             </p>
           )}
 
@@ -190,9 +146,9 @@ export function ItemSheet({
                     className={highlight ? "border border-primary bg-primary/5 p-3" : undefined}
                   >
                     <legend className="font-display text-lg uppercase leading-none">
-                      {optionLabel(group, lang)}
+                      {lang === "fr" ? group.labelFr : group.labelEn}
                       <span className="ml-2 align-middle font-sans text-[0.65rem] font-bold uppercase tracking-[0.2em] text-primary">
-                        {groupRule(group, lang)}
+                        {groupRule(group, lang === "fr")}
                       </span>
                     </legend>
                     <div className="mt-2 divide-y divide-border border border-border">
@@ -204,7 +160,7 @@ export function ItemSheet({
                             type="button"
                             aria-pressed={active}
                             onClick={() => setSelections((s) => toggleChoice(s, group, choice.id))}
-                            className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors focus-ppp ${
+                            className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors focus-pita ${
                               active ? "bg-primary/10" : "hover:bg-muted/50"
                             }`}
                           >
@@ -221,13 +177,13 @@ export function ItemSheet({
                               )}
                             </span>
                             <span className="min-w-0 flex-1 text-sm font-medium">
-                              {optionLabel(choice, lang)}
+                              {lang === "fr" ? choice.labelFr : choice.labelEn}
                             </span>
                             <span className="shrink-0 text-sm text-muted-foreground">
                               {choice.priceDelta !== null &&
                                 (choice.priceDelta > 0
                                   ? `+$${choice.priceDelta.toFixed(2)}`
-                                  : t("Included", "Inclus", "Incluido"))}
+                                  : t("Included", "Inclus"))}
                             </span>
                           </button>
                         );
@@ -240,44 +196,34 @@ export function ItemSheet({
                 <p className="text-xs text-muted-foreground">
                   {t(
                     "Some option prices are not published, so no surcharge is shown or added for them.",
-                    "Les options sans prix publié ne sont pas ajoutées au total.",
-                    "Las opciones sin precio publicado no se suman al total.",
+                    "Certains prix d'options ne sont pas publiés : aucun supplément n'est affiché ni ajouté pour eux.",
                   )}
                 </p>
               )}
             </div>
           )}
 
-          <label
-            htmlFor="ppp-item-notes"
-            className="mt-6 block text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground"
-          >
-            {t("Special instructions", "Instructions spéciales", "Instrucciones especiales")}
+          <label className="mt-6 block text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
+            {t("Special instructions", "Instructions spéciales")}
           </label>
           <textarea
-            id="ppp-item-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             maxLength={200}
-            placeholder={t(
-              "No pickles, extra sauce…",
-              "Sans cornichons, extra sauce…",
-              "Sin pepinillos, con más salsa…",
-            )}
-            className="mt-2 w-full resize-none border border-border bg-background px-3 py-2 text-sm focus-ppp"
+            placeholder={t("No pickles, extra sauce…", "Sans cornichons, extra sauce…")}
+            className="mt-2 w-full resize-none border border-border bg-background px-3 py-2 text-sm focus-pita"
           />
 
           {pairings.length > 0 && (
             <div className="mt-7">
               <h3 className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
-                {t("Complete your order", "Complétez votre commande", "Completa tu pedido")}
+                {t("Complete your order", "Complétez votre commande")}
               </h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t(
                   "One tap adds it to the same order.",
                   "Un seul geste l'ajoute à la même commande.",
-                  "Toca para agregarlo al mismo pedido.",
                 )}
               </p>
               <ul className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
@@ -287,22 +233,22 @@ export function ItemSheet({
                       <button
                         type="button"
                         onClick={() => onSelectItem?.(p)}
-                        className="block w-full text-left focus-ppp"
+                        className="block w-full text-left focus-pita"
                       >
                         <MenuImage
                           src={p.image}
-                          alt={localizedName(p, lang)}
+                          alt={lang === "fr" ? p.nameFr : p.nameEn}
                           variant="hero"
                           className="h-20 w-full"
                         />
                         <span className="block px-2 py-2">
                           <span className="line-clamp-2 block font-display text-sm uppercase leading-tight">
-                            {localizedName(p, lang)}
+                            {lang === "fr" ? p.nameFr : p.nameEn}
                           </span>
                           <span className="mt-1 block font-display text-sm leading-none text-accent">
                             {p.price !== null
                               ? `$${p.price.toFixed(2)}`
-                              : t("See price", "Voir le prix", "Ver precio")}
+                              : t("See price", "Voir le prix")}
                           </span>
                         </span>
                       </button>
@@ -315,12 +261,12 @@ export function ItemSheet({
                           }
                           addToCart(p.id, 1, "", {});
                         }}
-                        className="press-tap flex w-full items-center justify-center gap-1 border-t border-border bg-primary py-1.5 font-display text-xs uppercase leading-none text-primary-foreground focus-ppp"
+                        className="press-tap flex w-full items-center justify-center gap-1 border-t border-border bg-primary py-1.5 font-display text-xs uppercase leading-none text-primary-foreground focus-pita"
                       >
                         <Plus className="h-3 w-3" />
                         {(p.modifierGroups ?? []).some((g) => g.required)
-                          ? t("Choose", "Choisir", "Elegir")
-                          : t("Add", "Ajouter", "Añadir")}
+                          ? t("Choose", "Choisir")
+                          : t("Add", "Ajouter")}
                       </button>
                     </div>
                   </li>
@@ -335,7 +281,7 @@ export function ItemSheet({
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">{orderAlternative.note}</p>
             <a
               href={orderAlternative.href}
-              className="bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               {orderAlternative.label}
             </a>
@@ -345,8 +291,8 @@ export function ItemSheet({
             <div className="flex items-center border border-border">
               <button
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                aria-label={t("Decrease quantity", "Diminuer la quantité", "Reducir cantidad")}
-                className="p-3 focus-ppp"
+                aria-label={t("Decrease quantity", "Diminuer la quantité")}
+                className="p-3 focus-pita"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -358,8 +304,8 @@ export function ItemSheet({
               </span>
               <button
                 onClick={() => setQty((q) => Math.min(20, q + 1))}
-                aria-label={t("Increase quantity", "Augmenter la quantité", "Aumentar cantidad")}
-                className="p-3 focus-ppp"
+                aria-label={t("Increase quantity", "Augmenter la quantité")}
+                className="p-3 focus-pita"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -393,16 +339,15 @@ export function ItemSheet({
                 onClose();
               }}
               aria-disabled={missing.length > 0}
-              className="flex-1 bg-primary px-5 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+              className="flex-1 bg-primary px-5 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
               style={missing.length > 0 ? undefined : { boxShadow: "var(--shadow-glow)" }}
             >
               {missing.length > 0
                 ? t(
-                    `Choose ${missing[0]!.labelEn}`,
+                    `Choose ${lang === "fr" ? missing[0]!.labelFr : missing[0]!.labelEn}`,
                     `Choisissez ${missing[0]!.labelFr.toLowerCase()}`,
-                    `Elige una opción para ${optionLabel(missing[0]!, lang).toLowerCase()}`,
                   )
-                : t("Add to order", "Ajouter à la commande", "Añadir al pedido")}
+                : t("Add to order", "Ajouter à la commande")}
               {missing.length === 0 && unitPrice !== null && ` · $${(unitPrice * qty).toFixed(2)}`}
             </button>
           </div>

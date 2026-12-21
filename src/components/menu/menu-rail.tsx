@@ -74,7 +74,7 @@ export function MenuRail({
               onClick={() => nudge(-1)}
               disabled={!edges.start}
               aria-label="Scroll left"
-              className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp disabled:opacity-30"
+              className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-pita disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -83,7 +83,7 @@ export function MenuRail({
               onClick={() => nudge(1)}
               disabled={!edges.end}
               aria-label="Scroll right"
-              className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-ppp disabled:opacity-30"
+              className="border border-border p-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-pita disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

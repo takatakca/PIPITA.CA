@@ -17,7 +17,7 @@ export function AddressAutocomplete({
       <input
         {...props}
         autoComplete="street-address"
-        className="mt-1.5 h-12 w-full border border-border bg-background px-3 text-sm outline-none focus-ppp"
+        className="mt-1.5 h-12 w-full border border-border bg-background px-3 text-sm outline-none focus-pita"
       />
       {hint && <span className="mt-1 block text-[0.65rem] text-muted-foreground">{hint}</span>}
     </label>

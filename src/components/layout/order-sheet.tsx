@@ -1,103 +1,35 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, Bike, MapPin, Phone, ShoppingBag, Sparkles, X } from "lucide-react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
-import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePita, useSelectedLocation } from "@/context/pita-store";
 import { orderChannels } from "@/lib/channels";
 import { useBrand, useOrderingChannels } from "@/context/brand";
 import { brandPhone } from "@/config/brands";
-import { canOrder, type RestaurantLocation } from "@/config/locations";
 import { trackExternalOrder } from "@/lib/analytics";
-import { locationLabel } from "@/lib/location-hours";
 import { startOrder } from "@/lib/order";
-import { useDialogKeyboard } from "@/lib/use-dialog-keyboard";
-
-function LocalOptions({ restaurant }: { restaurant: RestaurantLocation }) {
-  const { closeOrderSheet, openLocationSheet, t, lang } = usePPP();
-  const dialog = useRef<HTMLDivElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  useDialogKeyboard(true, closeOrderSheet, dialog, close);
-  return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center bg-background/85 backdrop-blur-sm sm:items-center">
-      <div
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={restaurant.neighborhood}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-border bg-card p-5 promo-in"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-2xl uppercase leading-none">
-            {restaurant.neighborhood}
-          </h2>
-          <button
-            type="button"
-            ref={close}
-            onClick={closeOrderSheet}
-            aria-label={t("Close", "Fermer", "Cerrar")}
-            className="border border-border p-3 focus-ppp"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <p className="mt-2 text-sm">{locationLabel(restaurant, lang)}</p>
-        <p className="mt-2 text-sm">
-          {t(
-            "This location does not accept direct orders on this site.",
-            "Cette succursale ne prend pas de commandes directes sur ce site.",
-            "Esta sucursal no acepta pedidos directos en este sitio.",
-          )}
-        </p>
-        <Link
-          to="/locations/$slug"
-          params={{ slug: restaurant.slug }}
-          onClick={closeOrderSheet}
-          className="mt-5 block bg-primary px-4 py-3 text-center font-display text-xl uppercase leading-tight text-primary-foreground focus-ppp"
-        >
-          {t("Restaurant details", "Infos du restaurant", "Datos del restaurante")}
-        </Link>
-        <button
-          type="button"
-          onClick={() => {
-            closeOrderSheet();
-            openLocationSheet();
-          }}
-          className="mt-2 w-full border border-border px-4 py-3 focus-ppp"
-        >
-          {t("Choose another location", "Choisir une autre succursale", "Elegir otra sucursal")}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /**
  * "Order your way" — one place that ranks direct ordering above every
  * marketplace, with phone ordering kept as a first-class fallback.
  */
-export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation }) {
+export function OrderSheet() {
   const { orderSheetOpen, closeOrderSheet, mode, setMode, openLocationSheet, locationId, t, lang } =
-    usePPP();
+    usePita();
   const brand = useBrand();
-  // PPP's own store links on pppmtl.com; the brand's live store pages on a franchise domain.
+  // Pi Pita's own store links on pipita.ca; the brand's live store pages on a franchise domain.
   const orderingChannels = useOrderingChannels(lang);
   const location = useSelectedLocation();
-  const selectedLocation = useSelectedRestaurantLocation();
-  const restaurant = pageLocation ?? selectedLocation;
   const navigate = useNavigate();
   const [addressOpen, setAddressOpen] = useState(false);
   const [address, setAddress] = useState<string | null>(null);
   if (!orderSheetOpen) return null;
-  // The legacy menu location can still be NDG when the visitor picked a different storefront.
-  if (brand.id === "ppp" && !canOrder(restaurant)) {
-    return <LocalOptions restaurant={restaurant} />;
-  }
 
   const channels = orderChannels(location, mode);
   const direct = channels.find((c) => c.id === "direct");
-  const pppPhone = channels.find((c) => c.id === "phone");
+  const pitaPhone = channels.find((c) => c.id === "phone");
   const phone =
-    brand.id === "ppp" ? pppPhone : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
+    brand.id === "pipita" ? pitaPhone : { ...pitaPhone, href: `tel:${brandPhone(brand).e164}` };
 
   const beginDirect = () => {
     const result = startOrder({ locationId, mode, channel: "direct" });
@@ -124,7 +56,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
           <button
             onClick={closeOrderSheet}
             aria-label={t("Close", "Fermer")}
-            className="border border-border p-2 focus-ppp"
+            className="border border-border p-2 focus-pita"
           >
             <X className="h-4 w-4" />
           </button>
@@ -147,7 +79,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
                   if (m === "delivery") setAddressOpen(true);
                 }}
                 aria-pressed={mode === m}
-                className={`lift-btn flex flex-col items-start gap-2 border p-4 text-left focus-ppp ${
+                className={`lift-btn flex flex-col items-start gap-2 border p-4 text-left focus-pita ${
                   mode === m ? "border-primary" : "border-border"
                 }`}
               >
@@ -180,7 +112,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
 
           <button
             onClick={() => (mode === "delivery" ? setAddressOpen(true) : openLocationSheet())}
-            className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp"
+            className="mt-2 flex w-full items-center gap-2 border border-dashed border-border px-4 py-2.5 text-left text-[0.62rem] font-bold uppercase tracking-widest text-muted-foreground focus-pita"
           >
             <MapPin className="h-3.5 w-3.5 text-primary" />
             <span className="truncate">
@@ -195,12 +127,12 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
 
           <button
             onClick={beginDirect}
-            className="mt-4 flex w-full items-center justify-between bg-primary px-5 py-4 text-left focus-ppp"
+            className="mt-4 flex w-full items-center justify-between bg-primary px-5 py-4 text-left focus-pita"
             style={{ boxShadow: "var(--shadow-glow)" }}
           >
             <span>
               <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
-                {t("Order direct with PPP", "Commander direct avec PPP")}
+                {t("Order direct with Pi Pita", "Commander direct avec Pi Pita")}
               </span>
               <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
                 {t("Best price · earn points", "Meilleur prix · gagnez des points")}
@@ -211,8 +143,8 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
           {direct?.href === null && (
             <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
               {t(
-                "Direct checkout opens in the PPP menu below.",
-                "La commande directe s'ouvre dans le menu PPP ci-dessous.",
+                "Direct checkout opens in the Pi Pita menu below.",
+                "La commande directe s'ouvre dans le menu Pi Pita ci-dessous.",
               )}
             </p>
           )}
@@ -220,7 +152,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
           {phone?.href && (
             <a
               href={phone.href}
-              className="mt-3 flex items-center gap-3 border border-border px-5 py-3.5 focus-ppp hover:border-primary"
+              className="mt-3 flex items-center gap-3 border border-border px-5 py-3.5 focus-pita hover:border-primary"
             >
               <Phone className="h-4 w-4 text-primary" />
               <span className="font-display text-lg uppercase leading-none">
@@ -241,7 +173,7 @@ export function OrderSheet({ pageLocation }: { pageLocation?: RestaurantLocation
                   rel="noopener noreferrer"
                   onClick={() => trackExternalOrder(c.id)}
                   aria-label={`${c.labelEn} — ${c.name}`}
-                  className="press-tap group flex h-full flex-col gap-3 border border-border p-3 transition-all hover:-translate-y-0.5 hover:border-primary focus-ppp"
+                  className="press-tap group flex h-full flex-col gap-3 border border-border p-3 transition-all hover:-translate-y-0.5 hover:border-primary focus-pita"
                 >
                   <img
                     src={c.logo ?? ""}

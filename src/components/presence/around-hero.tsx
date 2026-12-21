@@ -1,7 +1,7 @@
 import storefrontNight from "@/assets/storefront-night.jpg";
 import { PlatformMark } from "@/components/presence/platform-mark";
 import { usePointerDepth } from "@/components/motion/reveal";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { presenceCounts } from "@/config/presence-directory";
 
 /**
@@ -9,7 +9,7 @@ import { presenceCounts } from "@/config/presence-directory";
  * registry so they can never drift from what the page actually renders.
  */
 export function AroundHero() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const counts = presenceCounts();
   const { containerRef, layer } = usePointerDepth(8);
 
@@ -26,19 +26,19 @@ export function AroundHero() {
     <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
       <div className="min-w-0">
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-          {t("PPP around the web", "PPP partout sur le web")}
+          {t("Pi Pita around the web", "Pi Pita partout sur le web")}
         </p>
         <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] sm:text-7xl">
           {t("Real places.", "Vrais endroits.")}
           <br />
           {t("Real reviews.", "Vrais avis.")}
           <br />
-          <span className="text-flame">{t("Real PPP.", "Vrai PPP.")}</span>
+          <span className="text-flame">{t("Real Pi Pita.", "Vrai Pi Pita.")}</span>
         </h1>
         <p className="mt-4 max-w-lg text-sm text-muted-foreground">
           {t(
-            "People find PPP in more than one place. Here are the profiles, reviews and ordering pages that are actually ours — plus where the very first PPP kitchen lives on in the record.",
-            "On trouve PPP à plus d'un endroit. Voici nos vrais profils, avis et pages de commande — et l'endroit où la toute première cuisine PPP demeure inscrite en ligne.",
+            "People find Pi Pita in more than one place. Here are the profiles, reviews and ordering pages that are actually ours — plus where the very first Pi Pita kitchen lives on in the record.",
+            "On trouve Pi Pita à plus d'un endroit. Voici nos vrais profils, avis et pages de commande — et l'endroit où la toute première cuisine Pi Pita demeure inscrite en ligne.",
           )}
         </p>
 
@@ -46,12 +46,13 @@ export function AroundHero() {
           {stats.map((s) => (
             <div
               key={s.label}
-              className="flex flex-col border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
+              className="border-l border-border pl-3 first:border-l-0 first:pl-0 sm:pl-4"
             >
-              <dt className="order-2 mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="font-display text-4xl leading-none">{s.value}</dd>
+              <p className="mt-1 text-[0.55rem] font-bold uppercase tracking-[0.25em] text-muted-foreground">
                 {s.label}
-              </dt>
-              <dd className="order-1 font-display text-4xl leading-none">{s.value}</dd>
+              </p>
             </div>
           ))}
         </dl>
@@ -62,8 +63,8 @@ export function AroundHero() {
           <img
             src={storefrontNight}
             alt={t(
-              "The PPP Pizzeria storefront in Notre-Dame-de-Grâce at night",
-              "La devanture de PPP Pizzeria à Notre-Dame-de-Grâce, le soir",
+              "The Pi Pita storefront in Notre-Dame-de-Grâce at night",
+              "La devanture de Pi Pita à Notre-Dame-de-Grâce, le soir",
             )}
             loading="eager"
             decoding="async"

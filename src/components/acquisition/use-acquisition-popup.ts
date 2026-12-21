@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { backendEnabled } from "@/lib/customer/repositories";
 
-const DISMISSED_KEY = "ppp.welcome.dismissed.v1";
+const DISMISSED_KEY = "pita.welcome.dismissed.v1";
 /** Survives the session so a second visit gets the returning-customer wording. */
-const SEEN_KEY = "ppp.welcome.seen.v1";
+const SEEN_KEY = "pita.welcome.seen.v1";
 
 /** Routes where a welcome interruption would get in the customer's way (and staff screens: the kitchen tablet). */
 const SUPPRESSED = [
@@ -42,7 +42,7 @@ function isReturningVisitor() {
 }
 
 export function useAcquisitionPopup() {
-  const { searchOpen, locationSheetOpen, orderSheetOpen, cartOpen } = usePPP();
+  const { searchOpen, locationSheetOpen, orderSheetOpen, cartOpen } = usePita();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
   const [navCount, setNavCount] = useState(0);

@@ -61,11 +61,11 @@ describe("MontrealHub phone orders", () => {
   beforeEach(() => {
     calls.created.length = 0;
     calls.submitted.length = 0;
-    process.env["PPP_ORDER_ACCESS_SECRET"] = "s".repeat(40);
+    process.env["PIPITA_ORDER_ACCESS_SECRET"] = "s".repeat(40);
   });
 
   it("refuses to take an order without the signing key", async () => {
-    delete process.env["PPP_ORDER_ACCESS_SECRET"];
+    delete process.env["PIPITA_ORDER_ACCESS_SECRET"];
     const result = await mobilePlace(input, "app:x");
     expect(result.ok).toBe(false);
     expect(result.error?.code).toBe("provider_unavailable");

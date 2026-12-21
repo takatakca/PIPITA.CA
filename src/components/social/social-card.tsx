@@ -1,7 +1,7 @@
 import { Facebook, Instagram } from "lucide-react";
 import type { SocialPost } from "@/config/social-feed";
 import { TikTokIcon, GoogleGlyph } from "@/components/brand/social-icons";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 
 const sourceMeta = {
   instagram: { name: "Instagram", Icon: Instagram },
@@ -11,13 +11,13 @@ const sourceMeta = {
 } as const;
 
 /**
- * One social card. PPP-authored content is always labelled "From PPP" /
- * "De PPP" and never wears a platform badge — only a real platform post
+ * One social card. Pi Pita-authored content is always labelled "From Pi Pita" /
+ * "De Pi Pita" and never wears a platform badge — only a real platform post
  * (`provenance: "platform"`) shows the platform icon. Renders as a link only
  * when a real destination exists.
  */
 export function SocialCard({ post }: { post: SocialPost }) {
-  const { lang, t } = usePPP();
+  const { lang, t } = usePita();
   const caption = lang === "fr" ? post.captionFr : post.captionEn;
   const meta = post.source !== "curated" ? sourceMeta[post.source] : null;
 
@@ -39,9 +39,9 @@ export function SocialCard({ post }: { post: SocialPost }) {
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
-        {post.provenance === "ppp" ? (
+        {post.provenance === "pipita" ? (
           <span className="absolute left-2 top-2 inline-flex items-center bg-background/85 px-2 py-1 text-[0.55rem] font-bold uppercase tracking-widest text-primary backdrop-blur">
-            {t("From PPP", "De PPP")}
+            {t("From Pi Pita", "De Pi Pita")}
           </span>
         ) : meta ? (
           <span className="absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center bg-background/85 text-primary backdrop-blur">

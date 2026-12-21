@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, MapPin } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { openLocations } from "@/config/locations";
 
 /**
@@ -8,7 +8,7 @@ import { openLocations } from "@/config/locations";
  * customer to one store — switching is always available.
  */
 export function LocationPreference({ className = "" }: { className?: string }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [preferredId, setPreferredId] = useState<string | null>(openLocations[0]?.id ?? null);
 
   return (
@@ -21,8 +21,8 @@ export function LocationPreference({ className = "" }: { className?: string }) {
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
         {t(
-          "Pick the PPP kitchen you order from most. You can switch any time.",
-          "Choisissez la cuisine PPP où vous commandez le plus souvent. Vous pouvez changer en tout temps.",
+          "Pick the Pi Pita kitchen you order from most. You can switch any time.",
+          "Choisissez la cuisine Pi Pita où vous commandez le plus souvent. Vous pouvez changer en tout temps.",
         )}
       </p>
       <ul className="mt-3 grid gap-1.5">
@@ -34,7 +34,7 @@ export function LocationPreference({ className = "" }: { className?: string }) {
                 type="button"
                 onClick={() => setPreferredId(loc.id)}
                 aria-pressed={active}
-                className={`press-tap flex w-full items-center justify-between gap-3 border px-4 py-3 text-left focus-ppp ${
+                className={`press-tap flex w-full items-center justify-between gap-3 border px-4 py-3 text-left focus-pita ${
                   active ? "border-primary bg-primary/5" : "border-border"
                 }`}
               >

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { getDiscountedItems } from "@/lib/promotions";
 import { localizedName } from "@/lib/search";
 
@@ -9,7 +9,7 @@ import { localizedName } from "@/lib/search";
  * fully static under prefers-reduced-motion (handled globally by .marquee-track).
  */
 export function PromoTicker() {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const [paused, setPaused] = useState(false);
   const deals = getDiscountedItems(locationId, 6);
 
@@ -57,7 +57,7 @@ export function PromoTicker() {
             : t("Pause promo ticker", "Mettre en pause")
         }
         aria-pressed={paused}
-        className="press-tap flex shrink-0 items-center justify-center border-l border-primary-foreground/20 bg-primary px-2.5 py-1.5 text-primary-foreground focus-ppp"
+        className="press-tap flex shrink-0 items-center justify-center border-l border-primary-foreground/20 bg-primary px-2.5 py-1.5 text-primary-foreground focus-pita"
       >
         {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
       </button>

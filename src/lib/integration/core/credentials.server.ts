@@ -34,7 +34,7 @@ export const INTEGRATION_ENV_KEYS = [
   /** "test" while using Uber Direct test credentials (labels quotes as test); empty for live. */
   "UBER_DIRECT_ENV",
   /** Optional saved list of the restaurant's own drivers: "Name:+15145550100;Name 2:+15145550101". */
-  "PPP_OWN_DRIVERS",
+  "PIPITA_OWN_DRIVERS",
   /** Optional override of the SkipTheDishes restaurant portal link shown on the dispatch screen. */
   "SKIP_PORTAL_URL",
 ] as const;

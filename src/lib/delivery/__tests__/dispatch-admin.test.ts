@@ -28,7 +28,7 @@ function signedSession(): string {
 beforeEach(() => {
   clearCourierEnv();
   resetOrderStoreForTests();
-  stubEnv({ PPP_ADMIN_ACCESS_TOKEN: ACCESS, PPP_ADMIN_SESSION_SECRET: SIGNING, ...DD_ENV });
+  stubEnv({ PIPITA_ADMIN_ACCESS_TOKEN: ACCESS, PIPITA_ADMIN_SESSION_SECRET: SIGNING, ...DD_ENV });
   cookie.value = undefined;
 });
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 import { ProductCard } from "@/components/menu/product-card";
@@ -12,7 +12,7 @@ import type { MenuItem } from "@/data/menu";
  * rendered as a grid of product cards — the same grammar as the menu page.
  */
 export function CategoryExplorer() {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const categories = menuRepository.getCategories(locationId);
   const [catId, setCatId] = useState(categories[0]?.id ?? "");
   const [active, setActive] = useState<MenuItem | null>(null);
@@ -35,7 +35,7 @@ export function CategoryExplorer() {
           </div>
           <Link
             to="/menu"
-            className="shrink-0 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-ppp"
+            className="shrink-0 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-accent focus-pita"
           >
             {t("Full menu", "Menu complet")}
           </Link>
@@ -47,7 +47,7 @@ export function CategoryExplorer() {
               key={c.id}
               type="button"
               onClick={() => setCatId(c.id)}
-              className={`press-tap shrink-0 whitespace-nowrap border px-3 py-1.5 font-display text-xs uppercase leading-none transition-colors focus-ppp ${
+              className={`press-tap shrink-0 whitespace-nowrap border px-3 py-1.5 font-display text-xs uppercase leading-none transition-colors focus-pita ${
                 c.id === current.id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:text-foreground"

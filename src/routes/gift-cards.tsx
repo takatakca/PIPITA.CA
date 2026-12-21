@@ -1,30 +1,30 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Gift, Mail, Store, Check } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { usePPP } from "@/context/ppp-store";
-import { pppBusiness } from "@/config/business";
+import { usePita } from "@/context/pita-store";
+import { pitaBusiness } from "@/config/business";
 import { canonicalUrl } from "@/config/site";
-import { PPPLogo } from "@/components/brand/ppp-logo";
+import { PitaLogo } from "@/components/brand/pita-logo";
 
 export const Route = createFileRoute("/gift-cards")({
   head: () => ({
     meta: [
-      { title: "PPP Gift Cards | Notre-Dame-de-Grâce, Montréal" },
+      { title: "Pi Pita Gift Cards | Notre-Dame-de-Grâce, Montréal" },
       {
         name: "description",
         content:
-          "Preview PPP Pizzeria NDG gift cards. Online checkout is not yet available; contact the restaurant to confirm current purchase and redemption options.",
+          "Preview Pi Pita NDG gift cards. Online checkout is not yet available; contact the restaurant to confirm current purchase and redemption options.",
       },
-      { property: "og:title", content: "PPP Gift Cards | NDG Montréal" },
+      { property: "og:title", content: "Pi Pita Gift Cards | NDG Montréal" },
       {
         property: "og:description",
-        content: "PPP Pizzeria gift-card preview and restaurant purchase information.",
+        content: "Pi Pita gift-card preview and restaurant purchase information.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/gift-cards")({
 const AMOUNTS = [25, 50, 75, 100, 150];
 
 function GiftCards() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [amount, setAmount] = useState(50);
   const [custom, setCustom] = useState("");
   const [to, setTo] = useState("");
@@ -48,21 +48,21 @@ function GiftCards() {
 
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="pt-14 lg:pt-24">
         <section className="border-b border-border bg-card/40">
           <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 sm:py-12">
             <p className="flex items-center gap-1.5 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
               <Gift className="h-3.5 w-3.5" />
-              {t("PPP gift cards", "Cartes-cadeaux PPP")}
+              {t("Pi Pita gift cards", "Cartes-cadeaux Pi Pita")}
             </p>
             <h1 className="mt-1 font-display text-4xl uppercase leading-none sm:text-7xl">
               {t("Give the whole kitchen", "Offrez toute la cuisine")}
             </h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               {t(
-                "Discover PPP Pizzeria gift cards. Online purchase and delivery are not active yet; ask our team about current options.",
-                "Découvrez les cartes-cadeaux PPP Pizzeria. L’achat et l’envoi en ligne ne sont pas encore actifs; renseignez-vous auprès de notre équipe.",
+                "Discover Pi Pita gift cards. Online purchase and delivery are not active yet; ask our team about current options.",
+                "Découvrez les cartes-cadeaux Pi Pita. L’achat et l’envoi en ligne ne sont pas encore actifs; renseignez-vous auprès de notre équipe.",
               )}
             </p>
           </div>
@@ -78,9 +78,9 @@ function GiftCards() {
               />
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-8">
                 <div className="flex items-center gap-2">
-                  <PPPLogo variant="account" className="h-12" />
+                  <PitaLogo variant="account" className="h-12" />
                   <span className="font-display text-xl uppercase leading-none tracking-wide">
-                    PPP Pizzeria
+                    Pi Pita
                   </span>
                 </div>
                 <div>
@@ -91,7 +91,7 @@ function GiftCards() {
                     ${value.toFixed(2)}
                   </p>
                   <p className="mt-2 break-words text-xs uppercase tracking-widest text-muted-foreground">
-                    {to ? t(`For ${to}`, `Pour ${to}`) : pppBusiness.address.line1}
+                    {to ? t(`For ${to}`, `Pour ${to}`) : pitaBusiness.address.line1}
                   </p>
                   {from && (
                     <p className="mt-1 break-words text-xs text-muted-foreground">
@@ -155,8 +155,8 @@ function GiftCards() {
               className="mt-3 border border-border bg-background p-3 text-sm text-muted-foreground"
             >
               {t(
-                "Preview only. No payment is collected and no gift card is sent. Please contact PPP to confirm available gift cards.",
-                "Aperçu seulement. Aucun paiement n’est perçu et aucune carte n’est envoyée. Communiquez avec PPP pour confirmer les cartes disponibles.",
+                "Preview only. No payment is collected and no gift card is sent. Please contact Pi Pita to confirm available gift cards.",
+                "Aperçu seulement. Aucun paiement n’est perçu et aucune carte n’est envoyée. Communiquez avec Pi Pita pour confirmer les cartes disponibles.",
               )}
             </p>
             <p className="mt-4 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
@@ -172,7 +172,7 @@ function GiftCards() {
                     setAmount(a);
                     setCustom("");
                   }}
-                  className={`press-tap border px-4 py-2 font-display text-lg leading-none transition-colors focus-ppp ${
+                  className={`press-tap border px-4 py-2 font-display text-lg leading-none transition-colors focus-pita ${
                     !custom && amount === a
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border text-muted-foreground hover:text-foreground"
@@ -187,7 +187,7 @@ function GiftCards() {
                 inputMode="numeric"
                 placeholder={t("Other", "Autre")}
                 aria-label={t("Custom amount", "Montant personnalisé")}
-                className="w-24 border border-border bg-background px-3 py-2 text-sm focus-ppp"
+                className="w-24 border border-border bg-background px-3 py-2 text-sm focus-pita"
               />
             </div>
 
@@ -200,7 +200,7 @@ function GiftCards() {
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
                   maxLength={40}
-                  className="mt-1.5 w-full border border-border bg-background px-3 py-2 text-sm focus-ppp"
+                  className="mt-1.5 w-full border border-border bg-background px-3 py-2 text-sm focus-pita"
                 />
               </label>
               <label className="block">
@@ -211,7 +211,7 @@ function GiftCards() {
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
                   maxLength={40}
-                  className="mt-1.5 w-full border border-border bg-background px-3 py-2 text-sm focus-ppp"
+                  className="mt-1.5 w-full border border-border bg-background px-3 py-2 text-sm focus-pita"
                 />
               </label>
             </div>
@@ -225,30 +225,30 @@ function GiftCards() {
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 maxLength={200}
-                className="mt-1.5 w-full resize-none border border-border bg-background px-3 py-2 text-sm focus-ppp"
+                className="mt-1.5 w-full resize-none border border-border bg-background px-3 py-2 text-sm focus-pita"
               />
             </label>
 
             <a
-              href={pppBusiness.phone.href}
-              className="mt-5 flex w-full items-center justify-center bg-primary px-4 py-3.5 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+              href={pitaBusiness.phone.href}
+              className="mt-5 flex w-full items-center justify-center bg-primary px-4 py-3.5 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
               style={{ boxShadow: "var(--shadow-glow)" }}
             >
-              {t("Call PPP for availability", "Appeler PPP pour la disponibilité")}
+              {t("Call Pi Pita for availability", "Appeler Pi Pita pour la disponibilité")}
             </a>
             <p className="mt-3 text-center text-sm text-muted-foreground">
               {t(
                 "No online purchase is submitted. Call the restaurant to confirm the options and terms.",
                 "Aucun achat en ligne n'est envoyé. Appelez le restaurant pour confirmer les options et les conditions.",
               )}{" "}
-              <a href={pppBusiness.phone.href} className="text-accent underline focus-ppp">
-                {pppBusiness.phone.display}
+              <a href={pitaBusiness.phone.href} className="text-accent underline focus-pita">
+                {pitaBusiness.phone.display}
               </a>
             </p>
           </div>
         </div>
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />

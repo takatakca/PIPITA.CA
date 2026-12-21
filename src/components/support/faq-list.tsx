@@ -1,27 +1,24 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { faqCategories, faqEntries, type FaqCategory } from "@/data/support";
-import { piPitaFaqEntries } from "@/data/pipita-faq";
-import { useBrand } from "@/context/brand";
 
 export function FaqList() {
-  const { t, lang } = usePPP();
-  const entries = useBrand().id === "pipita" ? piPitaFaqEntries : faqEntries;
+  const { t, lang } = usePita();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FaqCategory | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return entries.filter((f) => {
+    return faqEntries.filter((f) => {
       if (category !== "all" && f.category !== category) return false;
       if (!q) return true;
       const hay =
         `${f.questionEn} ${f.questionFr} ${f.answerEn} ${f.answerFr} ${f.tags.join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [query, category, entries]);
+  }, [query, category]);
 
   return (
     <div>
@@ -40,7 +37,7 @@ export function FaqList() {
         <button
           type="button"
           onClick={() => setCategory("all")}
-          className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-ppp ${
+          className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-pita ${
             category === "all"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border text-muted-foreground hover:text-foreground"
@@ -53,7 +50,7 @@ export function FaqList() {
             key={c.id}
             type="button"
             onClick={() => setCategory(c.id)}
-            className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-ppp ${
+            className={`press-tap border px-3 py-1.5 font-display text-xs uppercase leading-none focus-pita ${
               category === c.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground"
@@ -78,7 +75,7 @@ export function FaqList() {
                 type="button"
                 onClick={() => setOpenId(open ? null : f.id)}
                 aria-expanded={open}
-                className="press-tap flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left focus-ppp"
+                className="press-tap flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left focus-pita"
               >
                 <span className="font-display text-sm uppercase leading-tight sm:text-base">
                   {lang === "fr" ? f.questionFr : f.questionEn}

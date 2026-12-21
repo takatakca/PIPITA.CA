@@ -1,7 +1,7 @@
 /**
- * PROVIDER <-> PPP MENU MAPPING TABLES
+ * PROVIDER <-> Pi Pita MENU MAPPING TABLES
  *
- * Provider ids can change; PPP ids are permanent because they appear in
+ * Provider ids can change; Pi Pita ids are permanent because they appear in
  * customer links, favourites, order history and SEO. So we never let a
  * provider id become the customer-facing id: we map it.
  *
@@ -10,8 +10,8 @@
  */
 
 export interface CategoryMapping {
-  /** Permanent PPP category id, e.g. "cat-pizza". */
-  pppCategoryId: string;
+  /** Permanent Pi Pita category id, e.g. "cat-pizza". */
+  pitaCategoryId: string;
   /** Provider category ref_id. Null = not mapped yet. */
   providerCategoryRef: string | null;
   /** Provider wording, kept for operators only — never shown to customers. */
@@ -19,8 +19,8 @@ export interface CategoryMapping {
 }
 
 export interface ProductMapping {
-  /** Permanent PPP product id (slug used in customer URLs). */
-  pppProductId: string;
+  /** Permanent Pi Pita product id (slug used in customer URLs). */
+  pitaProductId: string;
   /** Provider product ref_id. Null = not mapped yet. */
   providerProductRef: string | null;
   /** Store this mapping belongs to; null = applies to every store. */
@@ -28,15 +28,15 @@ export interface ProductMapping {
 }
 
 export interface ModifierMapping {
-  pppModifierId: string;
+  pitaModifierId: string;
   providerModifierRef: string | null;
-  /** Modifier group this option belongs to, PPP-side. */
-  pppGroupId: string | null;
+  /** Modifier group this option belongs to, Pi Pita-side. */
+  pitaGroupId: string | null;
 }
 
 /**
- * PPP category registry with room for the provider's own naming.
- * Example: Food Hub "Fast Food" -> PPP "Combos". Operators edit the
+ * Pi Pita category registry with room for the provider's own naming.
+ * Example: Food Hub "Fast Food" -> Pi Pita "Combos". Operators edit the
  * provider side; the customer side never moves.
  */
 export const categoryMappings: CategoryMapping[] = [
@@ -57,7 +57,7 @@ export const categoryMappings: CategoryMapping[] = [
   "cat-desserts",
   "cat-drinks",
   "cat-extras",
-].map((id) => ({ pppCategoryId: id, providerCategoryRef: null, providerLabel: null }));
+].map((id) => ({ pitaCategoryId: id, providerCategoryRef: null, providerLabel: null }));
 
 export const productMappings: ProductMapping[] = [];
 
@@ -65,39 +65,39 @@ export const modifierMappings: ModifierMapping[] = [];
 
 /* --------------------------------------------------------------- lookups */
 
-export function pppCategoryForProviderRef(ref: string): string | null {
-  return categoryMappings.find((m) => m.providerCategoryRef === ref)?.pppCategoryId ?? null;
+export function pitaCategoryForProviderRef(ref: string): string | null {
+  return categoryMappings.find((m) => m.providerCategoryRef === ref)?.pitaCategoryId ?? null;
 }
 
-export function providerRefForPppCategory(pppCategoryId: string): string | null {
+export function providerRefForPitaCategory(pitaCategoryId: string): string | null {
   return (
-    categoryMappings.find((m) => m.pppCategoryId === pppCategoryId)?.providerCategoryRef ?? null
+    categoryMappings.find((m) => m.pitaCategoryId === pitaCategoryId)?.providerCategoryRef ?? null
   );
 }
 
-export function pppProductForProviderRef(ref: string, locationId: string | null): string | null {
+export function pitaProductForProviderRef(ref: string, locationId: string | null): string | null {
   const scoped = productMappings.find(
     (m) => m.providerProductRef === ref && m.locationId === locationId,
   );
   const global = productMappings.find((m) => m.providerProductRef === ref && m.locationId === null);
-  return scoped?.pppProductId ?? global?.pppProductId ?? null;
+  return scoped?.pitaProductId ?? global?.pitaProductId ?? null;
 }
 
-export function providerRefForPppProduct(
-  pppProductId: string,
+export function providerRefForPitaProduct(
+  pitaProductId: string,
   locationId: string | null,
 ): string | null {
   const scoped = productMappings.find(
-    (m) => m.pppProductId === pppProductId && m.locationId === locationId,
+    (m) => m.pitaProductId === pitaProductId && m.locationId === locationId,
   );
   const global = productMappings.find(
-    (m) => m.pppProductId === pppProductId && m.locationId === null,
+    (m) => m.pitaProductId === pitaProductId && m.locationId === null,
   );
   return scoped?.providerProductRef ?? global?.providerProductRef ?? null;
 }
 
-export function pppModifierForProviderRef(ref: string): string | null {
-  return modifierMappings.find((m) => m.providerModifierRef === ref)?.pppModifierId ?? null;
+export function pitaModifierForProviderRef(ref: string): string | null {
+  return modifierMappings.find((m) => m.providerModifierRef === ref)?.pitaModifierId ?? null;
 }
 
 export interface MappingCoverage {

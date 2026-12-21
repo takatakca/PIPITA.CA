@@ -1,23 +1,36 @@
-import { useOrderHistory } from "@/components/order/use-order-history";
-import { OrderLoadState } from "@/components/order/order-load-state";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clock, Gift, Heart, LogOut, MapPin, Star, Trash2 } from "lucide-react";
 import { LocationPreference } from "@/components/account/location-preference";
 import { MarketingPreferencesPanel } from "@/components/account/marketing-preferences";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { useCustomerSession } from "@/lib/customer/session";
-import { pppBusiness } from "@/config/business";
+import { pitaBusiness } from "@/config/business";
 import type { RestaurantCustomer } from "@/lib/customer/types";
-import type { OrderView } from "@/lib/orders/orders.functions";
+import { listMyOrders, type OrderView } from "@/lib/orders/orders.functions";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
 
 export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) {
   const { t, tr, favourites, savedAddresses, removeFavourite, removeSavedAddress, reorderToCart } =
-    usePPP();
+    usePita();
   const { signOut } = useCustomerSession();
   const name = customer.preferredName ?? customer.firstName ?? customer.username ?? "";
-  const { orders, retry } = useOrderHistory(customer.id ?? null, customer.phone ?? null);
+  const [orders, setOrders] = useState<OrderView[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    listMyOrders({ data: { customerId: customer.id ?? null, phone: customer.phone ?? null } })
+      .then((result) => {
+        if (alive) setOrders(result.orders);
+      })
+      .catch(() => {
+        if (alive) setOrders([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [customer.id, customer.phone]);
 
   const favouriteItems = favourites
     .map((id) => menuRepository.getItem(id))
@@ -38,29 +51,29 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
     <>
       <section className="border border-border bg-primary p-6 sm:p-10">
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground/80">
-          PPP {pppBusiness.shortLocationName}
+          Pi Pita {pitaBusiness.shortLocationName}
         </p>
         <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] text-primary-foreground sm:text-7xl">
           {t("Hey", "Salut", "Hola")} {name}
         </h1>
         <p className="mt-3 max-w-xl text-sm text-primary-foreground/90">
           {t(
-            "Everything PPP knows about how you like to order, in one place.",
-            "Tout ce que PPP sait de vos habitudes de commande, au même endroit.",
-            "Todo lo que PPP sabe sobre cómo te gusta pedir, en un solo lugar.",
+            "Everything Pi Pita knows about how you like to order, in one place.",
+            "Tout ce que Pi Pita sait de vos habitudes de commande, au même endroit.",
+            "Todo lo que Pi Pita sabe sobre cómo te gusta pedir, en un solo lugar.",
           )}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link
             to="/order"
-            className="press-tap cta-glow bg-background px-6 py-3.5 font-display text-xl uppercase leading-none focus-ppp"
+            className="press-tap cta-glow bg-background px-6 py-3.5 font-display text-xl uppercase leading-none focus-pita"
           >
             {t("Start an order", "Commencer une commande", "Empezar un pedido")}
           </Link>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="press-tap inline-flex items-center gap-2 border border-primary-foreground/40 px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+            className="press-tap inline-flex items-center gap-2 border border-primary-foreground/40 px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
           >
             <LogOut className="h-4 w-4" />
             {t("Sign out", "Déconnexion", "Cerrar sesión")}
@@ -70,7 +83,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
 
       <section className="mt-2 border border-border bg-card p-5">
         <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-          {t("PPP Rewards", "Points PPP", "Recompensas PPP")}
+          {t("Pi Pita Rewards", "Points Pi Pita", "Recompensas Pi Pita")}
         </p>
         <h2 className="mt-1 font-display text-3xl uppercase leading-none">
           {t("Your rewards progress", "Votre progression", "Tu progreso de recompensas")}
@@ -79,9 +92,9 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
           <Star className="h-8 w-8 shrink-0 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             {t(
-              "No points yet. Order directly from PPP to start earning.",
-              "Aucun point pour l'instant. Commandez directement chez PPP pour en gagner.",
-              "Aún no hay puntos. Pide directamente en PPP para empezar a acumular.",
+              "No points yet. Order directly from Pi Pita to start earning.",
+              "Aucun point pour l'instant. Commandez directement chez Pi Pita pour en gagner.",
+              "Aún no hay puntos. Pide directamente en Pi Pita para empezar a acumular.",
             )}
           </p>
         </div>
@@ -94,9 +107,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
             <Clock className="h-5 w-5 text-primary" />
             <h2 className="font-display text-2xl uppercase leading-none">{tr("account.orders")}</h2>
           </div>
-          {orders === undefined || orders === "error" ? (
-            <OrderLoadState failed={orders === "error"} retry={retry} />
-          ) : orders.length > 0 ? (
+          {orders && orders.length > 0 ? (
             <ul className="mt-3 space-y-2">
               {orders.slice(0, 4).map((order) => (
                 <li
@@ -106,7 +117,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
                   <Link
                     to="/orders/$orderId"
                     params={{ orderId: order.id }}
-                    className="min-w-0 flex-1 focus-ppp"
+                    className="min-w-0 flex-1 focus-pita"
                   >
                     <p className="font-display text-lg uppercase leading-none">
                       #{order.orderNumber ?? order.id}
@@ -118,7 +129,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
                   <button
                     type="button"
                     onClick={() => handleReorder(order)}
-                    className="ml-3 border border-border px-3 py-2 text-[0.6rem] font-bold uppercase tracking-widest focus-ppp hover:border-primary"
+                    className="ml-3 border border-border px-3 py-2 text-[0.6rem] font-bold uppercase tracking-widest focus-pita hover:border-primary"
                   >
                     {tr("orders.reorder")}
                   </button>
@@ -159,7 +170,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
                   key={item.id}
                   className="flex items-center justify-between border border-border p-3"
                 >
-                  <Link to="/order" className="min-w-0 flex-1 focus-ppp">
+                  <Link to="/order" className="min-w-0 flex-1 focus-pita">
                     <p className="font-display text-lg uppercase leading-none">
                       {localizedName(item, "en")}
                     </p>
@@ -171,7 +182,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
                     type="button"
                     aria-label={tr("favourites.remove")}
                     onClick={() => removeFavourite(item.id)}
-                    className="ml-3 p-2 text-muted-foreground focus-ppp hover:text-destructive"
+                    className="ml-3 p-2 text-muted-foreground focus-pita hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -210,7 +221,7 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
                   <button
                     type="button"
                     onClick={() => removeSavedAddress(address.id)}
-                    className="mt-2 inline-flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground focus-ppp hover:text-destructive"
+                    className="mt-2 inline-flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground focus-pita hover:text-destructive"
                   >
                     <Trash2 className="h-3 w-3" />
                     {tr("addresses.remove")}
@@ -264,8 +275,8 @@ export function MemberDashboard({ customer }: { customer: RestaurantCustomer }) 
             <dd className="mt-1 font-display text-2xl uppercase">{name}</dd>
             <p className="mt-1 text-[0.7rem] text-muted-foreground">
               {t(
-                "Set once. Contact PPP Help to change it.",
-                "Défini une seule fois. Contactez l'aide PPP pour le modifier.",
+                "Set once. Contact Pi Pita Help to change it.",
+                "Défini une seule fois. Contactez l'aide Pi Pita pour le modifier.",
               )}
             </p>
           </div>

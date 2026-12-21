@@ -1,11 +1,9 @@
-import { phoneDigits } from "@/lib/orders/receipt-phone";
-import { localizedName } from "@/lib/search";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Bike, CreditCard, Landmark, Lock, Phone, ShoppingBag } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { GoogleButton } from "@/components/auth/google-button";
 import { DeliveryDetails } from "@/components/checkout/delivery-details";
@@ -27,9 +25,7 @@ import {
   missingClass,
 } from "@/components/checkout/styles";
 import { TipPicker } from "@/components/checkout/tip-picker";
-import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/context/ppp-store";
-import { useIsPPP } from "@/context/brand";
-import { canContinuePPPDirect } from "@/lib/ppp-checkout-location";
+import { usePita, useSelectedLocation } from "@/context/pita-store";
 import { placeOrder } from "@/lib/orders/orders.functions";
 import { useCustomerSession } from "@/lib/customer/session";
 import {
@@ -54,16 +50,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout | PPP Pizzeria NDG" },
+      { title: "Checkout | Pi Pita NDG" },
       {
         name: "description",
         content:
-          "Review your PPP order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
+          "Review your Pi Pita order, choose pickup or delivery and confirm your details before finishing your order with the Notre-Dame-de-Grâce kitchen.",
       },
-      { property: "og:title", content: "Checkout | PPP Pizzeria NDG" },
+      { property: "og:title", content: "Checkout | Pi Pita NDG" },
       {
         property: "og:description",
-        content: "Review your PPP order and confirm pickup or delivery details.",
+        content: "Review your Pi Pita order and confirm pickup or delivery details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -77,6 +73,7 @@ export const Route = createFileRoute("/checkout")({
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** Digits of a North American number, without the leading 1. */
+const phoneDigits = (v: string) => v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
 const formatPhone = (v: string) => {
   const d = phoneDigits(v);
   return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : v;
@@ -87,54 +84,6 @@ type Problem =
   "delivery_closed" | "address" | "outside" | "name" | "phone" | "email" | "email_needed";
 
 function CheckoutPage() {
-  const { selectedLocationId, locationId, openLocationSheet, t } = usePPP();
-  const isPPP = useIsPPP();
-  const selectedRestaurant = useSelectedRestaurantLocation();
-  if (canContinuePPPDirect(isPPP, selectedLocationId, locationId)) {
-    return <CheckoutForm />;
-  }
-
-  return (
-    <div className="min-h-dvh bg-background">
-      <PPPHeader />
-      <main className="mx-auto max-w-3xl px-4 pb-24 pt-24">
-        <h1 className="font-display text-4xl uppercase">
-          {t(
-            "Online ordering is not available here yet",
-            "La commande en ligne n’est pas encore offerte ici",
-            "Los pedidos en línea aún no están disponibles aquí",
-          )}
-        </h1>
-        <p className="mt-4 text-muted-foreground" role="status">
-          {t(
-            "Your basket has not been transferred to another restaurant. Choose its original kitchen or view the other locations.",
-            "Votre panier n’a pas été transféré à une autre succursale. Choisissez sa cuisine d’origine ou consultez les autres succursales.",
-            "Tu carrito no se ha transferido a otro restaurante. Elige su cocina original o consulta las otras sucursales.",
-          )}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={openLocationSheet}
-            className="bg-primary px-5 py-3 font-display text-lg uppercase text-primary-foreground focus-ppp"
-          >
-            {t("Choose another location", "Choisir une autre succursale", "Elegir otra sucursal")}
-          </button>
-          <Link
-            to="/locations"
-            className="border border-border px-5 py-3 font-display text-lg uppercase focus-ppp"
-          >
-            {t("View locations", "Voir les succursales", "Ver sucursales")}
-          </Link>
-        </div>
-      </main>
-      <PPPFooter pageLocation={selectedRestaurant} />
-      <LocationSheet />
-    </div>
-  );
-}
-
-function CheckoutForm() {
   const {
     cart,
     mode,
@@ -145,7 +94,7 @@ function CheckoutForm() {
     savedAddresses,
     addSavedAddress,
     clearCart,
-  } = usePPP();
+  } = usePita();
   const location = useSelectedLocation();
   const { accountsAvailable, customer } = useCustomerSession();
   const submitOrderFn = useServerFn(placeOrder);
@@ -407,8 +356,8 @@ function CheckoutForm() {
         return {
           id: line.lineId,
           quantity: line.quantity,
-          name: item ? localizedName(item, lang) : line.itemId,
-          options: selectionLabels(item, line.selections ?? {}, lang),
+          name: item ? (lang === "fr" ? item.nameFr : item.nameEn) : line.itemId,
+          options: selectionLabels(item, line.selections ?? {}, lang === "fr"),
           instructions: line.instructions ?? "",
           price: line.unitPrice === null ? null : line.unitPrice * line.quantity,
         };
@@ -425,7 +374,7 @@ function CheckoutForm() {
       onClick={() => void finishOrder()}
       disabled={submitting}
       className={cn(
-        "cta-motion w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp disabled:opacity-60",
+        "cta-motion w-full bg-primary px-5 py-4 font-display text-xl uppercase leading-none text-primary-foreground focus-pita disabled:opacity-60",
         extra,
       )}
       style={{ boxShadow: "var(--shadow-glow)" }}
@@ -441,11 +390,11 @@ function CheckoutForm() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-6xl px-4 pt-20 pb-36 sm:px-6 lg:pt-28 lg:pb-24">
         <Link
           to="/order"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {t("Back to menu", "Retour au menu", "Volver al menú")}
@@ -462,7 +411,7 @@ function CheckoutForm() {
             </p>
             <Link
               to="/order"
-              className="mt-5 inline-block bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
+              className="mt-5 inline-block bg-primary px-6 py-3.5 font-display text-lg uppercase leading-none text-primary-foreground focus-pita"
             >
               {t("Browse the menu", "Voir le menu", "Ver el menú")}
             </Link>
@@ -485,7 +434,7 @@ function CheckoutForm() {
                       aria-checked={mode === m}
                       onClick={() => setMode(m)}
                       className={cn(
-                        "flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest focus-ppp",
+                        "flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-widest focus-pita",
                         mode === m
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -549,7 +498,7 @@ function CheckoutForm() {
                   {accountsAvailable && !customer && (
                     <Link
                       to="/account/sign-in"
-                      className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-ppp"
+                      className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-pita"
                     >
                       {t(
                         "Have an account? Sign in",
@@ -574,7 +523,7 @@ function CheckoutForm() {
                     </span>
                     <a
                       href="/auth/signout?next=/checkout"
-                      className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-ppp"
+                      className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-pita"
                     >
                       {t("Sign out", "Se déconnecter", "Salir")}
                     </a>
@@ -707,7 +656,7 @@ function CheckoutForm() {
                           aria-checked={selected}
                           onClick={() => setPayWith(m)}
                           className={cn(
-                            "flex items-start gap-3 px-4 py-4 text-left focus-ppp",
+                            "flex items-start gap-3 px-4 py-4 text-left focus-pita",
                             selected
                               ? "border-2 border-primary"
                               : "border border-border hover:border-primary",
@@ -736,14 +685,14 @@ function CheckoutForm() {
                               <Lock className="mt-px h-3.5 w-3.5 shrink-0" />
                               {m === "card"
                                 ? t(
-                                    "On Clover's secure page, then you come back here. PPP never sees your card.",
-                                    "Sur la page sécurisée de Clover, puis vous revenez ici. PPP ne voit jamais votre carte.",
-                                    "En la página segura de Clover y vuelves aquí. PPP nunca ve tu tarjeta.",
+                                    "On Clover's secure page, then you come back here. Pi Pita never sees your card.",
+                                    "Sur la page sécurisée de Clover, puis vous revenez ici. Pi Pita ne voit jamais votre carte.",
+                                    "En la página segura de Clover y vuelves aquí. Pi Pita nunca ve tu tarjeta.",
                                   )
                                 : t(
-                                    "PPP sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.",
-                                    "PPP vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.",
-                                    "PPP te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.",
+                                    "Pi Pita sends you a money request by email for the exact total. Accept it in your bank app; we start your order when it's paid.",
+                                    "Pi Pita vous envoie une demande de paiement par courriel pour le total exact. Acceptez-la dans votre application bancaire; nous préparons la commande dès le paiement reçu.",
+                                    "Pi Pita te envía una solicitud de pago por correo por el total exacto. Acéptala en tu app bancaria; preparamos tu pedido al recibir el pago.",
                                   )}
                             </span>
                           </span>
@@ -787,7 +736,7 @@ function CheckoutForm() {
               {location?.links.phoneOrderNumber && (
                 <a
                   href={`tel:${location.links.phoneOrderNumber}`}
-                  className="mt-3 flex items-center justify-center gap-2 px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+                  className="mt-3 flex items-center justify-center gap-2 px-4 py-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
                 >
                   <Phone className="h-3.5 w-3.5 text-primary" />
                   {t(
@@ -812,7 +761,7 @@ function CheckoutForm() {
           {placeButton("py-3.5 text-lg")}
         </div>
       )}
-      <PPPFooter />
+      <PitaFooter />
       <LocationSheet />
     </div>
   );

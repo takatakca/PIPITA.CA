@@ -1,74 +1,39 @@
 import { useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LifeBuoy, MapPin, MessageCircleQuestion, Phone } from "lucide-react";
-import { AskPPP } from "@/components/support/ask-ppp";
+import { AskPita } from "@/components/support/ask-pita";
+import { CallbackSheet } from "@/components/support/callback-sheet";
 import { SupportRouter } from "@/components/support/support-router";
-import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
+import { restaurantLocations } from "@/config/locations";
 import { canonicalUrl } from "@/config/site";
-import { useBrand } from "@/context/brand";
-import { currentBrand } from "@/lib/brand/current";
-import { PiPitaHelp } from "@/components/support/pipita-help";
 
 export const Route = createFileRoute("/support/")({
-  head: () => {
-    if (currentBrand().id === "pipita") {
-      const title = "Support | Pi Pita";
-      const description =
-        "Find Pi Pita order status, restaurant contacts, hours and frequently asked questions.";
-      const url = canonicalUrl("/support");
-      return {
-        meta: [
-          { title },
-          { name: "description", content: description },
-          { property: "og:title", content: title },
-          { property: "og:description", content: description },
-          { property: "og:url", content: url },
-        ],
-        links: [{ rel: "canonical", href: url }],
-      };
-    }
-    return {
-      meta: [
-        { title: "Support | PPP Pizzeria Montréal" },
-        {
-          name: "description",
-          content:
-            "Get help with a PPP order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
-        },
-        { property: "og:title", content: "PPP Support" },
-        {
-          property: "og:description",
-          content: "Find help for PPP Direct, phone and delivery app orders.",
-        },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl("/support") },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/support") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Support | Pi Pita" },
+      {
+        name: "description",
+        content:
+          "Get help with a Pi Pita order — routed to the right place whether you ordered directly, by phone, or through Uber Eats, DoorDash or SkipTheDishes.",
+      },
+      { property: "og:title", content: "Pi Pita Support" },
+      {
+        property: "og:description",
+        content: "Order help, routed intelligently — Pi Pita Direct, phone or marketplace orders.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/support") }],
+  }),
   component: SupportIndexPage,
 });
 
 function SupportIndexPage() {
-  const brand = useBrand();
-  return brand.id === "pipita" ? (
-    <main>
-      <PiPitaHelp />
-    </main>
-  ) : (
-    <SharedSupportIndexPage />
-  );
-}
-
-function SharedSupportIndexPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const routerRef = useRef<HTMLDivElement | null>(null);
-  const location = useSelectedRestaurantLocation();
-  function goToSupport() {
-    routerRef.current?.focus({ preventScroll: true });
-    routerRef.current?.scrollIntoView({ block: "start" });
-  }
+  const openLocation = restaurantLocations.find((l) => l.lifecycleStatus === "open");
 
   return (
     <main className="pt-14 lg:pt-24">
@@ -77,42 +42,43 @@ function SharedSupportIndexPage() {
         <div className="mx-auto max-w-[80rem] px-3 py-10 sm:px-6 sm:py-16">
           <p className="flex items-center gap-1.5 font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
             <LifeBuoy className="h-3.5 w-3.5" />
-            {t("PPP support", "Aide PPP", "Ayuda de PPP")}
+            {t("Pi Pita support", "Support Pi Pita")}
           </p>
           <h1 className="mt-2 max-w-2xl font-display text-4xl uppercase leading-[0.9] sm:text-7xl">
-            {t("How can we", "Comment pouvons-nous", "¿Cómo podemos")}
+            {t("How can we", "Comment pouvons-nous")}
             <br />
-            <span className="text-flame">{t("help?", "vous aider?", "ayudarte?")}</span>
+            <span className="text-flame">{t("help?", "vous aider?")}</span>
           </h1>
           <p className="mt-3 max-w-lg text-sm text-muted-foreground">
             {t(
-              "Choose where you placed your order and what you need help with. We’ll show you who to contact.",
-              "Indiquez où vous avez commandé et le problème rencontré pour savoir qui joindre.",
-              "Indica dónde hiciste tu pedido y qué pasó para saber a quién contactar.",
+              "Tell us where you ordered and what happened. We'll route you to Pi Pita directly or straight to the marketplace that owns your order — never a guess.",
+              "Dites-nous où vous avez commandé et ce qui s'est passé. Nous vous dirigerons vers Pi Pita directement ou vers la plateforme responsable de votre commande — jamais une supposition.",
             )}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={goToSupport}
-              className="press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-sm uppercase tracking-widest text-primary-foreground focus-ppp"
+              onClick={() =>
+                routerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="press-tap inline-flex items-center gap-2 bg-primary px-5 py-3 font-display text-sm uppercase tracking-widest text-primary-foreground focus-pita"
             >
-              {t("Start support", "Commencer", "Obtener ayuda")}
+              {t("Start support", "Commencer")}
             </button>
             <Link
               to="/faq"
-              className="press-tap inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest hover:border-primary focus-ppp"
+              className="press-tap inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest hover:border-primary focus-pita"
             >
               <MessageCircleQuestion className="h-4 w-4" />
-              {t("Browse FAQ", "Voir la FAQ", "Preguntas frecuentes")}
+              {t("Browse FAQ", "Voir la FAQ")}
             </Link>
-            {location.lifecycleStatus === "open" && location.phone && (
+            {openLocation?.phone && (
               <a
-                href={`tel:${location.phone.e164}`}
-                className="press-tap inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest hover:border-primary focus-ppp"
+                href={`tel:${openLocation.phone.e164}`}
+                className="press-tap inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest hover:border-primary focus-pita"
               >
                 <Phone className="h-4 w-4" />
-                {t("Call PPP", "Appeler PPP", "Llamar a PPP")}
+                {t("Call Pi Pita", "Appeler Pi Pita")}
               </a>
             )}
           </div>
@@ -120,8 +86,12 @@ function SharedSupportIndexPage() {
       </section>
 
       <div className="mx-auto grid max-w-[80rem] gap-4 px-3 py-6 sm:px-6 sm:py-10 lg:grid-cols-2 lg:gap-6">
-        <AskPPP onEscalate={goToSupport} />
-        <div ref={routerRef} tabIndex={-1} className="scroll-mt-28 focus-ppp">
+        <AskPita
+          onEscalate={() =>
+            routerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        />
+        <div ref={routerRef}>
           <SupportRouter />
         </div>
       </div>
@@ -129,49 +99,42 @@ function SharedSupportIndexPage() {
       <section className="border-t border-border bg-card/40">
         <div className="mx-auto max-w-[80rem] px-3 py-6 sm:px-6 sm:py-10">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Good to know", "Bon à savoir", "Información útil")}
+            {t("Good to know", "Bon à savoir")}
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className="border border-border bg-background p-4">
               <p className="font-display text-sm uppercase leading-tight">
-                {t("Contact PPP", "Joindre PPP", "Contactar con PPP")}
+                {t("Pi Pita handles", "Pi Pita s'occupe de")}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t(
-                  "For PPP Direct or phone orders, or questions about the menu and restaurants.",
-                  "Pour les commandes PPP Direct ou par téléphone et les questions sur le menu et les succursales.",
-                  "Para pedidos de PPP Direct o por teléfono y preguntas sobre el menú o las sucursales.",
+                  "Pi Pita Direct orders, phone orders, restaurant/food questions, rewards, gift cards and location questions.",
+                  "Commandes Pi Pita Direct, commandes par téléphone, questions sur le restaurant ou la nourriture, récompenses, cartes-cadeaux et emplacements.",
                 )}
               </p>
             </div>
             <div className="border border-border bg-background p-4">
               <p className="font-display text-sm uppercase leading-tight">
-                {t(
-                  "Contact the delivery app",
-                  "Joindre la plateforme de livraison",
-                  "Contactar con la plataforma de entrega",
-                )}
+                {t("The marketplace handles", "La plateforme s'occupe de")}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t(
                   "Order tracking, courier issues, cancellations and refunds for anything ordered on Uber Eats, DoorDash or SkipTheDishes.",
-                  "Pour le suivi, les problèmes de livraison, les annulations et les remboursements de commandes passées sur Uber Eats, DoorDash ou Skip.",
-                  "Para seguimiento, problemas de entrega, cancelaciones y reembolsos de pedidos hechos en Uber Eats, DoorDash o Skip.",
+                  "Le suivi de commande, les problèmes de livreur, les annulations et les remboursements pour tout ce qui est commandé sur Uber Eats, DoorDash ou SkipTheDishes.",
                 )}
               </p>
             </div>
           </div>
           <Link
             to="/contact"
-            className="mt-4 inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-accent underline focus-ppp"
+            className="mt-4 inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-accent underline focus-pita"
           >
             <MapPin className="h-3.5 w-3.5" />
-            {t(
-              "Find a location’s phone number",
-              "Trouver le numéro d’une succursale",
-              "Buscar el teléfono de una sucursal",
-            )}
+            {t("Find a location's phone number", "Trouver le numéro d'un emplacement")}
           </Link>
+          <div className="mt-4">
+            <CallbackSheet />
+          </div>
         </div>
       </section>
     </main>

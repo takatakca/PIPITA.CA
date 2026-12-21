@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { AddressAutocomplete } from "@/components/order/address-autocomplete";
 
 export interface DeliveryAddressDraft {
@@ -33,7 +33,7 @@ export function DeliveryAddressForm({
   onSubmit: (draft: DeliveryAddressDraft) => void;
   authenticated?: boolean;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const [draft, setDraft] = useState<DeliveryAddressDraft>(EMPTY);
   const set = <K extends keyof DeliveryAddressDraft>(k: K, v: DeliveryAddressDraft[K]) =>
     setDraft((d) => ({ ...d, [k]: v }));
@@ -52,7 +52,7 @@ export function DeliveryAddressForm({
         value={draft[key]}
         onChange={(e) => set(key, e.target.value)}
         autoComplete={autoComplete}
-        className="mt-1.5 h-12 w-full border border-border bg-background px-3 text-sm outline-none focus-ppp"
+        className="mt-1.5 h-12 w-full border border-border bg-background px-3 text-sm outline-none focus-pita"
       />
     </label>
   );
@@ -89,7 +89,7 @@ export function DeliveryAddressForm({
           rows={2}
           maxLength={200}
           placeholder={t("Buzz 302, side door…", "Sonnez 302, porte de côté…")}
-          className="mt-1.5 w-full resize-none border border-border bg-background px-3 py-2 text-sm outline-none focus-ppp"
+          className="mt-1.5 w-full resize-none border border-border bg-background px-3 py-2 text-sm outline-none focus-pita"
         />
       </label>
 
@@ -101,21 +101,24 @@ export function DeliveryAddressForm({
             onChange={(e) => set("save", e.target.checked)}
             className="h-4 w-4 accent-[oklch(0.55_0.2_25)]"
           />
-          {t("Save this address to my PPP account", "Enregistrer cette adresse à mon compte PPP")}
+          {t(
+            "Save this address to my Pi Pita account",
+            "Enregistrer cette adresse à mon compte Pi Pita",
+          )}
         </label>
       )}
 
       <p className="border border-dashed border-border p-3 text-[0.65rem] uppercase tracking-widest text-muted-foreground">
         {t(
-          "This address is saved on this device until your PPP account is connected.",
-          "Cette adresse est enregistrée sur cet appareil jusqu'à la connexion de votre compte PPP.",
+          "This address is saved on this device until your Pi Pita account is connected.",
+          "Cette adresse est enregistrée sur cet appareil jusqu'à la connexion de votre compte Pi Pita.",
         )}
       </p>
 
       <button
         type="submit"
         disabled={!ready}
-        className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-50 focus-ppp"
+        className="press-tap bg-primary py-3.5 font-display text-xl uppercase leading-none text-primary-foreground disabled:opacity-50 focus-pita"
       >
         {t("Use this address", "Utiliser cette adresse")}
       </button>

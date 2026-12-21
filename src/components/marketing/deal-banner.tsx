@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Timer } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { getDiscountedItems } from "@/lib/promotions";
 import { localizedName } from "@/lib/search";
 import { MenuItemImage } from "@/components/menu/menu-item-image";
@@ -12,7 +12,7 @@ import { Reveal } from "@/components/motion/reveal";
  * real published discount exists, and it always names the actual product.
  */
 export function DealBanner() {
-  const { lang, locationId, t } = usePPP();
+  const { lang, locationId, t } = usePita();
   const deals = getDiscountedItems(locationId, 3);
   const lead = deals[0];
   if (!lead) return null;
@@ -64,7 +64,7 @@ export function DealBanner() {
           <Link
             to="/order"
             search={orderSearch({ item: lead.item.id })}
-            className="cta-motion press-tap inline-flex items-center gap-2 bg-background px-6 py-4 font-display text-xl uppercase leading-none text-foreground focus-ppp"
+            className="cta-motion press-tap inline-flex items-center gap-2 bg-background px-6 py-4 font-display text-xl uppercase leading-none text-foreground focus-pita"
           >
             {t("Grab this deal", "Profiter du rabais")}
             <ArrowRight className="cta-arrow h-5 w-5 text-primary" />

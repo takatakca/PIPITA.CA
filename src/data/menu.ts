@@ -1,4 +1,3 @@
-import { itemCopy, categoryCopy } from "./menu-copy";
 import foodPizza from "@/assets/food-pizza.jpg";
 import foodChicken from "@/assets/food-chicken.jpg";
 import foodPoutine from "@/assets/food-poutine.jpg";
@@ -9,7 +8,7 @@ import comboPita from "@/assets/combo-pita.jpg";
 import comboBurger from "@/assets/combo-burger.jpg";
 import menuRotisserie from "@/assets/menu-rotisserie.jpg";
 
-import { pppBusiness } from "@/config/business";
+import { pitaBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
 import { generatedCategories, generatedItems } from "@/data/catalog.generated";
 import { mostOrderedItemIds } from "@/data/collections.generated";
@@ -120,12 +119,12 @@ export interface Location {
 
 const NDG = "loc-ndg-somerled";
 
-export const categories: MenuCategory[] = generatedCategories.map(categoryCopy);
+export const categories: MenuCategory[] = generatedCategories.map((c) => ({ ...c }));
 
 /**
- * NDG menu items across 17 categories, generated from the restaurant's
+ * 175 published NDG items across 17 categories, generated from the restaurant's
  * live ordering menu. Facts (names, prices, promos, option groups) are real;
- * customer-facing wording is PPP's own.
+ * customer-facing wording is Pi Pita's own.
  */
 const popularSet = new Set(mostOrderedItemIds);
 
@@ -134,7 +133,7 @@ const popularSet = new Set(mostOrderedItemIds);
  * names, categories and placement stay the site's own.
  */
 export const menuItems: MenuItem[] = generatedItems.map((generated) => {
-  const i = itemCopy(withClover(generated));
+  const i = withClover(generated);
   return {
     ...i,
     badges: [
@@ -197,16 +196,16 @@ export const locations: Location[] = [
   {
     id: NDG,
     slug: "notre-dame-de-grace",
-    name: `PPP ${pppBusiness.shortLocationName}`,
-    address: pppBusiness.address.line1,
-    city: pppBusiness.address.city,
-    province: pppBusiness.address.province,
-    postalCode: pppBusiness.address.postalCode,
-    phone: pppBusiness.phone.display,
+    name: `Pi Pita ${pitaBusiness.shortLocationName}`,
+    address: pitaBusiness.address.line1,
+    city: pitaBusiness.address.city,
+    province: pitaBusiness.address.province,
+    postalCode: pitaBusiness.address.postalCode,
+    phone: pitaBusiness.phone.display,
     hours: null,
     services: ["Pickup", "Delivery", "Live music", "Sports", "Wi-Fi"],
     channels: [
-      { id: "direct", label: "PPP Direct", kind: "direct" },
+      { id: "direct", label: "Pi Pita Direct", kind: "direct" },
       { id: "ubereats", label: "Uber Eats", kind: "marketplace" },
       { id: "doordash", label: "DoorDash", kind: "marketplace" },
       { id: "skip", label: "SkipTheDishes", kind: "marketplace" },
@@ -221,7 +220,7 @@ export const locations: Location[] = [
       skipUrl: externalPresence.ordering.skip,
       /** No confirmed NDG Too Good To Go listing — the MTL-Nord one is legacy. */
       tooGoodToGoUrl: null,
-      phoneOrderNumber: pppBusiness.phone.e164,
+      phoneOrderNumber: pitaBusiness.phone.e164,
     },
   },
 ];

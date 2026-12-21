@@ -144,7 +144,7 @@ export async function getBmoRequestStatus(
   now = new Date(),
 ): Promise<{ ok: true; statuses: PaymentStatus[] } | BmoFailure> {
   const messageId =
-    `PPPQ${now.getTime().toString(36)}${randomUUID().replace(/-/g, "").slice(0, 8)}`.toUpperCase();
+    `PITAQ${now.getTime().toString(36)}${randomUUID().replace(/-/g, "").slice(0, 8)}`.toUpperCase();
   const r = await post(
     PATHS.requestStatus,
     buildRequestStatusQuery({ messageId, endToEndId, now }),

@@ -32,7 +32,7 @@ describe("owner-directed retirement of UrbanPiper", () => {
   it("rejects its legacy public webhook before reading even an enormous body", async () => {
     const body = "x".repeat(4 * 1024 * 1024);
     const response = await route.options.server.handlers.POST({
-      request: new Request("https://pppmtl.com/api/public/webhooks/provider?provider=urbanpiper", {
+      request: new Request("https://pipita.ca/api/public/webhooks/provider?provider=urbanpiper", {
         method: "POST",
         body,
       }),
@@ -42,7 +42,7 @@ describe("owner-directed retirement of UrbanPiper", () => {
     expect(await response.text()).toBe("Integration retired");
   });
 
-  it("does not register the retired provider or select it for any PPP store", () => {
+  it("does not register the retired provider or select it for any Pi Pita store", () => {
     expect(adaptersFor("urbanpiper" as never)).toBeUndefined();
     expect(providerHealth("loc-ndg-somerled").map((x) => x.provider)).toEqual([
       "foodhub",

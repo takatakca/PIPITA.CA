@@ -1,15 +1,15 @@
-/** PPP privileged session boundary. Server-only bootstrap until TAKATAK Auth is integrated.
+/** Pi Pita privileged session boundary. Server-only bootstrap until TAKATAK Auth is integrated.
  * Never use a public VITE_* variable for either credential.
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
 
-const COOKIE = "ppp_admin_session";
+const COOKIE = "pita_admin_session";
 const LIFETIME_SECONDS = 8 * 60 * 60;
 
 function secrets(): { access: string; signing: string } | null {
-  const access = process.env["PPP_ADMIN_ACCESS_TOKEN"]?.trim() ?? "";
-  const signing = process.env["PPP_ADMIN_SESSION_SECRET"]?.trim() ?? "";
+  const access = process.env["PIPITA_ADMIN_ACCESS_TOKEN"]?.trim() ?? "";
+  const signing = process.env["PIPITA_ADMIN_SESSION_SECRET"]?.trim() ?? "";
   if (access.length < 32 || signing.length < 32 || access === signing) return null;
   return { access, signing };
 }

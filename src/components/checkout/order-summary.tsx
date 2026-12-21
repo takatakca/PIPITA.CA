@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import type { CheckoutTotals } from "@/lib/pricing";
 import { cardClass, cardTitleClass } from "./styles";
 
@@ -31,7 +31,7 @@ export function OrderSummary({
   /** The "Place order" button and messages. */
   children: ReactNode;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   return (
     <aside className={`${cardClass} lg:sticky lg:top-24`}>
@@ -39,7 +39,7 @@ export function OrderSummary({
         <h2 className={cardTitleClass}>{t("Your order", "Votre commande", "Tu pedido")}</h2>
         <Link
           to="/order"
-          className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-ppp"
+          className="text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-pita"
         >
           {t("Edit", "Modifier", "Editar")}
         </Link>

@@ -1,4 +1,4 @@
-// AUTO-GENERATED from the published PPP NDG storefront (Po Poulet NDG, store 27982486).
+// AUTO-GENERATED from the published Pi Pita NDG storefront (Po Poulet NDG, store 27982486).
 // These are merchandising *placements*, not products: every id below also lives in
 // exactly one real category in `catalog.generated.ts`.
 
@@ -52,5 +52,5 @@ export const sourceStorefront = {
   address: "6284 Av Somerled, Montréal, QC",
   storeSlug: "po-poulet-ndg-montréal-27982486",
   url: "https://www.doordash.com/en-CA/store/po-poulet-ndg-montr%C3%A9al-27982486/110185563/",
-  note: "A separate 'PPP Pizzeria' storefront is indexed publicly with overlapping products and different prices. No item from it is imported.",
+  note: "A separate 'Pi Pita' storefront is indexed publicly with overlapping products and different prices. No item from it is imported.",
 } as const;

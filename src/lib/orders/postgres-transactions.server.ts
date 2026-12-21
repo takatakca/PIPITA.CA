@@ -1,5 +1,5 @@
 /**
- * PPPMTL PostgreSQL transaction boundary — SERVER ONLY.
+ * PIPITA PostgreSQL transaction boundary — SERVER ONLY.
  *
  * A database client/pool is injected here so this module does not provision a
  * service, embed credentials, or silently turn on real Clover charges.
@@ -12,24 +12,24 @@
  */
 import type { InternalOrder } from "./types";
 
-export interface PppSqlResult<Row> {
+export interface PitaSqlResult<Row> {
   rows: Row[];
   rowCount?: number | null;
 }
 
-export interface PppSqlClient {
+export interface PitaSqlClient {
   query<Row = Record<string, unknown>>(
     statement: string,
     values?: readonly unknown[],
-  ): Promise<PppSqlResult<Row>>;
+  ): Promise<PitaSqlResult<Row>>;
   release(): void;
 }
 
-export interface PppSqlPool {
-  connect(): Promise<PppSqlClient>;
+export interface PitaSqlPool {
+  connect(): Promise<PitaSqlClient>;
 }
 
-export interface PersistedPppOrder {
+export interface PersistedPitaOrder {
   id: string;
   order_document: InternalOrder;
 }
@@ -50,16 +50,16 @@ export interface RecordedPayment {
 function validateTenantId(tenantId: string): string {
   // Validation is not authorization; authentication is an external prerequisite.
   if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(tenantId)) {
-    throw new Error("Invalid verified PPPMTL tenant identifier");
+    throw new Error("Invalid verified PIPITA tenant identifier");
   }
   return tenantId;
 }
 
 /** A pooled connection is never shared with other tenants within a transaction. */
-export async function withPppTenantTransaction<T>(
-  pool: PppSqlPool,
+export async function withPitaTenantTransaction<T>(
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
-  task: (client: PppSqlClient) => Promise<T>,
+  task: (client: PitaSqlClient) => Promise<T>,
 ): Promise<T> {
   const tenant = validateTenantId(verifiedServerTenantId);
   const client = await pool.connect();
@@ -67,7 +67,7 @@ export async function withPppTenantTransaction<T>(
     await client.query("BEGIN");
     // SET LOCAL cannot take a bound placeholder. set_config(..., true) has the
     // identical transaction-local effect without interpolating tenant input.
-    await client.query("SELECT set_config('ppp.tenant_id', $1, true)", [tenant]);
+    await client.query("SELECT set_config('pita.tenant_id', $1, true)", [tenant]);
     const value = await task(client);
     await client.query("COMMIT");
     return value;
@@ -89,7 +89,7 @@ export async function withPppTenantTransaction<T>(
  * real TAKATAK verification exists, should reach this function.
  */
 export async function persistGuestOrderOnce(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   order: InternalOrder,
 ): Promise<InternalOrder> {
@@ -101,9 +101,9 @@ export async function persistGuestOrderOnce(
   ) {
     throw new Error("Unverified customer identity cannot be persisted");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
-    const result = await client.query<PersistedPppOrder>(
-      "SELECT id, order_document FROM ppp.create_order_once($1,$2,$3,$4,$5::jsonb,NULL::text)",
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+    const result = await client.query<PersistedPitaOrder>(
+      "SELECT id, order_document FROM pita.create_order_once($1,$2,$3,$4,$5::jsonb,NULL::text)",
       [order.id, order.locationId, order.provider, order.idempotencyKey, JSON.stringify(order)],
     );
     const persisted = result.rows[0];
@@ -125,10 +125,10 @@ export interface CheckoutSessionDetails {
 
 /**
  * Same as persistGuestOrderOnce for a customer signed in with TAKATAK: `verifiedCustomerRef` is the TAKATAK user id
- * from the server-verified session and becomes ppp.orders.customer_ref (their order history on any device).
+ * from the server-verified session and becomes pita.orders.customer_ref (their order history on any device).
  */
 export async function persistVerifiedCustomerOrderOnce(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   order: InternalOrder,
   verifiedCustomerRef: string,
@@ -142,9 +142,9 @@ export async function persistVerifiedCustomerOrderOnce(
   ) {
     throw new Error("Order identity does not match the verified TAKATAK customer");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
-    const result = await client.query<PersistedPppOrder>(
-      "SELECT id, order_document FROM ppp.create_order_once($1,$2,$3,$4,$5::jsonb,$6::text)",
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+    const result = await client.query<PersistedPitaOrder>(
+      "SELECT id, order_document FROM pita.create_order_once($1,$2,$3,$4,$5::jsonb,$6::text)",
       [
         order.id,
         order.locationId,
@@ -164,40 +164,38 @@ export async function persistVerifiedCustomerOrderOnce(
 
 /** A checkout session must be durably associated with the pending order before redirect. */
 export async function attachCloverCheckoutSession(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   orderId: string,
   sessionId: string,
   paymentUrl: string,
   details?: CheckoutSessionDetails,
-  attempt?: string,
 ): Promise<InternalOrder> {
   const url = new URL(paymentUrl);
   if (url.protocol !== "https:" || !/(^|\.)clover\.com$/.test(url.hostname) || !sessionId.trim()) {
     throw new Error("Refusing an untrusted Clover checkout destination");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
-    const result = await client.query<PersistedPppOrder>(
-      `UPDATE ppp.orders
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+    const result = await client.query<PersistedPitaOrder>(
+      `UPDATE pita.orders
          SET provider_order_id = $2,
              order_status = 'SUBMITTED',
              order_document = jsonb_set(
                jsonb_set(
-                 jsonb_set((order_document - 'checkoutAttempt') || $4::jsonb, '{providerOrderId}', to_jsonb($2::text), true),
+                 jsonb_set(order_document || $4::jsonb, '{providerOrderId}', to_jsonb($2::text), true),
                  '{paymentUrl}', to_jsonb($3::text), true
                ),
                '{status}', '"SUBMITTED"'::jsonb, true
              ),
              updated_at = now()
        WHERE id = $1
-         AND tenant_id = current_setting('ppp.tenant_id', true)
+         AND tenant_id = current_setting('pita.tenant_id', true)
          AND provider = 'clover'
          AND payment_status = 'UNPAID'
          AND order_status IN ('CREATED', 'SUBMITTED')
          AND (provider_order_id IS NULL OR provider_order_id = $2)
-         AND (order_document->>'checkoutAttempt') IS NOT DISTINCT FROM $5::text
        RETURNING id, order_document`,
-      [orderId, sessionId, paymentUrl, JSON.stringify(details ?? {}), attempt ?? null],
+      [orderId, sessionId, paymentUrl, JSON.stringify(details ?? {})],
     );
     const updated = result.rows[0];
     if (!updated) throw new Error("Checkout session could not be durably linked");
@@ -211,7 +209,7 @@ export async function attachCloverCheckoutSession(
  * does NOT print; clover-fulfillment-worker.server.ts titles, then prints once.
  */
 export async function persistVerifiedCloverPayment(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   verifiedEvent: VerifiedCloverPayment,
 ): Promise<RecordedPayment> {
@@ -224,9 +222,9 @@ export async function persistVerifiedCloverPayment(
   ) {
     throw new Error("Invalid verified Clover payment event");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
     const response = await client.query<RecordedPayment>(
-      "SELECT order_id, newly_processed FROM ppp.record_verified_clover_payment($1,$2,$3,$4,$5)",
+      "SELECT order_id, newly_processed FROM pita.record_verified_clover_payment($1,$2,$3,$4,$5)",
       [
         verifiedEvent.checkoutSessionId,
         verifiedEvent.paymentId,
@@ -260,7 +258,7 @@ export interface ClaimedFulfillmentWork {
 }
 
 export async function claimFulfillmentWork(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   limit = 10,
   leaseSeconds = 90,
@@ -275,9 +273,9 @@ export async function claimFulfillmentWork(
   ) {
     throw new Error("Invalid fulfillment lease parameters");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
     const response = await client.query<ClaimedFulfillmentWork>(
-      "SELECT * FROM ppp.claim_due_fulfillment($1::integer, $2::integer)",
+      "SELECT * FROM pita.claim_due_fulfillment($1::integer, $2::integer)",
       [limit, leaseSeconds],
     );
     if (response.rows.some((row) => !row.lease_token)) {
@@ -302,7 +300,7 @@ export interface FulfillmentOutcome {
  * enablePrint is only legal for a *confirmed successful* Clover title.
  */
 export async function finishFulfillmentWork(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   outcome: FulfillmentOutcome,
 ): Promise<"DONE" | "RETRY" | "FAILED"> {
@@ -316,9 +314,9 @@ export async function finishFulfillmentWork(
   if (outcome.enablePrint && !outcome.success) {
     throw new Error("Cannot queue print without a confirmed title");
   }
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
     const result = await client.query<{ state: "DONE" | "RETRY" | "FAILED" }>(
-      "SELECT ppp.finish_fulfillment($1::bigint,$2::uuid,$3::boolean,$4::boolean,$5::text,$6::boolean) AS state",
+      "SELECT pita.finish_fulfillment($1::bigint,$2::uuid,$3::boolean,$4::boolean,$5::text,$6::boolean) AS state",
       [
         outcome.id,
         outcome.leaseToken,
@@ -338,12 +336,12 @@ export async function finishFulfillmentWork(
 
 /** Operator review required: do not automatically re-print an expired ticket. */
 export async function quarantineExpiredPrintWork(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
 ): Promise<number> {
-  return withPppTenantTransaction(pool, verifiedServerTenantId, async (client) => {
+  return withPitaTenantTransaction(pool, verifiedServerTenantId, async (client) => {
     const response = await client.query<{ count: number }>(
-      "SELECT ppp.quarantine_expired_prints() AS count",
+      "SELECT pita.quarantine_expired_prints() AS count",
     );
     const value = Number(response.rows[0]?.count);
     if (!Number.isSafeInteger(value) || value < 0) {

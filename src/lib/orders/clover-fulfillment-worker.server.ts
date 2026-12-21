@@ -1,5 +1,5 @@
 /**
- * One opt-in invocation of the PPPMTL Clover kitchen outbox.
+ * One opt-in invocation of the PIPITA Clover kitchen outbox.
  *
  * SERVER ONLY; this is not an auto-running scheduler or a deployed worker.
  * Call only from a trusted server job after TAKATAK has resolved the tenant
@@ -12,9 +12,9 @@ import {
   claimFulfillmentWork,
   finishFulfillmentWork,
   quarantineExpiredPrintWork,
-  withPppTenantTransaction,
+  withPitaTenantTransaction,
   type ClaimedFulfillmentWork,
-  type PppSqlPool,
+  type PitaSqlPool,
 } from "./postgres-transactions.server";
 import {
   orderForPayment,
@@ -33,15 +33,15 @@ interface StoredOrderRow {
 }
 
 async function readPaidOrder(
-  pool: PppSqlPool,
+  pool: PitaSqlPool,
   tenantId: string,
   work: ClaimedFulfillmentWork,
 ): Promise<InternalOrder | null> {
-  const response = await withPppTenantTransaction(pool, tenantId, (client) =>
+  const response = await withPitaTenantTransaction(pool, tenantId, (client) =>
     client.query<StoredOrderRow>(
-      `SELECT order_document FROM ppp.orders
+      `SELECT order_document FROM pita.orders
        WHERE id = $1
-         AND tenant_id = current_setting('ppp.tenant_id', true)
+         AND tenant_id = current_setting('pita.tenant_id', true)
          AND payment_status = 'PAID' AND provider = 'clover'`,
       [work.order_id],
     ),
@@ -174,8 +174,8 @@ export interface CloverFulfillmentBatchResult {
  * Process one short batch, suitable for an external authorized scheduler.
  * No automatic timer or endpoint is registered by this source module.
  */
-export async function processPppCloverFulfillmentBatch(
-  pool: PppSqlPool,
+export async function processPitaCloverFulfillmentBatch(
+  pool: PitaSqlPool,
   verifiedServerTenantId: string,
   maxTasks = 10,
 ): Promise<CloverFulfillmentBatchResult> {

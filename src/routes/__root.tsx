@@ -11,7 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { PPPProvider, usePPP } from "../context/ppp-store";
+import { PitaProvider, usePita } from "../context/pita-store";
 import { CustomerSessionProvider } from "../lib/customer/session";
 import { AcquisitionPopup } from "../components/acquisition/acquisition-popup";
 import { SupportBubble } from "../components/support/support-bubble";
@@ -20,6 +20,7 @@ import { BrandProvider } from "../context/brand";
 import { currentBrand, currentBrandId, currentIsPreview } from "../lib/brand/current";
 import { brandMarkDataUrl } from "../components/brand/brand-mark";
 import { brandSeo } from "../lib/brand/facts";
+import { pitaHomeSeo } from "../config/site";
 import type { Brand, BrandId } from "../config/brands";
 
 function NotFoundComponent() {
@@ -82,7 +83,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-/** Brand colours over the PPP theme (styles.css): buttons, focus ring, gradient words. */
+/** Brand colours over the Pi Pita theme (styles.css): buttons, focus ring, gradient words. */
 function brandCss(brand: Brand): string {
   return (
     `:root{--primary:${brand.primary};--ring:${brand.primary};--accent:${brand.accent};` +
@@ -91,7 +92,7 @@ function brandCss(brand: Brand): string {
   );
 }
 
-/** Head of a franchise brand (PPP keeps its own head, pppHead below). */
+/** Head of a franchise brand (Pi Pita keeps its own head, pitaHead below). */
 function franchiseHead(brand: Brand, preview: boolean) {
   const { title, description } = brandSeo(brand);
   return {
@@ -114,6 +115,12 @@ function franchiseHead(brand: Brand, preview: boolean) {
       ...(preview ? [{ name: "robots", content: "noindex, nofollow" }] : []),
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700;800&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/svg+xml", href: brandMarkDataUrl(brand) },
     ],
@@ -128,8 +135,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; bran
   headers: () => (currentIsPreview() ? { "X-Robots-Tag": "noindex, nofollow" } : undefined),
   head: () => {
     const brand = currentBrand();
-    if (brand.id !== "ppp") return franchiseHead(brand, currentIsPreview());
-    return pppHead();
+    if (brand.id !== "pipita") return franchiseHead(brand, currentIsPreview());
+    return pitaHead();
   },
   shellComponent: RootShell,
   component: RootComponent,
@@ -137,48 +144,52 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; bran
   errorComponent: ErrorComponent,
 });
 
-function pppHead() {
+function pitaHead() {
   return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PPP Pizzeria Montreal NDG | Poulet, Pizza & Poutine" },
+      { title: pitaHomeSeo.title },
       {
         name: "description",
-        content:
-          "Order PPP Pizzeria Montreal (Notre-Dame-de-Grâce) for pickup or delivery. Rotisserie chicken, pizza, poutine, shawarma combos, PPP Rewards and gift cards.",
+        content: pitaHomeSeo.description,
       },
-      { name: "author", content: "PPP Pizzeria Montreal" },
-      { property: "og:title", content: "PPP Pizzeria Montreal NDG | Poulet, Pizza & Poutine" },
+      { name: "author", content: "Pi Pita" },
+      { property: "og:title", content: pitaHomeSeo.title },
       {
         property: "og:description",
-        content:
-          "Explore the PPP menu, pickup and delivery options at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
+        content: pitaHomeSeo.description,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0a0a0a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "PPP NDG" },
+      { name: "apple-mobile-web-app-title", content: "Pi Pita" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700;800&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
-      { rel: "apple-touch-icon", href: "/icons/ppp-512.png" },
+      { rel: "apple-touch-icon", href: "/icons/pipita-512.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   };
 }
 
 function RootShell({ children }: { children: ReactNode }) {
-  // French first on the franchise domains (Québec); PPP's site keeps English first.
+  // French first on the franchise domains (Québec); Pi Pita's site keeps English first.
   const { brandId } = Route.useRouteContext();
   return (
-    <html lang={brandId && brandId !== "ppp" ? "fr-CA" : "en"} suppressHydrationWarning>
+    <html lang={brandId && brandId !== "pipita" ? "fr-CA" : "en"} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -195,17 +206,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrandProvider brandId={brandId ?? "ppp"}>
-        <PPPProvider>
+      <BrandProvider brandId={brandId ?? "pipita"}>
+        <PitaProvider>
           <CustomerSessionProvider>
             <HtmlLangSync />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
-            {(brandId ?? "ppp") === "ppp" && <SupportBubble />}
-            {/* PPP's own sign-up offer: only on PPP's domain. */}
-            {(brandId ?? "ppp") === "ppp" && <AcquisitionPopup />}
+            {(brandId ?? "pipita") === "pipita" && <SupportBubble />}
+            {/* Pi Pita's own sign-up offer: only on Pi Pita's domain. */}
+            {(brandId ?? "pipita") === "pipita" && <AcquisitionPopup />}
           </CustomerSessionProvider>
-        </PPPProvider>
+        </PitaProvider>
       </BrandProvider>
     </QueryClientProvider>
   );
@@ -216,7 +227,7 @@ function RootComponent() {
  * (after hydration) so SSR output stays deterministic ("en") and hydration-safe.
  */
 function HtmlLangSync() {
-  const { lang } = usePPP();
+  const { lang } = usePita();
 
   useEffect(() => {
     document.documentElement.lang = htmlLangFor(lang);

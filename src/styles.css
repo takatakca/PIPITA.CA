@@ -1,9 +1,3 @@
-@import "@fontsource/anton/latin-400.css";
-@import "@fontsource/barlow/latin-400.css";
-@import "@fontsource/barlow/latin-500.css";
-@import "@fontsource/barlow/latin-600.css";
-@import "@fontsource/barlow/latin-700.css";
-@import "@fontsource/barlow/latin-800.css";
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -201,7 +195,7 @@
   border-radius: calc(var(--radius) + 12px);
 }
 
-@utility focus-ppp {
+@utility focus-pita {
   &:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -222,7 +216,7 @@
   );
 }
 
-@keyframes ppp-marquee {
+@keyframes pita-marquee {
   from {
     transform: translateX(0);
   }
@@ -232,10 +226,10 @@
 }
 
 @utility marquee-track {
-  animation: ppp-marquee 32s linear infinite;
+  animation: pita-marquee 32s linear infinite;
 }
 
-@keyframes ppp-kenburns {
+@keyframes pita-kenburns {
   0% {
     transform: scale(1.06) translate3d(0, 0, 0);
   }
@@ -245,10 +239,10 @@
 }
 
 @utility ken-burns {
-  animation: ppp-kenburns 22s ease-in-out infinite alternate;
+  animation: pita-kenburns 22s ease-in-out infinite alternate;
 }
 
-@keyframes ppp-slide-up {
+@keyframes pita-slide-up {
   from {
     opacity: 0;
     transform: translateY(22px);
@@ -260,10 +254,10 @@
 }
 
 @utility promo-in {
-  animation: ppp-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pita-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes ppp-glow {
+@keyframes pita-glow {
   0%,
   100% {
     box-shadow: 0 0 0 0 oklch(0.55 0.235 28 / 0.45);
@@ -274,7 +268,7 @@
 }
 
 @utility cta-glow {
-  animation: ppp-glow 2.8s ease-out infinite;
+  animation: pita-glow 2.8s ease-out infinite;
 }
 
 /* Editorial food composition: subtle lift on pointer devices only. */
@@ -318,7 +312,7 @@
   }
 }
 
-@keyframes ppp-pulse-ring {
+@keyframes pita-pulse-ring {
   0% {
     box-shadow: 0 0 0 0 oklch(0.55 0.235 28 / 0.55);
   }
@@ -328,10 +322,10 @@
 }
 
 @utility listening-ring {
-  animation: ppp-pulse-ring 1.4s ease-out infinite;
+  animation: pita-pulse-ring 1.4s ease-out infinite;
 }
 
-@keyframes ppp-rise {
+@keyframes pita-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
@@ -343,7 +337,7 @@
 }
 
 @utility rise-in {
-  animation: ppp-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pita-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility press-tap {
@@ -377,7 +371,7 @@
 
 /* ---------- Motion system 4.0 ---------- */
 
-@keyframes ppp-zoom-reveal {
+@keyframes pita-zoom-reveal {
   from {
     opacity: 0;
     transform: scale(1.08);
@@ -389,10 +383,10 @@
 }
 
 @utility zoom-reveal {
-  animation: ppp-zoom-reveal var(--motion-slow) var(--ease-out) both;
+  animation: pita-zoom-reveal var(--motion-slow) var(--ease-out) both;
 }
 
-@keyframes ppp-sheet-up {
+@keyframes pita-sheet-up {
   from {
     opacity: 0;
     transform: translateY(56px);
@@ -404,10 +398,10 @@
 }
 
 @utility sheet-up {
-  animation: ppp-sheet-up 300ms var(--ease-out) both;
+  animation: pita-sheet-up 300ms var(--ease-out) both;
 }
 
-@keyframes ppp-dim-in {
+@keyframes pita-dim-in {
   from {
     opacity: 0;
   }
@@ -417,10 +411,10 @@
 }
 
 @utility dim-in {
-  animation: ppp-dim-in 180ms linear both;
+  animation: pita-dim-in 180ms linear both;
 }
 
-@keyframes ppp-pop {
+@keyframes pita-pop {
   0% {
     opacity: 0;
     transform: scale(0.7) rotate(-6deg);
@@ -435,10 +429,10 @@
 }
 
 @utility sale-pop {
-  animation: ppp-pop 420ms var(--ease-spring) both;
+  animation: pita-pop 420ms var(--ease-spring) both;
 }
 
-@keyframes ppp-price-in {
+@keyframes pita-price-in {
   from {
     opacity: 0;
     transform: scale(0.86);
@@ -450,10 +444,10 @@
 }
 
 @utility price-in {
-  animation: ppp-price-in 320ms var(--ease-spring) both;
+  animation: pita-price-in 320ms var(--ease-spring) both;
 }
 
-@keyframes ppp-float {
+@keyframes pita-float {
   0%,
   100% {
     transform: translate3d(0, 0, 0);
@@ -464,11 +458,48 @@
 }
 
 @utility hero-float {
-  animation: ppp-float 9s ease-in-out infinite;
+  animation: pita-float 9s ease-in-out infinite;
 }
 
 @utility hero-float-slow {
-  animation: ppp-float 13s ease-in-out infinite reverse;
+  animation: pita-float 13s ease-in-out infinite reverse;
+}
+
+/* App preview device — gentle float + screen crossfade. */
+@keyframes pita-phone-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(-0.6deg);
+  }
+}
+
+@utility phone-float {
+  animation: pita-phone-float 7s ease-in-out infinite;
+}
+
+@keyframes pita-screen-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@utility screen-in {
+  animation: pita-screen-in 420ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-float,
+  .screen-in {
+    animation: none;
+  }
 }
 
 /* Food imagery motion — hover lift, tap compress. */
@@ -495,7 +526,7 @@
 /* ---------- Motion system 6.0 — customer-visible movement ---------- */
 
 /* Ambient product drift (hero layers). Tiny ranges only: 3–8px. */
-@keyframes ppp-drift-x {
+@keyframes pita-drift-x {
   0%,
   100% {
     transform: translate3d(-5px, 0, 0);
@@ -505,7 +536,7 @@
   }
 }
 
-@keyframes ppp-drift-y {
+@keyframes pita-drift-y {
   0%,
   100% {
     transform: translate3d(0, 4px, 0);
@@ -516,15 +547,15 @@
 }
 
 @utility drift-x {
-  animation: ppp-drift-x 14s ease-in-out infinite;
+  animation: pita-drift-x 14s ease-in-out infinite;
 }
 
 @utility drift-y {
-  animation: ppp-drift-y 9s ease-in-out infinite;
+  animation: pita-drift-y 9s ease-in-out infinite;
 }
 
 @utility drift-y-rev {
-  animation: ppp-drift-y 11s ease-in-out infinite reverse;
+  animation: pita-drift-y 11s ease-in-out infinite reverse;
 }
 
 /* Scroll reveal — driven by IntersectionObserver adding .is-revealed */
@@ -554,7 +585,7 @@
 }
 
 /* Headline masked line rise — campaign headlines only */
-@keyframes ppp-line-rise {
+@keyframes pita-line-rise {
   from {
     opacity: 0;
     transform: translateY(0.5em);
@@ -566,11 +597,11 @@
 }
 
 @utility line-rise {
-  animation: ppp-line-rise 560ms var(--ease-out) both;
+  animation: pita-line-rise 560ms var(--ease-out) both;
 }
 
 /* Voice waveform bars */
-@keyframes ppp-wave {
+@keyframes pita-wave {
   0%,
   100% {
     transform: scaleY(0.3);
@@ -582,11 +613,11 @@
 
 @utility wave-bar {
   transform-origin: center;
-  animation: ppp-wave 900ms ease-in-out infinite;
+  animation: pita-wave 900ms ease-in-out infinite;
 }
 
 /* Sheets */
-@keyframes ppp-slide-right {
+@keyframes pita-slide-right {
   from {
     opacity: 0;
     transform: translateX(48px);
@@ -598,11 +629,11 @@
 }
 
 @utility slide-in-right-panel {
-  animation: ppp-slide-right 300ms var(--ease-out) both;
+  animation: pita-slide-right 300ms var(--ease-out) both;
 }
 
 /* Restaurant red light — very low opacity ambient wash */
-@keyframes ppp-redlight {
+@keyframes pita-redlight {
   0%,
   100% {
     opacity: 0.24;
@@ -621,7 +652,7 @@
     oklch(0.55 0.235 28 / 0) 72%
   );
   filter: blur(28px);
-  animation: ppp-redlight 16s ease-in-out infinite;
+  animation: pita-redlight 16s ease-in-out infinite;
 }
 
 /* Grain / atmospheric layer for dark areas */
@@ -679,7 +710,7 @@
 }
 
 /* Cart badge bump */
-@keyframes ppp-bump {
+@keyframes pita-bump {
   0% {
     transform: scale(1);
   }
@@ -692,7 +723,7 @@
 }
 
 @utility bump {
-  animation: ppp-bump 420ms var(--ease-spring);
+  animation: pita-bump 420ms var(--ease-spring);
 }
 
 /* Snap rail */
@@ -810,7 +841,7 @@
 
 /* ---------- Welcome panel (acquisition) motion ---------- */
 
-@keyframes ppp-panel-in {
+@keyframes pita-panel-in {
   from {
     opacity: 0;
     transform: translateY(28px) scale(0.985);
@@ -822,10 +853,10 @@
 }
 
 .panel-in {
-  animation: ppp-panel-in 420ms var(--ease-out) both;
+  animation: pita-panel-in 420ms var(--ease-out) both;
 }
 
-@keyframes ppp-image-in {
+@keyframes pita-image-in {
   from {
     opacity: 0;
     transform: scale(1.12);
@@ -837,12 +868,12 @@
 }
 
 .image-in {
-  animation: ppp-image-in 900ms var(--ease-out) both;
+  animation: pita-image-in 900ms var(--ease-out) both;
 }
 
 /* Content stagger: children fade up in sequence. */
 .stagger > * {
-  animation: ppp-rise 460ms var(--ease-out) both;
+  animation: pita-rise 460ms var(--ease-out) both;
 }
 .stagger > *:nth-child(1) {
   animation-delay: 60ms;
@@ -870,7 +901,7 @@
 }
 
 /* Step swap inside the welcome panel. */
-@keyframes ppp-step-in {
+@keyframes pita-step-in {
   from {
     opacity: 0;
     transform: translateX(14px);
@@ -882,7 +913,7 @@
 }
 
 .step-in {
-  animation: ppp-step-in 320ms var(--ease-out) both;
+  animation: pita-step-in 320ms var(--ease-out) both;
 }
 
 /* Premium action button: quiet lift, honest press. */
@@ -918,7 +949,7 @@
 }
 
 /* Language change cross-fade — copy settles softly, layout never jumps. */
-@keyframes ppp-lang-swap {
+@keyframes pita-lang-swap {
   from {
     opacity: 0.35;
   }
@@ -928,7 +959,7 @@
 }
 
 .lang-swap body {
-  animation: ppp-lang-swap 260ms ease-out both;
+  animation: pita-lang-swap 260ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

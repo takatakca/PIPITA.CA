@@ -16,7 +16,7 @@ function signedCookie() {
 }
 
 function request(cookie?: string) {
-  return new Request("https://pppmtl.com/dev/menu-audit", {
+  return new Request("https://pipita.ca/dev/menu-audit", {
     headers: cookie ? { cookie } : {},
   });
 }
@@ -51,22 +51,22 @@ describe("internal /dev route access control", () => {
 
   it("fails closed without configured admin secrets or a signed cookie", () => {
     expect(devRequestAuthorized(request())).toBe(false);
-    vi.stubEnv("PPP_ADMIN_ACCESS_TOKEN", access);
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", signing);
+    vi.stubEnv("PIPITA_ADMIN_ACCESS_TOKEN", access);
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", signing);
     expect(devRequestAuthorized(request())).toBe(false);
-    expect(devRequestAuthorized(request("ppp_admin_session=forged"))).toBe(false);
+    expect(devRequestAuthorized(request("pita_admin_session=forged"))).toBe(false);
   });
 
   it("allows only a valid signed admin session and rejects duplicate cookies", () => {
-    vi.stubEnv("PPP_ADMIN_ACCESS_TOKEN", access);
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", signing);
+    vi.stubEnv("PIPITA_ADMIN_ACCESS_TOKEN", access);
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", signing);
     const cookie = signedCookie();
-    expect(devRequestAuthorized(request(`other=1; ppp_admin_session=${cookie}`))).toBe(true);
+    expect(devRequestAuthorized(request(`other=1; pita_admin_session=${cookie}`))).toBe(true);
     expect(
-      devRequestAuthorized(request(`ppp_admin_session=${cookie}; ppp_admin_session=${cookie}`)),
+      devRequestAuthorized(request(`pita_admin_session=${cookie}; pita_admin_session=${cookie}`)),
     ).toBe(false);
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", "a-different-long-signing-secret-for-tests");
-    expect(devRequestAuthorized(request(`ppp_admin_session=${cookie}`))).toBe(false);
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", "a-different-long-signing-secret-for-tests");
+    expect(devRequestAuthorized(request(`pita_admin_session=${cookie}`))).toBe(false);
   });
 
   it("returns a non-cacheable HTTP 401 rather than rendering internal audit content", () => {

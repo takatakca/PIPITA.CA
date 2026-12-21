@@ -1,7 +1,7 @@
 /**
  * The restaurant's own driver: no fee, no API. SERVER ONLY.
  *
- * Staff pick a saved driver (PPP_OWN_DRIVERS, plus drivers used on recent orders) or type a name + phone.
+ * Staff pick a saved driver (PIPITA_OWN_DRIVERS, plus drivers used on recent orders) or type a name + phone.
  * When Twilio is configured (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER) the driver gets one
  * text with the pickup and drop-off; otherwise nothing is sent and the screen says so.
  * Twilio Messages API: POST https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/Messages.json, HTTP Basic
@@ -33,7 +33,7 @@ export function parseSavedDrivers(raw: string | undefined): SavedDriver[] {
 }
 
 export function configuredDrivers(): SavedDriver[] {
-  return parseSavedDrivers(process.env["PPP_OWN_DRIVERS"]);
+  return parseSavedDrivers(process.env["PIPITA_OWN_DRIVERS"]);
 }
 
 function twilioKeys(): { sid: string; token: string; from: string } | null {
@@ -53,7 +53,7 @@ export function driverMessage(request: CourierRequest): string {
   const note = dropoffNote(request.dropoff.address);
   return truncate(
     [
-      `PPP ${request.orderNumber} — livraison / delivery`,
+      `Pi Pita ${request.orderNumber} — livraison / delivery`,
       `Ramassage / Pickup: ${addressOneLine(request.pickup.address)}`,
       `Client: ${request.dropoff.contactName} ${request.dropoff.phoneE164}`,
       `Adresse / Drop-off: ${addressOneLine(request.dropoff.address)}`,

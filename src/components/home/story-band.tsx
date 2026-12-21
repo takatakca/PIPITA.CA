@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import storefront from "@/assets/storefront-night.jpg";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { Reveal } from "@/components/motion/reveal";
 import { restaurantLocations } from "@/config/locations";
 import { buildStoryTimeline, type StoryStatus } from "./story-timeline";
@@ -16,11 +16,11 @@ const dotClass: Record<StoryStatus, string> = {
 };
 
 /**
- * "From Montréal-Nord to the next chapter" — homepage brand story with an
+ * "Pi Pita, from Montréal" — homepage brand story with an
  * honest, non-operational expansion timeline. No fabricated dates.
  */
 export function StoryBand() {
-  const { t } = usePPP();
+  const { t } = usePita();
 
   return (
     <section className="relative isolate overflow-hidden border-y border-border">
@@ -34,40 +34,32 @@ export function StoryBand() {
       <div className="relative mx-auto max-w-[80rem] px-3 py-12 sm:px-6 lg:py-16">
         <Reveal className="max-w-2xl">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("The PPP story", "L'histoire de PPP")}
+            {t("The Pi Pita story", "L'histoire de Pi Pita")}
           </p>
           <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-            {t("Montréal-Nord to", "De Montréal-Nord")}
+            {t("Lebanese street food", "Bouffe de rue libanaise")}
             <br />
-            <span className="text-flame">{t("the next chapter", "au prochain chapitre")}</span>
+            <span className="text-flame">{t("made in Montréal", "faite à Montréal")}</span>
           </h2>
           <p className="mt-3 max-w-xl text-sm text-muted-foreground">
             {t(
-              "PPP started as one kitchen in Montréal-Nord. That original store is closed today, but the recipes moved with us — first to NDG, then Sainte-Catherine E, and now toward a handful of new neighbourhoods.",
-              "PPP est né d'une seule cuisine à Montréal-Nord. Ce premier commerce est fermé aujourd'hui, mais les recettes nous ont suivis — d'abord à NDG, puis Sainte-Catherine E, et maintenant vers de nouveaux quartiers.",
+              "Pi Pita cooks shawarma, shish taouk and Lebanese pitas to order in Notre-Dame-de-Grâce and Saint-Léonard, for pickup or delivery.",
+              "Pi Pita cuisine shawarma, shish taouk et pitas libanais sur commande à Notre-Dame-de-Grâce et à Saint-Léonard, pour cueillette ou livraison.",
             )}
           </p>
           <Link
             to="/about"
-            className="cta-motion mt-4 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-ppp"
+            className="cta-motion mt-4 inline-flex items-center gap-2 border border-border px-5 py-3 font-display text-sm uppercase tracking-widest transition-colors hover:border-primary focus-pita"
           >
             {t("Read our story", "Lire notre histoire")}
             <ArrowUpRight className="cta-arrow h-4 w-4" />
           </Link>
         </Reveal>
 
-        <Reveal delay={100} className="mt-10">
-          <ol
-            tabIndex={0}
-            aria-label={t(
-              "PPP locations over time",
-              "Historique des emplacements PPP",
-              "Historia de las sucursales de PPP",
-            )}
-            className="flex items-start gap-0 overflow-x-auto focus-ppp"
-          >
+        <Reveal delay={100} className="mt-10 overflow-x-auto">
+          <ol className="flex min-w-max items-start gap-0">
             {timeline.map((s, i) => (
-              <li key={`${s.place.en}-${i}`} className="flex shrink-0 items-start">
+              <li key={`${s.place.en}-${i}`} className="flex items-start">
                 <div className="flex w-36 flex-col items-start gap-2 sm:w-44">
                   <span
                     className={`h-3 w-3 shrink-0 rounded-full ${dotClass[s.status]}`}

@@ -1,54 +1,42 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircleQuestion } from "lucide-react";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { FaqList } from "@/components/support/faq-list";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { canonicalUrl } from "@/config/site";
-import { currentBrand } from "@/lib/brand/current";
 
 export const Route = createFileRoute("/faq")({
-  head: () => {
-    const isPiPita = currentBrand().id === "pipita";
-    const title = isPiPita ? "FAQ | Pi Pita" : "FAQ | PPP Pizzeria Montréal";
-    const socialTitle = isPiPita ? "Pi Pita FAQ" : "PPP FAQ";
-    const description = isPiPita
-      ? "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at Pi Pita."
-      : "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.";
-    const shortDescription = isPiPita
-      ? "Searchable answers about ordering, delivery, accounts and Pi Pita locations."
-      : "Searchable answers about ordering, delivery, accounts and PPP locations.";
-
-    return {
-      meta: [
-        { title },
-        {
-          name: "description",
-          content: description,
-        },
-        { property: "og:title", content: socialTitle },
-        {
-          property: "og:description",
-          content: shortDescription,
-        },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: canonicalUrl("/faq") }],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "FAQ | Pi Pita" },
+      {
+        name: "description",
+        content:
+          "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at Pi Pita.",
+      },
+      { property: "og:title", content: "Pi Pita FAQ" },
+      {
+        property: "og:description",
+        content: "Searchable answers about ordering, delivery, accounts and Pi Pita locations.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: canonicalUrl("/faq") }],
+  }),
   component: FaqPage,
 });
 
 function FaqPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
   return (
     <div className="min-h-screen bg-background pb-16 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="pt-14 lg:pt-24">
         <section className="border-b border-border bg-card/40">
           <div className="mx-auto max-w-[110rem] px-3 py-6 sm:px-6 sm:py-12">
@@ -71,7 +59,7 @@ function FaqPage() {
           <FaqList />
         </div>
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />

@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { useBrand } from "@/context/brand";
-import { brandKitchen, brandPhone, hoursText } from "@/config/brands";
-import { PPPLogo } from "@/components/brand/ppp-logo";
+import { KITCHENS, brandPhone, hoursText } from "@/config/brands";
+import { PitaLogo } from "@/components/brand/pita-logo";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 /** Footer of a franchise brand: its name, every kitchen (NAP + hours, same as on Google), the shared links. */
 export function BrandFooter() {
-  const { t, lang } = usePPP();
+  const { t, lang } = usePita();
   const brand = useBrand();
   const phone = brandPhone(brand);
 
@@ -15,20 +15,20 @@ export function BrandFooter() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto grid max-w-[110rem] gap-8 px-3 py-12 sm:px-6 lg:grid-cols-[1fr_2fr]">
         <div>
-          <PPPLogo variant="footer" withWordmark />
+          <PitaLogo variant="footer" withWordmark />
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
             {lang === "fr" ? brand.description.fr : brand.description.en}
           </p>
           <a
             href={`tel:${phone.e164}`}
-            className="mt-4 inline-block font-display text-2xl leading-none hover:text-accent focus-ppp"
+            className="mt-4 inline-block font-display text-2xl leading-none hover:text-accent focus-pita"
           >
             {phone.display}
           </a>
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           {brand.kitchens.map(({ kitchen: id }) => {
-            const k = brandKitchen(brand, id);
+            const k = KITCHENS[id];
             return (
               <address key={id} className="not-italic text-sm text-muted-foreground">
                 <p className="font-display text-xl uppercase leading-none text-foreground">
@@ -49,51 +49,33 @@ export function BrandFooter() {
           >
             <a
               href="/#nos-plats"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
             >
               {t("Our dishes", "Nos plats")}
             </a>
             <Link
               to="/menu"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
             >
               {t("Full menu", "Menu complet")}
             </Link>
             <Link
               to="/order"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
             >
               {t("Order online", "Commander en ligne")}
             </Link>
             <Link
               to="/gift-cards"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
             >
               {t("Gift cards", "Cartes-cadeaux")}
             </Link>
             <a
               href="/#commander"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
             >
-              {t("Addresses", "Adresses", "Direcciones")}
-            </a>
-            <Link
-              to="/help"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
-            >
-              {t("Help", "Aide", "Ayuda")}
-            </Link>
-            <a
-              href="/privacy.html"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
-            >
-              {t("Privacy", "Confidentialité", "Privacidad")}
-            </a>
-            <a
-              href="/data-deletion.html"
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
-            >
-              {t("Data deletion", "Suppression des données", "Eliminación de datos")}
+              {t("Addresses", "Adresses")}
             </a>
           </nav>
         </div>

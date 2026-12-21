@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { LifeBuoy, MessageCircleQuestion, Phone } from "lucide-react";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { restaurantLocations } from "@/config/locations";
 
 /**
@@ -8,7 +8,7 @@ import { restaurantLocations } from "@/config/locations";
  * Exported for use near the footer; NOT wired into src/routes/index.tsx here.
  */
 export function NeedHelp() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const openLocation = restaurantLocations.find((l) => l.lifecycleStatus === "open");
 
   return (
@@ -26,14 +26,14 @@ export function NeedHelp() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/support"
-            className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest hover:border-primary focus-ppp"
+            className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest hover:border-primary focus-pita"
           >
             <LifeBuoy className="h-3.5 w-3.5" />
             {t("Order support", "Support commande")}
           </Link>
           <Link
             to="/faq"
-            className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest hover:border-primary focus-ppp"
+            className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-xs uppercase tracking-widest hover:border-primary focus-pita"
           >
             <MessageCircleQuestion className="h-3.5 w-3.5" />
             {t("FAQ", "FAQ")}
@@ -41,10 +41,10 @@ export function NeedHelp() {
           {openLocation?.phone && (
             <a
               href={`tel:${openLocation.phone.e164}`}
-              className="press-tap inline-flex items-center gap-2 bg-primary px-4 py-2.5 font-display text-xs uppercase tracking-widest text-primary-foreground focus-ppp"
+              className="press-tap inline-flex items-center gap-2 bg-primary px-4 py-2.5 font-display text-xs uppercase tracking-widest text-primary-foreground focus-pita"
             >
               <Phone className="h-3.5 w-3.5" />
-              {t("Call PPP", "Appeler PPP")}
+              {t("Call Pi Pita", "Appeler Pi Pita")}
             </a>
           )}
         </div>

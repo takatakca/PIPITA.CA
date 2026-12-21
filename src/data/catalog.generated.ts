@@ -1,5 +1,5 @@
-// AUTO-GENERATED from the published PPP NDG ordering menu (facts only; wording is original PPP copy).
-// Regenerating: see /tmp/ppp/gen2.py. Do not hand-edit prices or item names here.
+// AUTO-GENERATED from the published Pi Pita NDG ordering menu (facts only; wording is original Pi Pita copy).
+// Regenerating: see /tmp/pita/gen2.py. Do not hand-edit prices or item names here.
 import foodPizza from "@/assets/food-pizza.jpg";
 import foodChicken from "@/assets/food-chicken.jpg";
 import foodPoutine from "@/assets/food-poutine.jpg";
@@ -912,21 +912,6 @@ export const generatedItems: GeneratedItem[] = [
     modifierGroups: [],
   },
   {
-    id: "service-traiteur-noel",
-    categoryId: "cat-family-combos",
-    nameEn: "service traiteur NOEL",
-    nameFr: "service traiteur NOEL",
-    descriptionEn: "SERVICE TRAITEUR COMPLET 15 PERSONNE",
-    descriptionFr: "SERVICE TRAITEUR COMPLET 15 PERSONNE",
-    aliasesEn: ["family", "sharing", "group", "catering", "christmas"],
-    aliasesFr: ["famille", "partage", "groupe", "traiteur", "noel"],
-    price: 434.88,
-    compareAtPrice: null,
-    image:
-      "https://cloverstatic.com/menu-assets/items/7X4NWSHNHSJTM.jpeg?v=1797017209104?1797017213928",
-    modifierGroups: [],
-  },
-  {
     id: "pizza-vegetarienne",
     categoryId: "cat-pizza",
     nameEn: "Pizza Vegetarian",
@@ -1491,9 +1476,9 @@ export const generatedItems: GeneratedItem[] = [
     nameEn: "Combo #6 — Pizza Small + 12 wings or 15 nuggets + 2 Pepsi",
     nameFr: "Combo #6 — Pizza Petite + 12 ailes ou 15 croquettes + 2 Pepsi",
     descriptionEn:
-      "Built with pizza Small + 12 wings or 15 nuggets + 2 Pepsi. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
+      "Built with pizza Small + 12 wings or 15 nuggets + 2 Pepsi or 1 fries. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
     descriptionFr:
-      "Monté avec pizza Petite + 12 ailes ou 15 croquettes + 2 Pepsi. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
+      "Monté avec pizza Petite + 12 ailes ou 15 croquettes + 2 Pepsi ou 1 frite. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
     aliasesEn: ["pizza deal", "combo pizza", "promo"],
     aliasesFr: ["promo pizza", "combo pizza"],
     price: 36.12,
@@ -1507,9 +1492,9 @@ export const generatedItems: GeneratedItem[] = [
     nameEn: "Combo #7 — Pizza Medium + 15 wings or 18 nuggets + 4 cans of Pepsi",
     nameFr: "Combo #7 — Pizza Moyenne + 15 ailes ou 18 croquettes + 4 canettes de Pepsi",
     descriptionEn:
-      "Built with pizza Medium + 15 wings or 18 nuggets + 4 cans of Pepsi. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
+      "Built with pizza Medium + 15 wings or 18 nuggets + 4 cans of Pepsi or 2 fries. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
     descriptionFr:
-      "Monté avec pizza Moyenne + 15 ailes ou 18 croquettes + 4 canettes de Pepsi. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
+      "Monté avec pizza Moyenne + 15 ailes ou 18 croquettes + 4 canettes de Pepsi ou 2 frites. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
     aliasesEn: ["pizza deal", "combo pizza", "promo"],
     aliasesFr: ["promo pizza", "combo pizza"],
     price: 44.94,
@@ -1523,9 +1508,9 @@ export const generatedItems: GeneratedItem[] = [
     nameEn: "Combo #8 — Pizza Large + 20 wings or 25 nuggets + 4 cans of Pepsi",
     nameFr: "Combo #8 — Pizza Large + 20 ailes ou 25 croquettes + 4 canettes de Pepsi",
     descriptionEn:
-      "Built with pizza Large + 20 wings or 25 nuggets + 4 cans of Pepsi. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
+      "Built with pizza Large + 20 wings or 25 nuggets + 4 cans of Pepsi or 2 fries. Combo pizza with choice wings or nuggets. Extras are confirmed and priced by the kitchen.",
     descriptionFr:
-      "Monté avec pizza Large + 20 ailes ou 25 croquettes + 4 canettes de Pepsi. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
+      "Monté avec pizza Large + 20 ailes ou 25 croquettes + 4 canettes de Pepsi ou 2 frites. Combo pizza avec choix ailes ou croquettes. Les extras sont confirmés et facturés par la cuisine.",
     aliasesEn: ["pizza deal", "combo pizza", "promo"],
     aliasesFr: ["promo pizza", "combo pizza"],
     price: 51.48,
@@ -1883,9 +1868,12 @@ export const generatedItems: GeneratedItem[] = [
     nameEn: "Poutine Steak",
     nameFr: "Poutine Steak",
     descriptionEn:
-      "Fries, cheese curds and gravy topped with pieces of beef steak. Extras are confirmed and priced by the kitchen.",
+      "Fries topped with cheese curds, gravy and pieces of steak. Choose a size from mini to large.",
     descriptionFr:
-      "Frites, fromage en grains, sauce et morceaux de steak. Les extras sont confirmés et facturés par la cuisine.",
+      "Frites, fromage en grains, sauce et morceaux de steak. Choisissez votre format, de mini à grande.",
+    nameEs: "Poutine con bistec",
+    descriptionEs:
+      "Papas fritas con queso en grano, salsa y trozos de bistec. Elige el tamaño, de mini a grande.",
     aliasesEn: ["poutine", "fries", "cheese curds"],
     aliasesFr: ["poutine", "frites", "fromage"],
     price: 10.8,

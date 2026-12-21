@@ -17,7 +17,7 @@ import {
 export const Route = createFileRoute("/admin/interac")({
   head: () => ({
     meta: [
-      { title: "Interac orders | PPP internal" },
+      { title: "Interac orders | Pi Pita internal" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -25,9 +25,9 @@ export const Route = createFileRoute("/admin/interac")({
 });
 
 const POLL_MS = 15_000;
-const STAFF_KEY = "ppp.dispatch.staffName";
+const STAFF_KEY = "pita.dispatch.staffName";
 const BTN =
-  "inline-flex min-h-14 items-center justify-center gap-2 px-5 py-3 text-base font-semibold uppercase tracking-wide focus-ppp disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-14 items-center justify-center gap-2 px-5 py-3 text-base font-semibold uppercase tracking-wide focus-pita disabled:cursor-not-allowed disabled:opacity-50";
 const BTN_PRIMARY = `${BTN} bg-primary text-primary-foreground`;
 const BTN_OUTLINE = `${BTN} border border-border bg-background`;
 
@@ -141,7 +141,7 @@ function InteracScreen() {
       <header className="flex flex-wrap items-center gap-3 border border-border bg-card p-4">
         <div className="mr-auto">
           <p className="font-display text-xs uppercase tracking-[0.35em] text-accent">
-            PPP internal
+            Pi Pita internal
           </p>
           <h1 className="font-display text-3xl uppercase leading-none sm:text-4xl">
             Interac orders

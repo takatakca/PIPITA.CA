@@ -27,14 +27,14 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("temporary administrator authorization", () => {
   it("refuses credentials until two distinct strong server secrets are configured", () => {
-    vi.stubEnv("PPP_ADMIN_ACCESS_TOKEN", "");
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", "");
+    vi.stubEnv("PIPITA_ADMIN_ACCESS_TOKEN", "");
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", "");
     expect(validateAdminCredential("anything")).toBe(false);
-    vi.stubEnv("PPP_ADMIN_ACCESS_TOKEN", "access-token-is-long-enough-for-local-tests");
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", "session-token-is-long-enough-for-local-tests");
+    vi.stubEnv("PIPITA_ADMIN_ACCESS_TOKEN", "access-token-is-long-enough-for-local-tests");
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", "session-token-is-long-enough-for-local-tests");
     expect(validateAdminCredential("access-token-is-long-enough-for-local-tests")).toBe(true);
     expect(validateAdminCredential("access-token-is-long-enough-for-local-testx")).toBe(false);
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", "access-token-is-long-enough-for-local-tests");
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", "access-token-is-long-enough-for-local-tests");
     expect(validateAdminCredential("access-token-is-long-enough-for-local-tests")).toBe(false);
   });
 
@@ -44,8 +44,8 @@ describe("temporary administrator authorization", () => {
     expect(isReasonableAdminCredential("")).toBe(false);
     expect(isReasonableAdminCredential("x".repeat(1025))).toBe(false);
     expect(isReasonableAdminCredential("x".repeat(1024))).toBe(true);
-    vi.stubEnv("PPP_ADMIN_ACCESS_TOKEN", "access-token-is-long-enough-for-local-tests");
-    vi.stubEnv("PPP_ADMIN_SESSION_SECRET", "session-token-is-long-enough-for-local-tests");
+    vi.stubEnv("PIPITA_ADMIN_ACCESS_TOKEN", "access-token-is-long-enough-for-local-tests");
+    vi.stubEnv("PIPITA_ADMIN_SESSION_SECRET", "session-token-is-long-enough-for-local-tests");
     expect(validateAdminCredential("x".repeat(1025))).toBe(false);
   });
 

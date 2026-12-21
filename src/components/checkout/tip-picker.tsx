@@ -1,4 +1,4 @@
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { TIP_PERCENTS, tipFromPercent } from "@/lib/pricing";
 import type { TipChoice } from "./checkout-values";
 import { cn } from "@/lib/utils";
@@ -15,10 +15,10 @@ export function TipPicker({
   onChange: (next: TipChoice) => void;
   subtotalCents: number;
 }) {
-  const { t } = usePPP();
+  const { t } = usePita();
   const chip = (selected: boolean) =>
     cn(
-      "flex min-h-14 flex-col items-center justify-center border px-2 py-2 text-sm font-bold focus-ppp",
+      "flex min-h-14 flex-col items-center justify-center border px-2 py-2 text-sm font-bold focus-pita",
       selected
         ? "border-primary bg-primary text-primary-foreground"
         : "border-border hover:border-primary",

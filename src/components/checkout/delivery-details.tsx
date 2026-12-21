@@ -7,7 +7,7 @@ import {
   distanceKm,
   postalCodeOf,
 } from "@/config/delivery";
-import { usePPP, type SavedAddress } from "@/context/ppp-store";
+import { usePita, type SavedAddress } from "@/context/pita-store";
 import type { Location } from "@/data/menu";
 import { cn } from "@/lib/utils";
 import {
@@ -32,7 +32,7 @@ export function DeliveryDetails({
   /** After "Place order" with an incomplete address. */
   highlight: boolean;
 }) {
-  const { t, savedAddresses } = usePPP();
+  const { t, savedAddresses } = usePita();
   const listId = useId();
   const [query, setQuery] = useState(value.street);
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -139,7 +139,7 @@ export function DeliveryDetails({
               key={a.id}
               type="button"
               onClick={() => pickSaved(a)}
-              className="flex items-center gap-1.5 border border-border px-3 py-2 text-xs focus-ppp hover:border-primary"
+              className="flex items-center gap-1.5 border border-border px-3 py-2 text-xs focus-pita hover:border-primary"
             >
               <MapPin className="h-3.5 w-3.5 text-primary" />
               {a.label || a.street}
@@ -195,7 +195,7 @@ export function DeliveryDetails({
             onClick={() => void locate()}
             disabled={locating}
             aria-label={t("Use my location", "Utiliser ma position", "Usar mi ubicación")}
-            className="flex h-12 shrink-0 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-ppp hover:border-primary disabled:opacity-60"
+            className="flex h-12 shrink-0 items-center gap-2 border border-border px-3 text-xs font-bold uppercase tracking-widest focus-pita hover:border-primary disabled:opacity-60"
           >
             {locating ? (
               <Loader2 className="h-4 w-4 animate-spin" />

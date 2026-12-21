@@ -2,11 +2,11 @@ import { ArrowUpRight } from "lucide-react";
 import { PlatformMark } from "@/components/presence/platform-mark";
 import { platformMeta } from "@/config/platforms";
 import { presenceLocationLabel, type PresenceRecord } from "@/config/presence-directory";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { trackExternalPresenceClick } from "@/lib/analytics";
 
 function useRecordCopy(record: PresenceRecord) {
-  const { lang } = usePPP();
+  const { lang } = usePita();
   return {
     blurb: lang === "fr" ? record.blurbFr : record.blurbEn,
     place: presenceLocationLabel(record),
@@ -46,7 +46,8 @@ export function StandardPlatformCard({
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClick}
-      className={`presence-card group flex h-full flex-col justify-between gap-4 border border-border bg-card p-5 focus-ppp ${className}`}
+      aria-label={`${actionLabel} — ${name}`}
+      className={`presence-card group flex h-full flex-col justify-between gap-4 border border-border bg-card p-5 focus-pita ${className}`}
     >
       <div className="flex items-start gap-3">
         <PlatformMark platformId={record.iconKey} />
@@ -70,7 +71,7 @@ export function StandardPlatformCard({
 
 /**
  * Muted treatment for records belonging to a closed or superseded identity.
- * Deliberately not a warning colour — this is PPP's history, not an error.
+ * Deliberately not a warning colour — this is Pi Pita's history, not an error.
  */
 export function HistoricalPlatformCard({
   record,
@@ -93,7 +94,8 @@ export function HistoricalPlatformCard({
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClick}
-      className="presence-card group flex h-full flex-col gap-3 border border-dashed border-border bg-background p-5 opacity-90 focus-ppp"
+      aria-label={`${actionLabel} — ${name}`}
+      className="presence-card group flex h-full flex-col gap-3 border border-dashed border-border bg-background p-5 opacity-90 focus-pita"
     >
       <div className="flex items-start gap-3">
         <PlatformMark platformId={record.iconKey} size="sm" className="opacity-70" />
@@ -128,7 +130,7 @@ export function PresenceIndexLink({ record }: { record: PresenceRecord }) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={onClick}
-        className="presence-card flex items-center gap-2 border border-border bg-card px-3 py-2.5 focus-ppp"
+        className="presence-card flex items-center gap-2 border border-border bg-card px-3 py-2.5 focus-pita"
       >
         <PlatformMark platformId={record.iconKey} size="sm" />
         <span className="min-w-0 flex-1 truncate text-[0.7rem] font-bold uppercase tracking-widest">

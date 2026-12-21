@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Clock, Gift, Heart, MapPin, ShieldCheck, Star } from "lucide-react";
 import { GoogleButton } from "@/components/auth/google-button";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth-flags";
-import { usePPP } from "@/context/ppp-store";
-import { pppBusiness } from "@/config/business";
+import { usePita } from "@/context/pita-store";
+import { pitaBusiness } from "@/config/business";
 
 /**
  * Anonymous visitor state of /account. Loyalty-first, never guilt-trips the
@@ -11,14 +11,14 @@ import { pppBusiness } from "@/config/business";
  * a plain "coming soon" note instead of buttons that go nowhere.
  */
 export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolean }) {
-  const { t } = usePPP();
+  const { t } = usePita();
 
   const perks = [
     {
       icon: Clock,
       title: t("One-tap reorder", "Recommander en une touche"),
       body: t(
-        "Your last PPP order, ready to send again.",
+        "Your last Pi Pita order, ready to send again.",
         "Votre dernière commande, prête à repartir.",
       ),
     },
@@ -47,22 +47,22 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
       <section className="relative overflow-hidden border border-border bg-primary p-6 sm:p-10">
         <div className="stagger">
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-primary-foreground/80">
-            PPP {pppBusiness.shortLocationName}
+            Pi Pita {pitaBusiness.shortLocationName}
           </p>
           <h1 className="mt-2 font-display text-5xl uppercase leading-[0.85] text-primary-foreground sm:text-7xl">
-            {t("My PPP", "Mon PPP")}
+            {t("My Pi Pita", "Mon Pi Pita")}
           </h1>
           <p className="mt-3 font-display text-2xl uppercase leading-[0.95] text-primary-foreground/90 sm:text-3xl">
             {t("Your orders.", "Vos commandes.")}
             <br />
             {t("Your favourites.", "Vos favoris.")}
             <br />
-            {t("Your PPP experience.", "Votre expérience PPP.")}
+            {t("Your Pi Pita experience.", "Votre expérience Pi Pita.")}
           </p>
           <p className="mt-3 max-w-xl text-sm text-primary-foreground/90">
             {t(
-              "Order faster, find your favourites again, and keep your PPP details in one place — or order as a guest any time.",
-              "Commandez plus vite, retrouvez vos favoris et gardez vos infos PPP au même endroit — ou commandez sans compte quand vous voulez.",
+              "Order faster, find your favourites again, and keep your Pi Pita details in one place — or order as a guest any time.",
+              "Commandez plus vite, retrouvez vos favoris et gardez vos infos Pi Pita au même endroit — ou commandez sans compte quand vous voulez.",
             )}
           </p>
 
@@ -72,14 +72,14 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
                 {GOOGLE_SIGN_IN_ENABLED && <GoogleButton />}
                 <Link
                   to="/account/sign-up"
-                  className="lift-btn press-tap bg-background py-3.5 text-center font-display text-xl uppercase leading-none focus-ppp"
+                  className="lift-btn press-tap bg-background py-3.5 text-center font-display text-xl uppercase leading-none focus-pita"
                 >
-                  {t("Create my PPP account", "Créer mon compte PPP")}
+                  {t("Create my Pi Pita account", "Créer mon compte Pi Pita")}
                 </Link>
                 <Link
                   to="/account/sign-in"
                   search={{ returnTo: "/account" }}
-                  className="lift-btn press-tap border border-primary-foreground/40 py-3.5 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
+                  className="lift-btn press-tap border border-primary-foreground/40 py-3.5 text-center font-display text-xl uppercase leading-none text-primary-foreground focus-pita"
                 >
                   {t("Sign in", "Se connecter")}
                 </Link>
@@ -87,14 +87,14 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
             ) : (
               <p className="border border-primary-foreground/40 px-4 py-3 text-sm text-primary-foreground/90">
                 {t(
-                  "PPP accounts open soon. Ordering, pickup and delivery all work right now without one.",
-                  "Les comptes PPP arrivent bientôt. La commande, la cueillette et la livraison fonctionnent déjà sans compte.",
+                  "Pi Pita accounts open soon. Ordering, pickup and delivery all work right now without one.",
+                  "Les comptes Pi Pita arrivent bientôt. La commande, la cueillette et la livraison fonctionnent déjà sans compte.",
                 )}
               </p>
             )}
             <Link
               to="/order"
-              className="press-tap py-3 text-center text-sm font-bold uppercase tracking-widest text-primary-foreground underline underline-offset-4 focus-ppp"
+              className="press-tap py-3 text-center text-sm font-bold uppercase tracking-widest text-primary-foreground underline underline-offset-4 focus-pita"
             >
               {t("Continue as guest", "Continuer comme invité")}
             </Link>
@@ -129,8 +129,8 @@ export function SignedOutHero({ accountsAvailable }: { accountsAvailable: boolea
             "Gift cards don't need an account either — buy and send one any time.",
             "Les cartes-cadeaux ne nécessitent pas de compte — achetez-en une quand vous voulez.",
           )}{" "}
-          <Link to="/gift-cards" className="text-accent underline focus-ppp">
-            {t("PPP gift cards", "Cartes-cadeaux PPP")}
+          <Link to="/gift-cards" className="text-accent underline focus-pita">
+            {t("Pi Pita gift cards", "Cartes-cadeaux Pi Pita")}
           </Link>
         </p>
       </section>

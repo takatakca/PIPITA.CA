@@ -1,20 +1,20 @@
 /**
- * Real PostgreSQL: courier dispatch stored in ppp.orders.order_document.dispatch, with every courier API mocked.
- * Runs only when PPP_TEST_DATABASE_URL points at a database migrated with db/migrations 0001-0003, connected as
- * the limited application role (same grants as production ppp_app, see docs/DB_ROLLOUT.md) — the CI database job.
+ * Real PostgreSQL: courier dispatch stored in pita.orders.order_document.dispatch, with every courier API mocked.
+ * Runs only when PIPITA_TEST_DATABASE_URL points at a database migrated with db/migrations 0001-0003, connected as
+ * the limited application role (same grants as production pita_app, see docs/DB_ROLLOUT.md) — the CI database job.
  * No new table, function or grant is used. Each test has its own tenant, so rows never collide.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closePppDatabaseForTests,
-  pppDatabasePool,
-  pppTenantId,
+  closePitaDatabaseForTests,
+  pitaDatabasePool,
+  pitaTenantId,
 } from "@/lib/orders/database.server";
 import { resetOrderStoreForTests } from "@/lib/orders/order-store.server";
 import {
   persistGuestOrderOnce,
-  withPppTenantTransaction,
+  withPitaTenantTransaction,
 } from "@/lib/orders/postgres-transactions.server";
 import type { InternalOrder } from "@/lib/orders/types";
 import { bookCourier, dispatchBoard, findDrivers } from "../dispatch-service.server";
@@ -31,17 +31,17 @@ import {
   type FetchCall,
 } from "./fixtures";
 
-const databaseUrl = process.env["PPP_TEST_DATABASE_URL"];
+const databaseUrl = process.env["PIPITA_TEST_DATABASE_URL"];
 
 async function storePaidOrder(): Promise<InternalOrder> {
   const order = paidDeliveryOrder();
-  const pool = await pppDatabasePool();
-  await persistGuestOrderOnce(pool, pppTenantId(), order);
+  const pool = await pitaDatabasePool();
+  await persistGuestOrderOnce(pool, pitaTenantId(), order);
   // As Clover's verified webhook would: the row and the document say PAID.
-  await withPppTenantTransaction(pool, pppTenantId(), (client) =>
+  await withPitaTenantTransaction(pool, pitaTenantId(), (client) =>
     client.query(
-      `UPDATE ppp.orders SET payment_status = 'PAID', order_status = 'SUBMITTED'
-        WHERE id = $1 AND tenant_id = current_setting('ppp.tenant_id', true)`,
+      `UPDATE pita.orders SET payment_status = 'PAID', order_status = 'SUBMITTED'
+        WHERE id = $1 AND tenant_id = current_setting('pita.tenant_id', true)`,
       [order.id],
     ),
   );
@@ -49,12 +49,15 @@ async function storePaidOrder(): Promise<InternalOrder> {
 }
 
 async function storedDocument(orderId: string): Promise<Record<string, unknown>> {
-  const result = await withPppTenantTransaction(await pppDatabasePool(), pppTenantId(), (client) =>
-    client.query<{ order_document: Record<string, unknown> }>(
-      `SELECT order_document FROM ppp.orders
-        WHERE id = $1 AND tenant_id = current_setting('ppp.tenant_id', true)`,
-      [orderId],
-    ),
+  const result = await withPitaTenantTransaction(
+    await pitaDatabasePool(),
+    pitaTenantId(),
+    (client) =>
+      client.query<{ order_document: Record<string, unknown> }>(
+        `SELECT order_document FROM pita.orders
+        WHERE id = $1 AND tenant_id = current_setting('pita.tenant_id', true)`,
+        [orderId],
+      ),
   );
   return result.rows[0]?.order_document ?? {};
 }
@@ -67,7 +70,7 @@ describe.skipIf(!databaseUrl)("courier dispatch (real PostgreSQL)", () => {
     clearCourierEnv();
     accepted = 0;
     vi.stubEnv("DATABASE_URL", databaseUrl!);
-    vi.stubEnv("PPP_TENANT_ID", `test_${randomUUID().replace(/-/g, "").slice(0, 12)}`);
+    vi.stubEnv("PIPITA_TENANT_ID", `test_${randomUUID().replace(/-/g, "").slice(0, 12)}`);
     stubEnv({ ...DD_ENV, DOORDASH_WEBHOOK_SECRET: DD_WEBHOOK_SECRET });
     mockFetch(doorDashQuoteResponder(975, 10), (call: FetchCall) => {
       const m = /\/drive\/v2\/quotes\/([^/]+)\/accept$/.exec(call.url);
@@ -92,7 +95,7 @@ describe.skipIf(!databaseUrl)("courier dispatch (real PostgreSQL)", () => {
   });
 
   afterAll(async () => {
-    await closePppDatabaseForTests();
+    await closePitaDatabaseForTests();
   });
 
   it("keeps quotes and the booking in order_document.dispatch, across a restart, without touching other keys", async () => {
@@ -123,7 +126,7 @@ describe.skipIf(!databaseUrl)("courier dispatch (real PostgreSQL)", () => {
     expect(doc).toMatchObject({
       id: order.id,
       paymentStatus: "PAID",
-      orderNumber: "PPP-AB12C",
+      orderNumber: "PITA-AB12C",
       items: [{ name: "Pizza pepperoni (large)" }, { name: "Pepsi" }],
       dispatch: { active: { provider: "doordash", status: "requested", chosenBy: "Sam" } },
     });
@@ -142,7 +145,7 @@ describe.skipIf(!databaseUrl)("courier dispatch (real PostgreSQL)", () => {
     resetOrderStoreForTests();
 
     const res = await handleDoorDashWebhook(
-      new Request("https://pppmtl.com/api/public/webhooks/doordash", {
+      new Request("https://pipita.ca/api/public/webhooks/doordash", {
         method: "POST",
         headers: { authorization: DD_WEBHOOK_SECRET },
         body: JSON.stringify({
@@ -166,7 +169,7 @@ describe.skipIf(!databaseUrl)("courier dispatch (real PostgreSQL)", () => {
     const quoteId = found.data.options[0]!.quoteId!;
     await bookCourier({ orderId: order.id, provider: "doordash", quoteId, tipCents: 0, by: "Sam" });
 
-    vi.stubEnv("PPP_TENANT_ID", "test_other_tenant");
+    vi.stubEnv("PIPITA_TENANT_ID", "test_other_tenant");
     resetOrderStoreForTests();
     expect(await findOrderForDelivery(quoteId)).toBeNull();
     expect(await findDrivers(order.id, "Mallory")).toMatchObject({

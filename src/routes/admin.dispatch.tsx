@@ -44,11 +44,11 @@ import { MAX_COURIER_TIP_CENTS } from "@/config/delivery-dispatch";
 export const Route = createFileRoute("/admin/dispatch")({
   head: () => ({
     meta: [
-      { title: "Courier dispatch | PPP internal" },
+      { title: "Courier dispatch | Pi Pita internal" },
       { name: "robots", content: "noindex, nofollow" },
       {
         name: "description",
-        content: "Internal courier dispatch for PPP Pizzeria delivery orders.",
+        content: "Internal courier dispatch for Pi Pita delivery orders.",
       },
     ],
   }),
@@ -56,12 +56,12 @@ export const Route = createFileRoute("/admin/dispatch")({
 });
 
 const POLL_MS = 15_000;
-const STAFF_KEY = "ppp.dispatch.staffName";
+const STAFF_KEY = "pita.dispatch.staffName";
 const BTN =
-  "inline-flex min-h-14 items-center justify-center gap-2 px-5 py-3 text-base font-semibold uppercase tracking-wide focus-ppp disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-14 items-center justify-center gap-2 px-5 py-3 text-base font-semibold uppercase tracking-wide focus-pita disabled:cursor-not-allowed disabled:opacity-50";
 const BTN_PRIMARY = `${BTN} bg-primary text-primary-foreground`;
 const BTN_OUTLINE = `${BTN} border border-border bg-background`;
-const INPUT = "min-h-14 w-full border border-border bg-background px-4 text-lg focus-ppp";
+const INPUT = "min-h-14 w-full border border-border bg-background px-4 text-lg focus-pita";
 
 function money(cents: number | null, currency: string | null = "CAD"): string {
   if (cents === null) return "—";
@@ -156,7 +156,7 @@ function DispatchScreen() {
       <header className="flex flex-wrap items-center gap-3 border border-border bg-card p-4">
         <div className="mr-auto">
           <p className="font-display text-xs uppercase tracking-[0.35em] text-accent">
-            PPP internal
+            Pi Pita internal
           </p>
           <h1 className="font-display text-3xl uppercase leading-none sm:text-4xl">
             Courier dispatch
@@ -173,7 +173,7 @@ function DispatchScreen() {
               saveStaffName(e.target.value);
             }}
             placeholder="Staff"
-            className="min-h-12 w-36 border border-border bg-background px-3 text-base focus-ppp"
+            className="min-h-12 w-36 border border-border bg-background px-3 text-base focus-pita"
           />
         </label>
         <Link to="/admin/orders" className={`${BTN_OUTLINE} min-h-12 text-sm`}>
@@ -278,7 +278,7 @@ function OrderList({
             type="button"
             onClick={() => onSelect(row.id)}
             aria-current={row.id === selectedId ? "true" : undefined}
-            className={`min-w-[15rem] border p-4 text-left focus-ppp lg:min-w-0 ${
+            className={`min-w-[15rem] border p-4 text-left focus-pita lg:min-w-0 ${
               row.id === selectedId ? "border-primary bg-card" : "border-border bg-card/60"
             }`}
           >

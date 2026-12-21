@@ -5,8 +5,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
 
-const COOKIE = "ppp_order_access";
-const CHECKOUT_COOKIE = "ppp_checkout_nonce";
+const COOKIE = "pita_order_access";
+const CHECKOUT_COOKIE = "pita_checkout_nonce";
 const LIFETIME_SECONDS = 14 * 24 * 60 * 60;
 const MAX_ORDER_IDS = 10;
 
@@ -16,7 +16,7 @@ interface Grant {
 }
 
 function secret(): string | null {
-  const key = process.env["PPP_ORDER_ACCESS_SECRET"] ?? "";
+  const key = process.env["PIPITA_ORDER_ACCESS_SECRET"] ?? "";
   return key.length >= 32 ? key : null;
 }
 
@@ -98,7 +98,7 @@ export function canReadOrder(orderId: string): boolean {
 /** Adds a newly created order to this browser's signed receipt list. */
 export function grantOrderAccess(orderId: string): void {
   const key = secret();
-  if (!key) throw new Error("PPP_ORDER_ACCESS_SECRET not configured");
+  if (!key) throw new Error("PIPITA_ORDER_ACCESS_SECRET not configured");
   const existing = readableOrderIds().filter((id) => id !== orderId);
   const grant: Grant = {
     ids: [...existing, orderId].slice(-MAX_ORDER_IDS),

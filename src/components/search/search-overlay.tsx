@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MicOff, Search, X, Loader2, ArrowRight } from "lucide-react";
 import { MenuImage } from "@/components/menu/menu-item-image";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import { categories } from "@/data/menu";
 import { highlightParts, localizedDescription, localizedName, searchMenu } from "@/lib/search";
 import { track } from "@/lib/analytics";
 
 const CRAVINGS: Array<{ en: string; fr: string }> = [
-  { en: "poutine", fr: "poutine" },
-  { en: "chicken", fr: "poulet" },
-  { en: "pizza", fr: "pizza" },
+  { en: "shawarma", fr: "shawarma" },
+  { en: "taouk", fr: "taouk" },
+  { en: "pita", fr: "pita" },
   { en: "burger", fr: "burger" },
   { en: "shawarma", fr: "shawarma" },
   { en: "combo under $16", fr: "combo à moins de 16 $" },
@@ -43,7 +43,7 @@ export function SearchOverlay() {
     addRecentSearch,
     clearRecentSearches,
     t,
-  } = usePPP();
+  } = usePita();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -123,7 +123,7 @@ export function SearchOverlay() {
               <button
                 onClick={() => setQuery("")}
                 aria-label={t("Clear search", "Effacer la recherche")}
-                className="rounded-md p-1 text-muted-foreground hover:text-foreground focus-ppp"
+                className="rounded-md p-1 text-muted-foreground hover:text-foreground focus-pita"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -139,7 +139,7 @@ export function SearchOverlay() {
               }}
               disabled={!voice.supported}
               aria-label={t("Search by voice", "Recherche vocale")}
-              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors focus-ppp ${
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors focus-pita ${
                 voice.status === "listening"
                   ? "listening-ring bg-primary text-primary-foreground"
                   : "bg-secondary text-foreground disabled:opacity-40"
@@ -156,7 +156,7 @@ export function SearchOverlay() {
           </div>
           <button
             onClick={closeSearch}
-            className="border border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+            className="border border-border px-4 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
           >
             {t("Close", "Fermer")}
           </button>
@@ -191,7 +191,7 @@ export function SearchOverlay() {
                   setQuery(label);
                   track("quick_craving_selected", { craving: c.en });
                 }}
-                className="border border border-border bg-card px-4 py-2 text-sm font-semibold capitalize transition-colors hover:border-primary focus-ppp"
+                className="border border border-border bg-card px-4 py-2 text-sm font-semibold capitalize transition-colors hover:border-primary focus-pita"
               >
                 {label}
               </button>
@@ -208,7 +208,7 @@ export function SearchOverlay() {
                 </h2>
                 <button
                   onClick={clearRecentSearches}
-                  className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-ppp"
+                  className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground focus-pita"
                 >
                   {t("Clear", "Effacer")}
                 </button>
@@ -218,7 +218,7 @@ export function SearchOverlay() {
                   <li key={r}>
                     <button
                       onClick={() => setQuery(r)}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm text-muted-foreground hover:bg-secondary hover:text-foreground focus-ppp"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm text-muted-foreground hover:bg-secondary hover:text-foreground focus-pita"
                     >
                       {r}
                     </button>
@@ -238,7 +238,7 @@ export function SearchOverlay() {
                   <button
                     key={c.id}
                     onClick={() => setQuery(localizedName(c, lang))}
-                    className="press-tap flex items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-ppp"
+                    className="press-tap flex items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-pita"
                   >
                     <MenuImage src={c.image} alt="" variant="thumbnail" />
                     <span>
@@ -262,8 +262,8 @@ export function SearchOverlay() {
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t(
-                  "Try a food word like poutine, taouk or pizza.",
-                  "Essayez un mot comme poutine, taouk ou pizza.",
+                  "Try a food word like shawarma, taouk or pita.",
+                  "Essayez un mot comme shawarma, taouk ou pita.",
                 )}
               </p>
             </div>
@@ -283,7 +283,7 @@ export function SearchOverlay() {
                         onClick={() =>
                           track("search_category_selected", { categoryId: c.id, query })
                         }
-                        className="border border border-primary/60 bg-card px-4 py-2 text-sm font-semibold focus-ppp"
+                        className="border border border-primary/60 bg-card px-4 py-2 text-sm font-semibold focus-pita"
                       >
                         <Highlighted label={localizedName(c, lang)} terms={results.terms} />
                       </button>
@@ -309,7 +309,7 @@ export function SearchOverlay() {
                             addRecentSearch(query);
                             track("search_product_selected", { itemId: item.id, query });
                           }}
-                          className="press-tap card-lift group flex w-full items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-ppp"
+                          className="press-tap card-lift group flex w-full items-center gap-3 border border-border bg-card p-2 text-left transition-colors hover:border-primary focus-pita"
                         >
                           <MenuImage src={item.image} alt="" variant="search" />
                           <span className="min-w-0 flex-1">
@@ -346,7 +346,7 @@ export function SearchOverlay() {
                       <button
                         key={c.id}
                         onClick={() => setQuery(localizedName(c, lang))}
-                        className="border border border-border bg-secondary px-4 py-2 text-sm font-semibold focus-ppp"
+                        className="border border border-border bg-secondary px-4 py-2 text-sm font-semibold focus-pita"
                       >
                         {localizedName(c, lang)}
                       </button>

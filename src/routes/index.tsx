@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { SearchOverlay } from "@/components/search/search-overlay";
@@ -13,10 +13,10 @@ import { Rewards } from "@/components/home/rewards";
 import { DealBanner } from "@/components/marketing/deal-banner";
 import { StickyOrderCTA } from "@/components/layout/sticky-order-cta";
 import { AccountModule } from "@/components/home/account-module";
-import { AppMenu } from "@/components/home/app-preview";
+import { AppPreview } from "@/components/home/app-preview";
 import { GiftCardBlock } from "@/components/home/gift-card-block";
 import { OrderYourWay } from "@/components/home/order-your-way";
-import { FreshFromPPP } from "@/components/home/fresh-from-ppp";
+import { FreshFromPita } from "@/components/home/fresh-from-pita";
 import { WhatPeopleSay } from "@/components/home/what-people-say";
 import { NeedHelp } from "@/components/home/need-help";
 import { LocationsSection } from "@/components/home/locations-section";
@@ -25,9 +25,9 @@ import { StoryBand } from "@/components/home/story-band";
 import { PromoTicker } from "@/components/marketing/promo-ticker";
 import { FranchiseCareers } from "@/components/home/franchise-careers";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { usePPP } from "@/context/ppp-store";
-import { businessJsonLd, pppBusiness } from "@/config/business";
-import { canonicalUrl } from "@/config/site";
+import { usePita } from "@/context/pita-store";
+import { businessJsonLd, pitaBusiness } from "@/config/business";
+import { canonicalUrl, pitaHomeSeo } from "@/config/site";
 import { useBrand } from "@/context/brand";
 import { currentBrand, currentOrigin } from "@/lib/brand/current";
 import { brandJsonLd } from "@/lib/brand/schema";
@@ -58,25 +58,23 @@ function franchiseHomeHead(brand: Brand) {
 export const Route = createFileRoute("/")({
   head: () => {
     const brand = currentBrand();
-    return brand.id === "ppp" ? pppHomeHead() : franchiseHomeHead(brand);
+    return brand.id === "pipita" ? pitaHomeHead() : franchiseHomeHead(brand);
   },
   component: Index,
 });
 
-function pppHomeHead() {
+function pitaHomeHead() {
   return {
     meta: [
-      { title: "PPP Pizzeria Montreal | Pizza, Chicken & Poutine in NDG" },
+      { title: pitaHomeSeo.title },
       {
         name: "description",
-        content:
-          "Order pickup or delivery from PPP Pizzeria Montreal in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
+        content: pitaHomeSeo.description,
       },
-      { property: "og:title", content: "PPP Pizzeria NDG | Poulet · Pizza · Poutine" },
+      { property: "og:title", content: pitaHomeSeo.title },
       {
         property: "og:description",
-        content:
-          "Explore the PPP Pizzeria menu, prices and pickup or delivery options at 6280 Av. Somerled, Notre-Dame-de-Grâce.",
+        content: pitaHomeSeo.description,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,21 +87,21 @@ function pppHomeHead() {
 
 function Index() {
   const brand = useBrand();
-  if (brand.id !== "ppp") {
+  if (brand.id !== "pipita") {
     return (
       <FranchiseShell>
         <BrandStorePage brand={brand} origin={currentOrigin()} />
       </FranchiseShell>
     );
   }
-  return <PPPIndex />;
+  return <PitaIndex />;
 }
 
-function PPPIndex() {
+function PitaIndex() {
   return (
     <div id="top" className="min-h-screen bg-background pb-16 lg:pb-0">
       <PromoTicker />
-      <PPPHeader />
+      <PitaHeader />
       <main>
         <Hero />
         <MostOrdered />
@@ -113,17 +111,17 @@ function PPPIndex() {
         <OrderYourWay />
         <Rewards />
         <AccountModule />
-        <AppMenu />
+        <AppPreview />
         <GiftCardBlock />
         <LocationsSection />
         <LocationStrip />
         <StoryBand />
         <WhatPeopleSay />
-        <FreshFromPPP />
+        <FreshFromPita />
         <NeedHelp />
         <FranchiseCareers />
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <StickyOrderCTA />
       <SearchOverlay />

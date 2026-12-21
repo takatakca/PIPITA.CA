@@ -59,7 +59,7 @@ export function deriveIdempotencyKey(
 ): string {
   const bucket = Math.floor(now / windowMs);
   const signature = draftSignature(draft);
-  return `ppp_${hash(signature)}_${hash(`${signature}#${bucket}`)}`;
+  return `pita_${hash(signature)}_${hash(`${signature}#${bucket}`)}`;
 }
 
 interface Claim {
@@ -90,9 +90,7 @@ export function claimOrderKey(
 }
 
 /** An order that failed before any payment page was shown frees its key: the retry is a new order. */
-export function releaseOrderKey(key: string, expectedId?: string): void {
-  // A delayed cancellation must not remove a replacement cart's claim.
-  if (expectedId && claims.get(key)?.orderId !== expectedId) return;
+export function releaseOrderKey(key: string): void {
   claims.delete(key);
 }
 

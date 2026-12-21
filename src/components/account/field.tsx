@@ -18,7 +18,7 @@ export function Field({
       </span>
       <input
         {...props}
-        className="mt-1 w-full border border-border bg-card px-3 py-3 text-sm outline-none transition-colors focus:border-primary focus-ppp"
+        className="mt-1 w-full border border-border bg-card px-3 py-3 text-sm outline-none transition-colors focus:border-primary focus-pita"
       />
       {error ? (
         <span className="mt-1 block text-[0.7rem] text-primary">{error}</span>
@@ -61,13 +61,13 @@ export function PasswordField({
           autoComplete={autoComplete ?? "new-password"}
           onChange={(e) => onValueChange(e.target.value)}
           onKeyUp={(e) => capsHint && setCaps(e.getModifierState?.("CapsLock") ?? false)}
-          className="w-full border border-border bg-card px-3 py-3 pr-12 text-sm outline-none transition-colors focus:border-primary focus-ppp"
+          className="w-full border border-border bg-card px-3 py-3 pr-12 text-sm outline-none transition-colors focus:border-primary focus-pita"
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
-          className="press-tap absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center text-muted-foreground focus-ppp"
+          className="press-tap absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center text-muted-foreground focus-pita"
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>

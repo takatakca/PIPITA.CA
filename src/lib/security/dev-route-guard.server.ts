@@ -1,7 +1,7 @@
 /** Fail-closed protection for internal /dev pages before the SSR router runs. */
 import { adminConfigured, verifyAdminSession } from "./admin.server";
 
-const SESSION_COOKIE = "ppp_admin_session";
+const SESSION_COOKIE = "pita_admin_session";
 
 /** Match only /dev and descendants, including encoded separators used in URL aliases. */
 export function isProtectedDevPath(pathname: string): boolean {
@@ -32,7 +32,7 @@ export function devRequestAuthorized(request: Request): boolean {
     session = entry.slice(separator + 1).trim();
   }
 
-  const signing = process.env["PPP_ADMIN_SESSION_SECRET"]?.trim() ?? "";
+  const signing = process.env["PIPITA_ADMIN_SESSION_SECRET"]?.trim() ?? "";
   return verifyAdminSession(session, signing);
 }
 

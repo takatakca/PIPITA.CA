@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PPPHeader } from "@/components/layout/ppp-header";
-import { PPPFooter } from "@/components/layout/ppp-footer";
+import { PitaHeader } from "@/components/layout/pita-header";
+import { PitaFooter } from "@/components/layout/pita-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { usePPP } from "@/context/ppp-store";
+import { usePita } from "@/context/pita-store";
 import { SignedOutHero } from "@/components/account/signed-out-hero";
 import { PreferredNameStep } from "@/components/account/preferred-name-step";
 import { MemberDashboard } from "@/components/account/member-dashboard";
@@ -15,13 +15,14 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "My PPP Account | PPP Pizzeria NDG" },
+      { title: "My Pi Pita Account | Pi Pita NDG" },
       { name: "robots", content: "noindex" },
       {
         name: "description",
-        content: "Your PPP NDG account: recent orders, rewards points, favourites and gift cards.",
+        content:
+          "Your Pi Pita NDG account: recent orders, rewards points, favourites and gift cards.",
       },
-      { property: "og:title", content: "My PPP Account" },
+      { property: "og:title", content: "My Pi Pita Account" },
       { property: "og:description", content: "Recent orders, rewards, favourites and gift cards." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/account") },
@@ -33,12 +34,12 @@ export const Route = createFileRoute("/account")({
 });
 
 function AccountPage() {
-  const { t } = usePPP();
+  const { t } = usePita();
   const { status, customer, accountsAvailable } = useCustomerSession();
 
   return (
     <div className="min-h-dvh bg-background pb-20 lg:pb-0">
-      <PPPHeader />
+      <PitaHeader />
       <main className="mx-auto max-w-[110rem] px-3 pt-24 sm:px-6 lg:pt-28">
         {status === "loading" && (
           <div className="grid gap-2">
@@ -73,7 +74,7 @@ function AccountPage() {
           </section>
         )}
       </main>
-      <PPPFooter />
+      <PitaFooter />
       <MobileOrderBar />
       <SearchOverlay />
       <LocationSheet />
