@@ -1,5 +1,7 @@
 # WORKLOG
 
+2026-12-21 | Taktak (Claude Haiku 5.5 Low) | taktak/cert-findings-20261221 | done, no PR, no merge | certification: tests 303/303, typecheck 0 erreur, lint 0 erreur; bun audit: 5 critiques (Seroval, TanStack Router, Vite, cross-spawn, shell-quote) + 4 élevées (js-yaml, Seroval) | Matt's YES; mise à jour des dépendances sur branche dédiée, pas sur la branche Lovable
+
 Format : `YYYY-MM-DD | agent | branche → PR | statut | quoi | prochaine étape`
 
 2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-pipita → PR brouillon | active | Clone de pppmtl + rebranding Pi Pita (données, logo, tests au vert) | relire/finir les textes de marque, logo officiel, décisions de Matt (voir docs/AGENT_HANDOFF.md)
