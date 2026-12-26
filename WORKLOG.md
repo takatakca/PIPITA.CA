@@ -2,6 +2,7 @@
 
 Format : `YYYY-MM-DD | agent | branche → PR | statut | quoi | prochaine étape`
 
+2026-12-26 | Claude (lane Claude) | claude/pipita-deps-20261226 → PR | done, non déployé | Dépendances : 35 → 2 alertes (modérées minimatch, dev) ; vite 8.2.6, ws, shell-quote, cross-spawn, zod ^4.6.7 (aucun import direct). Python 9, node 6, build + verify-release, typecheck, lint, 308 tests, SQL + 14 tests PostgreSQL 16. CI non lancée [skip ci] | pipita.ca/healthz répond service=bmbd : mauvais site sur le domaine, à corriger dans Coolify (propriétaire)
 2026-12-25 | Claude (mission Matt) | claude/search-highlight-20261225 → PR | fusion, aucun déploiement | Surlignage de recherche décalé corrigé + 4 tests | rien à faire côté code
 
 2026-12-06 | Taktak (Claude) | taktak/clone-pppmtl-pipita → PR brouillon | active | Clone de pppmtl + rebranding Pi Pita (données, logo, tests au vert) | relire/finir les textes de marque, logo officiel, décisions de Matt (voir docs/AGENT_HANDOFF.md)
